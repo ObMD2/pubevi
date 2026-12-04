@@ -288,7 +288,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <div class="bigsearch">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <label for="f-q" class="sr">Search retractions</label>
-      <input type="search" id="f-q" placeholder="Search by title, journal, DOI or PMID" autocomplete="off">
+      <input type="search" id="f-q" placeholder="Search by title, author, journal, DOI or PMID" autocomplete="off">
     </div>
     <div class="fresh" id="fresh" aria-live="polite"><span>Loading the database (about 75,000 records)…</span></div>
     <div class="loadbar" id="loadbar"><i></i></div>
@@ -508,7 +508,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     C.rct.forEach(function(id){ RCT[id]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
     init();
-    get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); }); apply(); }).catch(function(){});
+    get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
+      // let the main search box find author names too, with or without accents (Grünebaum or Grunebaum)
+      R.forEach(function(x, i){ var s = String(a[i]||''); if (s) HAY[i] += ' ' + s.toLowerCase() + ' ' + ntok(s).join(' '); });
+      apply(); }).catch(function(){});
   })
   .catch(function(e){ console.error(e); $('fresh').innerHTML='<span>The data could not be loaded. Please reload the page.</span>'; $('loadbar').remove(); });
   var AUTHRAW = null, AUTHLIST = null, AUTHLOW = null, INST = null, INSTLOADING = false, ORC = null, BYORCID = null, ORCLOADING = false, MOREOPEN = {};
