@@ -1,0 +1,73 @@
+name: Nightly update
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # every day, 04:23 UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Recheck every citation (slow)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore last night's cache from the deploy branch
+        run: |
+          mkdir -p cache
+          if git ls-remote --exit-code --heads origin deploy >/dev/null 2>&1; then
+            git clone --depth 1 --branch deploy "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" prev
+            cp -r prev/cache/. cache/ 2>/dev/null || true
+            cp prev/data/index.json prev-index.json 2>/dev/null || true
+          fi
+
+      - name: Download the Retraction Watch database (Crossref)
+        run: |
+          curl -sSfL -o rw.csv "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv?ref_type=heads&inline=false"
+          wc -c rw.csv
+
+      - name: Build search data
+        run: python scripts/build_index.py rw.csv site/data
+
+      - name: Safety check (stop if the new file looks broken)
+        run: python scripts/sanity.py site/data/index.json prev-index.json
+
+      - name: Find reviews and guidelines citing retracted papers
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        run: python scripts/contamination.py rw.csv cache site/data/contam.json ${{ (inputs.full || !hashFiles('cache/citers.json')) && '--full' || '' }}
+
+      - name: Add ORCID iDs from OpenAlex
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: python scripts/orcid.py rw.csv cache site/data/orcid.json
+
+      - name: Publish to the deploy branch
+        run: |
+          rm -rf dist && mkdir dist
+          cp -r site/. dist/
+          cp -r cache dist/cache
+          cd dist
+          git init -q -b deploy
+          git config user.name "pubevi-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Data update $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" deploy

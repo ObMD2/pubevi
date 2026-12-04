@@ -1,0 +1,11 @@
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+    Access-Control-Allow-Origin = "*"
+
+[[redirects]]
+  from = "/cache/*"
+  to = "/404"
+  status = 404
+  force = true

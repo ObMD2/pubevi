@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://pubevi.com/">
+<meta name="theme-color" content="#0B1024">
+<meta property="og:site_name" content="PubEvi.com">
+<meta property="og:title" content="PubEvi · Is the evidence still standing?">
+<meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and the meta-analyses and guidelines that still cite retracted work.">
+<title>PubEvi · Is the evidence still standing?</title>
+<meta name="description" content="Search every retracted paper in every field, updated daily from the Retraction Watch database. Check a reference list for retracted papers and see which meta-analyses and guidelines cite retracted work.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B7CFF'/%3E%3Cstop offset='1' stop-color='%23FF5C5C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z' fill='url(%23g)'/%3E%3Cpath d='M10.8 15.8l3.8 3.8 6.6-7.2' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5FA; --ink:#0B1024; --ink2:#1A2140; --text:#141A33; --muted:#5D6685; --line:#E4E7F1; --line2:#D3D8E8; --white:#fff;
+  --violet:#6D5DFC; --violet2:#8B7CFF; --violet-soft:#EEECFF; --coral:#FF5C5C; --coral-soft:#FFECEC; --amber:#F5A524; --amber-soft:#FFF5E0;
+  --mint:#12B886; --mint-soft:#E3F8F0; --sky:#38BDF8;
+  --display:'Space Grotesk', 'Inter', system-ui, sans-serif; --sans:'Inter', system-ui, -apple-system, sans-serif;
+  --r:18px; --shadow:0 1px 2px rgba(11,16,36,.04), 0 8px 28px rgba(11,16,36,.07);
+}
+*{box-sizing:border-box}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--violet);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid var(--violet2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.025em}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:rgba(11,16,36,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand:hover{color:#fff;text-decoration:none}
+.brand .mark{width:30px;height:30px;display:block;flex:0 0 auto}
+.brand-name .tld{color:#B4A9FF;font-weight:600}
+.tagline{margin:14px 0 0;font-family:var(--display);font-size:clamp(20px,2.4vw,26px);font-weight:500;color:#fff;letter-spacing:-.01em}
+.brand-name{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:2px;font-size:13.5px;font-weight:500}
+.nav a{color:#C3C8E6;padding:8px 14px;border-radius:999px}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(109,93,252,.55),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,92,92,.30),transparent 60%),linear-gradient(180deg,#0B1024 0%,#121A3A 100%);color:#fff;margin-top:-55px;padding-top:55px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;padding-top:64px;padding-bottom:120px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#DAD6FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(18,184,134,.25);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(18,184,134,0)}}
+.hero h1{margin:0;font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;letter-spacing:-.04em}
+.hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:14px auto 0;font-size:18px;color:#B9BFDD;max-width:720px}
+.bigsearch{position:relative;max-width:760px;margin:34px auto 0}
+.bigsearch svg{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:#8A90B5}
+.bigsearch input{width:100%;height:64px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.97);padding:0 24px 0 58px;font:inherit;font-size:17px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bigsearch input::placeholder{color:#8A90B5}
+.fresh{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fresh span{font-size:12.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;color:#B9BFDD}
+.fresh b{color:#fff;font-weight:600}
+.loadbar{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:16px auto 0;max-width:360px}
+.loadbar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--violet2),var(--coral));animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+
+/* stats float over hero edge */
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:-80px 0 22px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--violet-soft)}
+.stat:nth-child(2)::after{background:var(--mint-soft)}
+.stat:nth-child(3)::after{background:var(--amber-soft)}
+.stat:nth-child(4)::after{background:var(--coral-soft)}
+.stat .n{position:relative;z-index:1;font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink);line-height:1.05;letter-spacing:-.03em}
+.stat .l{position:relative;z-index:1;font-size:13.5px;color:var(--muted);margin-top:6px}
+.stat button{all:unset;position:relative;z-index:1;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;margin-top:10px;display:inline-flex;gap:4px}
+.stat button::after{content:"→"}
+.stat button:hover{text-decoration:underline}
+
+/* filter panel */
+#searchbox{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:22px 22px 14px;box-shadow:var(--shadow);margin:0 0 18px}
+#searchbox[hidden]{display:none}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.panel-h h2{margin:0;font-size:18px}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:end;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.filters input[type=search],.filters select{width:100%;height:44px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--text);background:#FAFBFE;transition:border-color .15s,box-shadow .15s}
+.filters input[type=search]:focus,.filters select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft);background:#fff}
+.filters .chk{flex-direction:row;align-items:center;gap:10px;height:44px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0;font-weight:500;background:#FAFBFE;border:1px solid var(--line2);border-radius:12px;padding:0 14px;cursor:pointer}
+.filters .chk input{accent-color:var(--violet);width:16px;height:16px}
+.filters .actions{display:flex;gap:8px;grid-column:span 2}
+.filters .actions .btn{flex:1;white-space:nowrap}
+.filters .chk{white-space:nowrap}
+.filters .range{display:flex;flex-direction:column;gap:6px}
+.filters .range .rl{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.filters .range .rr{display:flex;align-items:center;gap:8px}
+.filters .range select{flex:1;min-width:0}
+.filters .range .dash{font-size:13px;color:var(--muted);font-weight:600}
+.btn{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--white);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--violet);color:var(--violet)}
+.btn.primary{background:linear-gradient(135deg,var(--violet),#8E5CF7);color:#fff;border:0;box-shadow:0 8px 20px rgba(109,93,252,.35)}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn[disabled]{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px;align-items:center}
+.chips .lab{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.chip{border:1px solid var(--line2);background:var(--white);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--violet);color:var(--violet)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:var(--white);border:1px solid var(--line);border-radius:16px;margin:0 0 22px;box-shadow:var(--shadow)}
+.tabs button{flex:1 1 auto;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.tabs button:hover{color:var(--ink);background:var(--bg)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.panel[hidden]{display:none}
+.panel h2{font-size:28px;letter-spacing:-.03em}
+.people{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;margin:6px 0 4px}
+.people .lab{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+.person{display:inline-flex;align-items:center;gap:4px}
+.person .pc{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--violet-soft);color:#5546E0;font-size:11.5px;font-weight:700}
+.chip[aria-pressed="true"] .pc{background:rgba(255,255,255,.2);color:#fff}
+.orc{border:1px solid #CFE8C4;background:#F1FAEC;color:#3E7A1E;border-radius:999px;padding:4px 9px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.orc:hover{border-color:#3E7A1E}
+.countrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.countrow .count{margin:0}
+.btn.small{height:36px;padding:0 14px;font-size:13px;border-radius:10px}
+.count{font-size:14px;color:var(--muted);margin:4px 0 12px}
+
+/* results as cards */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 18px;white-space:nowrap}
+td{padding:4px 18px;vertical-align:top}
+#rows tr,#g-rows tr{background:var(--white)}
+#rows tr td,#g-rows tr td{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#rows tr td:first-child,#g-rows tr td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}
+#rows tr td:last-child,#g-rows tr td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}
+#rows,#g-rows{border-spacing:0 10px}
+table:has(#rows),table:has(#g-rows){border-spacing:0 10px}
+tbody tr[data-id]{cursor:pointer;transition:transform .12s, box-shadow .12s}
+tbody tr[data-id]:hover td{background:#FBFAFF;border-color:#D9D4FF}
+td.ttl{font-weight:600;color:var(--ink);font-size:15px;line-height:1.4}
+td.ttl small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:4px}
+td.nowrap{white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink2)}
+td.sm{font-size:13px;color:var(--muted)}
+.auth{font-size:13px;line-height:1.5;min-width:190px;max-width:300px}
+.auth button{all:unset;cursor:pointer;color:var(--violet);font-weight:500}
+.auth button:hover{text-decoration:underline}
+.auth .more{color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:8px;padding:4px 8px;white-space:nowrap;margin:0 4px 4px 0}
+.p-ret{background:var(--coral-soft);color:#D63A3A}
+.p-eoc{background:var(--amber-soft);color:#A16207}
+.p-cor{background:#EEF0F6;color:var(--muted)}
+.p-rein{background:var(--mint-soft);color:#0B7A59}
+.p-ok{background:var(--mint-soft);color:#0B7A59}
+.p-k{background:var(--violet-soft);color:#5546E0}
+.p-after{background:var(--coral);color:#fff}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:20px 0}
+.empty{padding:36px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--white)}
+.who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
+.who b{color:var(--ink);font-family:var(--display);font-size:18px}
+
+/* reference checker */
+textarea{width:100%;min-height:240px;border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;font:inherit;font-size:14px;line-height:1.55;color:var(--text);resize:vertical;background:var(--white);box-shadow:var(--shadow)}
+textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft)}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px;align-items:center}
+.ref{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:14px}
+.ref.hit{border-left-color:var(--coral);background:#FFFBFB}
+.ref.eoc{border-left-color:var(--amber)}
+.ref .src{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-word}
+.ref .m{margin-top:6px}
+.ref .m button{all:unset;cursor:pointer;color:var(--violet);font-weight:600}
+.ref .m button:hover{text-decoration:underline}
+
+/* trends */
+.chartbox{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 10px;margin:0 0 22px;box-shadow:var(--shadow)}
+.chartbox h3{margin:0 0 2px;font-size:22px}
+.chartbox .cap{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartbox .bar{fill:url(#barg)}
+.axis text{font-size:11px;fill:var(--muted);font-family:var(--sans)}
+.grid line{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:7px 11px;border-radius:10px;z-index:60;display:none;max-width:260px}
+details.tbl{margin:6px 0 8px;font-size:14px}
+details.tbl summary{cursor:pointer;color:var(--violet);font-weight:600}
+details.tbl table{font-size:13px;max-width:420px}
+details.tbl td,details.tbl th{padding:4px 8px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.mini{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.mini h3{margin:0 0 10px;font-size:18px}
+.mini .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mini .r:last-child{border-bottom:0}
+.mini .r b{font-family:var(--display)}
+
+/* dialog */
+dialog{border:0;border-radius:24px;padding:0;max-width:820px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(11,16,36,.35);color:var(--text)}
+dialog::backdrop{background:rgba(11,16,36,.55);backdrop-filter:blur(4px)}
+.dlg-h{padding:24px 26px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:1}
+.dlg-h h2{margin:0 44px 6px 0;font-size:24px;line-height:1.25}
+.dlg-h .co{color:var(--muted);font-size:14.5px}
+.dlg-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--white);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.dlg-x:hover{background:var(--bg)}
+.dlg-b{padding:18px 26px 26px}
+.dlg-b h3{font-size:18px;margin:22px 0 8px}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;font-size:14.5px;margin-top:10px}
+.kv dt{color:var(--muted);font-size:13px;font-weight:600}
+.kv dd{margin:0;word-break:break-word}
+.note{font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:12px 14px;margin:10px 0}
+.note.warn{background:var(--amber-soft);color:#8A5300}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;background:var(--white)}
+.links a:hover{border-color:var(--violet);text-decoration:none}
+.citer{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
+.citer b{color:var(--ink)}
+.citer .count{margin:4px 0 0;font-size:13px}
+ul.cited{margin:0;padding-left:18px;font-size:13.5px}
+ul.cited li{margin:4px 0}
+ul.cited button{all:unset;cursor:pointer;color:var(--violet)}
+ul.cited button:hover{text-decoration:underline}
+
+.about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
+.about h3{font-size:21px;margin:26px 0 8px}
+
+footer{margin-top:64px;background:var(--ink);color:#B9BFDD;font-size:13px}
+footer .fine{padding-top:28px;padding-bottom:32px}
+footer a{color:#DAD6FF;text-decoration:underline}
+
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .hero .wrap{padding-top:40px;padding-bottom:100px}
+  .hero .sub{font-size:16px}
+  .bigsearch input{height:56px;font-size:16px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px 14px}
+  .stat .n{font-size:28px}
+  .stat .l{font-size:12.5px}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .chk{grid-column:span 2}
+  .filters .range{grid-column:span 2}
+  .hide-m{display:none}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:6px}
+  .auth{min-width:140px}
+  td{padding-left:12px;padding-right:12px}
+  .tabs button{flex:1 1 45%}
+}
+@media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="PubEvi.com, home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">PubEvi<span class="tld">.com</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="./">Search</a>
+      <a href="./?view=check">Check references</a>
+      <a href="evidence.html">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Live · updated every day · free</p>
+    <h1>Pub<span>Evi</span></h1>
+    <p class="tagline">Is the evidence still standing?</p>
+    <p class="sub">Every retracted paper in every field. Check a reference list in seconds, and see which meta-analyses and guidelines still cite retracted work.</p>
+    <div class="bigsearch">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label for="f-q" class="sr">Search retractions</label>
+      <input type="search" id="f-q" placeholder="Search by title, journal, DOI or PMID" autocomplete="off">
+    </div>
+    <div class="fresh" id="fresh" aria-live="polite"><span>Loading the database (about 75,000 records)…</span></div>
+    <div class="loadbar" id="loadbar"><i></i></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <!-- SEARCH CRITERIA (shown with the search view) -->
+  <div id="searchbox">
+    <div class="panel-h"><h2>Refine</h2></div>
+    <form class="filters" onsubmit="return false">
+      <label>Author<input type="search" id="f-author" placeholder="Author name"></label>
+      <label>ORCID<input type="search" id="f-orcid" placeholder="0000-0000-0000-0000"></label>
+      <label>Institution<input type="search" id="f-inst" placeholder="University, hospital, city"></label>
+      <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
+      <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
+      <label>Notice type<select id="f-nature"></select></label>
+      <label>Country<select id="f-country"><option value="">All countries</option></select></label>
+      <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
+      <label class="chk"><input type="checkbox" id="f-rct"> Randomized trials only</label>
+      <label class="chk"><input type="checkbox" id="f-cited"> Cited by a review or guideline</label>
+      <div class="actions"><button type="button" class="btn" id="f-clear">Clear all</button>
+      <button type="button" class="btn primary" id="f-csv">Download CSV</button></div>
+    </form>
+    <div class="chips" id="quick"><span class="lab">Quick picks</span></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" aria-controls="p-search" id="t-search">Search retractions</button>
+    <button role="tab" aria-selected="false" aria-controls="p-check" id="t-check">Check references</button>
+    <button role="tab" aria-selected="false" aria-controls="p-cite" id="t-cite">Reviews and guidelines citing them</button>
+    <button role="tab" aria-selected="false" aria-controls="p-trends" id="t-trends">Trends</button>
+    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About the data</button>
+  </div>
+
+  <!-- SEARCH RESULTS -->
+  <section class="panel" id="p-search" role="tabpanel" aria-labelledby="t-search">
+    <div class="who" id="who"></div>
+    <div class="countrow"><p class="count" id="count" aria-live="polite"></p><button type="button" class="btn small" id="f-link">Copy link to this search</button></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <!-- CHECK REFERENCES -->
+  <section class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check" hidden>
+    <h2 style="font-size:26px;margin:0 0 4px">Check a reference list</h2>
+    <p class="count">Paste a reference list, a bibliography or a list of DOIs and PMIDs, one reference per line. The check runs in your browser; nothing you paste is sent anywhere.</p>
+    <label for="refs" class="count" style="display:block;font-weight:600">References</label>
+    <textarea id="refs" placeholder="1. Smith J, Jones K. Title of the paper. Journal. 2019;12:34-56. doi:10.1000/xyz123&#10;2. PMID: 12345678&#10;3. 10.1016/j.ajog.2020.01.001"></textarea>
+    <div class="row-actions">
+      <button type="button" class="btn primary" id="c-run">Check references</button>
+      <button type="button" class="btn" id="c-clear">Clear</button>
+      <label class="count" style="margin:0;display:flex;gap:8px;align-items:center"><input type="file" id="c-file" accept=".txt,.bib,.ris,.csv,.enw,.nbib"> or load a text, BibTeX or RIS file</label>
+    </div>
+    <div id="c-sum" aria-live="polite"></div>
+    <div id="c-out"></div>
+  </section>
+
+  <!-- CITING REVIEWS AND GUIDELINES -->
+  <section class="panel" id="p-cite" role="tabpanel" aria-labelledby="t-cite" hidden>
+    <h2 style="font-size:26px;margin:0 0 4px">Meta-analyses, systematic reviews and guidelines that cite retracted papers</h2>
+    <p class="count" id="cite-intro"></p>
+    <p class="note warn">A citation shows that a review or guideline refers to a retracted paper. It does not show how the paper was used. Open the review to see whether the retracted study was pooled, discussed or excluded.</p>
+    <form class="filters" onsubmit="return false">
+      <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
+      <label>Type<select id="g-kind"><option value="">All</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option></select></label>
+      <label>Subject of the retracted paper<select id="g-subj"><option value="">All subjects</option></select></label>
+      <label>Published from<select id="g-from"></select></label>
+      <label class="chk"><input type="checkbox" id="g-after"> Published after the retraction</label>
+      <label class="chk"><input type="checkbox" id="g-rct"> Cites a retracted randomized trial</label>
+      <button type="button" class="btn" id="g-clear">Clear</button>
+      <button type="button" class="btn" id="g-csv">Download CSV</button>
+    </form>
+    <p class="count" id="g-count" aria-live="polite"></p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Published</th><th>Review or guideline</th><th>Retracted papers it cites</th></tr></thead>
+        <tbody id="g-rows"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="g-pager"></div>
+  </section>
+
+  <!-- TRENDS -->
+  <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="t-trends" hidden>
+    <form class="filters" onsubmit="return false">
+      <label>Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
+    </form>
+    <div class="chartbox">
+      <h3>Retractions per year</h3>
+      <p class="cap" id="chartCap"></p>
+      <div id="chart"></div>
+      <details class="tbl"><summary>Show the numbers as a table</summary><div id="chartTable"></div></details>
+    </div>
+    <div class="split">
+      <div class="mini"><h3>Most common reasons</h3><div id="byReason"></div></div>
+      <div class="mini"><h3>Journals with the most retractions</h3><div id="byJournal"></div></div>
+      <div class="mini"><h3>Countries</h3><div id="byCountry"></div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
+    <h3>Where the data come from</h3>
+    <p>Every record comes from the Retraction Watch database, which Crossref has published as open data since 2023. Retraction Watch staff find, check and annotate each notice. Crossref updates the file every working day, and this tool reads it every night. The database also holds expressions of concern, corrections and reinstatements; the search shows retractions unless you choose another notice type.</p>
+    <h3>Reasons</h3>
+    <p>The reasons shown are the ones Retraction Watch recorded for each notice, in its own words. This tool does not assign its own labels and does not rank authors. A retraction does not by itself mean misconduct: papers are also retracted for honest error, publisher mistakes and duplicate publication. Read the retraction notice before drawing conclusions about any paper or author.</p>
+    <h3>Authors, ORCID and institutions</h3>
+    <p>Author names and institutions are those recorded by Retraction Watch. Clicking an author's name finds every record with that name, which can include different people who share it. ORCID iDs are not in the Retraction Watch file; they come from OpenAlex, which links a paper's authors to their ORCID records. An ORCID search finds only the retracted papers that OpenAlex has linked to that ORCID, so it can miss some.</p>
+    <h3>Links you can share</h3>
+    <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
+    <h3>Reviews and guidelines that cite retracted papers</h3>
+    <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
+    <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
+    <h3>Randomized trials</h3>
+    <p>A retracted paper is marked as a randomized trial when PubMed gives it the publication type "Randomized Controlled Trial." Papers not in PubMed cannot be marked.</p>
+    <h3>Reference check</h3>
+    <p>The checker finds DOIs and PMIDs in each line and matches them to the database. For lines without either, it looks for the exact title of a retracted paper inside the line. Titles that differ in wording will be missed, so a DOI or PMID gives the most reliable result. A reference that is not found is not in the Retraction Watch database; it may still have a notice that Retraction Watch has not yet recorded.</p>
+    <h3>Limits</h3>
+    <p>This tool is for education and research reference only. It is never medical or legal advice. The full list of sources is on the <a href="evidence.html">sources page</a>.</p>
+  </section>
+</div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-h"><h2 id="dlg-title"></h2><div class="co" id="dlg-co"></div>
+    <button class="dlg-x" id="dlg-x" aria-label="Close">×</button></div>
+  <div class="dlg-b" id="dlg-b"></div>
+</dialog>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<footer>
+  <div class="wrap fine">Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a></div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var p = location.pathname;
+  if (!p.endsWith('/')) p = /\.[a-z]+$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
+  var DATA = p + 'data/';
+  var $ = function(id){ return document.getElementById(id); };
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fd(s){ if(!s) return 'date unknown'; var a=s.split('-'); return MON[+a[1]-1]+' '+(+a[2])+', '+a[0]; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function n(x){ return Number(x).toLocaleString('en-US'); }
+  function get(f){ return fetch(DATA + f).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
+  function norm(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/<[^>]+>/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
+
+  // Record fields: 0 id,1 title,2 authors(idx),3 journal,4 publisher,5 countries,6 subjects,7 types,8 nature,9 retracted,10 published,11 doi,12 pmid,13 reasons
+  var M, R = [], BYID = {}, BYDOI = {}, BYPMID = {}, HAY = [], C = {rows:[], rct:[]}, RCT = {}, CITEDBY = {}, CW = {};
+  var RET = 0, view = [], page = 0, PER = 50, gview = [], gpage = 0;
+  var GROUPS = {HSC:'Health sciences', BLS:'Basic life sciences', ENV:'Environment', PHY:'Physical sciences', 'B/T':'Business and technology', SOC:'Social sciences', HUM:'Humanities'};
+  var KIND = {MA:'Meta-analysis', SR:'Systematic review', GL:'Guideline or consensus'};
+
+  Promise.all([get('index.json'), get('contam.json').catch(function(){ return {rows:[], rct:[], built:''}; })])
+  .then(function(r){
+    M = r[0].meta; R = r[0].rows; C = r[1];
+    RET = M.natures.indexOf('Retraction');
+    R.forEach(function(x, i){
+      BYID[x[0]] = x; x[14] = i;
+      if (x[11]) BYDOI[x[11]] = (BYDOI[x[11]]||[]).concat([x]);
+      if (x[12]) BYPMID[x[12]] = (BYPMID[x[12]]||[]).concat([x]);
+      HAY[i] = (x[1]+' '+M.journals[x[3]]+' '+x[11]+' '+x[12]).toLowerCase();
+    });
+    C.rct.forEach(function(id){ RCT[id]=1; });
+    C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
+    init();
+    get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); }); apply(); }).catch(function(){});
+  })
+  .catch(function(e){ console.error(e); $('fresh').innerHTML='<span>The data could not be loaded. Please reload the page.</span>'; $('loadbar').remove(); });
+  var AUTHRAW = null, AUTHLIST = null, AUTHLOW = null, INST = null, INSTLOADING = false, ORC = null, BYORCID = null, ORCLOADING = false, MOREOPEN = {};
+  function authors(x){ return AUTHLIST ? AUTHLIST[x[14]].join('; ') : ''; }
+  function loadInst(){ if (INST || INSTLOADING) return; INSTLOADING = true; get('institutions.json').then(function(a){ INST = a.map(function(s){ return String(s||'').toLowerCase(); }); apply(); }).catch(function(){ INSTLOADING=false; }); }
+  function loadOrc(cb){ if (ORC){ if(cb) cb(); return; } if (ORCLOADING){ if(cb) setTimeout(function(){ loadOrc(cb); }, 300); return; } ORCLOADING = true;
+    get('orcid.json').then(function(o){ ORC = o; BYORCID = {}; Object.keys(o).forEach(function(rid){ o[rid].forEach(function(a){ if (a[1]) (BYORCID[a[1]] = BYORCID[a[1]] || []).push(+rid); }); }); if (cb) cb(); apply(); }).catch(function(){ ORCLOADING=false; }); }
+  function ntok(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean); }
+  function nameMatch(nameToks, qToks){
+    for (var k=0; k<qToks.length; k++){
+      var t = qToks[k], ok = false;
+      for (var j=0; j<nameToks.length; j++){ if (nameToks[j]===t || (t.length===1 && nameToks[j].charAt(0)===t)){ ok=true; break; } }
+      if (!ok && t.length<=3 && /^[a-z]+$/.test(t)){ var ini = nameToks.slice(0,-1).map(function(x){ return x.charAt(0); }).join(''); if (ini.indexOf(t)>=0) ok = true; }
+      if (!ok) return false;
+    }
+    return true;
+  }
+  function normOrcid(v){ var d = String(v||'').toUpperCase().replace(/[^0-9X]/g,''); return d.length===16 ? d.slice(0,4)+'-'+d.slice(4,8)+'-'+d.slice(8,12)+'-'+d.slice(12) : ''; }
+  function setAuthor(name){ clearF(); $('f-author').value = name; tab('t-search'); apply(); window.scrollTo({top:$('searchbox').offsetTop-10, behavior:'smooth'}); }
+  function setOrcid(o){ clearF(); $('f-orcid').value = o; tab('t-search'); loadOrc(); apply(); window.scrollTo({top:$('searchbox').offsetTop-10, behavior:'smooth'}); }
+  function authCell(x){
+    if (!AUTHLIST) return '<span class="count">Loading…</span>';
+    var l = AUTHLIST[x[14]], lim = MOREOPEN[x[0]] ? l.length : 12;
+    if (!l.length) return '<span class="count">Not recorded</span>';
+    return l.slice(0, lim).map(function(a){ return '<button type="button" data-author="'+esc(a)+'" title="Find all retractions by '+esc(a)+'">'+esc(a)+'</button>'; }).join('; ') +
+      (l.length > lim ? ' <button type="button" class="more" data-more="'+x[0]+'">+'+(l.length-lim)+' more</button>' : '');
+  }
+
+  function naturePill(k){
+    var t = M.natures[k];
+    var c = t==='Retraction'?'p-ret':t==='Expression of concern'?'p-eoc':t==='Reinstatement'?'p-rein':'p-cor';
+    return '<span class="pill '+c+'">'+esc(t)+'</span>';
+  }
+  function subjLabel(s){ return s.replace(/^\([^)]*\)\s*/,''); }
+
+  function fillSubjects(sel){
+    var by = {};
+    M.subjects.forEach(function(s, i){ var g=(s.match(/^\(([^)]*)\)/)||[])[1]||'Other'; (by[g]=by[g]||[]).push([subjLabel(s), i]); });
+    Object.keys(GROUPS).forEach(function(g){
+      if (!by[g]) return;
+      var h = '<optgroup label="'+esc(GROUPS[g])+'"><option value="g:'+esc(g)+'">All '+esc(GROUPS[g].toLowerCase())+'</option>';
+      by[g].sort(function(a,b){ return a[0]<b[0]?-1:1; }).forEach(function(x){ h+='<option value="'+x[1]+'">'+esc(x[0])+'</option>'; });
+      sel.insertAdjacentHTML('beforeend', h+'</optgroup>');
+    });
+  }
+  function subjMatch(rec, v){
+    if (v==='') return true;
+    if (v.indexOf('g:')===0){ var g='('+v.slice(2)+')'; return rec[6].some(function(s){ return M.subjects[s].indexOf(g)===0; }); }
+    return rec[6].indexOf(+v)>=0;
+  }
+
+  function init(){
+    $('loadbar').remove();
+    var ret = R.filter(function(x){ return x[8]===RET; });
+    var latest = ret.reduce(function(m,x){ return x[9]>m?x[9]:m; }, '');
+    var d30 = new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+    var recent = ret.filter(function(x){ return x[9]>=d30; }).length;
+    var after = C.rows.filter(isAfter).length;
+    $('fresh').innerHTML = '<span>Database built <b>'+fd(M.built)+'</b></span><span>Newest retraction recorded <b>'+fd(latest)+'</b></span>'+(C.built?'<span>Citations checked <b>'+fd(C.built)+'</b></span>':'');
+    $('stats').innerHTML =
+      stat(ret.length, 'retracted papers in every field', 'all') +
+      stat(recent, 'retractions in the last 30 days', 'recent') +
+      stat(C.rows.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
+      stat(after, 'of them published after the paper they cite was retracted', 'after');
+    $('stats').addEventListener('click', function(e){
+      var b=e.target.closest('button'); if(!b) return; var a=b.dataset.go;
+      if (a==='all'){ clearF(); tab('t-search'); apply(); }
+      if (a==='recent'){ clearF(); $('f-from').value=d30.slice(0,4); tab('t-search'); recentOnly=d30; apply(); }
+      if (a==='cite'){ clearG(); tab('t-cite'); gapply(); }
+      if (a==='after'){ clearG(); $('g-after').checked=true; tab('t-cite'); gapply(); }
+    });
+
+    fillSubjects($('f-subj')); fillSubjects($('g-subj')); fillSubjects($('tr-subj'));
+    var rc = {}; ret.forEach(function(x){ x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; }); });
+    Object.keys(rc).sort(function(a,b){ return M.reasons[a]<M.reasons[b]?-1:1; }).forEach(function(k){ $('f-reason').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.reasons[k])+' ('+n(rc[k])+')</option>'); });
+    M.natures.forEach(function(t,i){ $('f-nature').insertAdjacentHTML('beforeend','<option value="'+i+'">'+esc(t)+(t==='Retraction'?'s':'')+'</option>'); });
+    $('f-nature').insertAdjacentHTML('beforeend','<option value="">All notice types</option>');
+    $('f-nature').value = String(RET);
+    var cc = {}; R.forEach(function(x){ x[5].forEach(function(k){ cc[k]=(cc[k]||0)+1; }); });
+    Object.keys(cc).sort(function(a,b){ return M.countries[a]<M.countries[b]?-1:1; }).forEach(function(k){ if (M.countries[k] && M.countries[k]!=='Unknown') $('f-country').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.countries[k])+'</option>'); });
+    var ys = R.map(function(x){ return +x[9].slice(0,4); }).filter(Boolean), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+    for (var y=y0; y<=y1; y++){ $('f-from').insertAdjacentHTML('beforeend','<option>'+y+'</option>'); $('f-to').insertAdjacentHTML('afterbegin','<option>'+y+'</option>'); }
+    $('f-from').value=y0; $('f-to').value=y1;
+    var gy = C.rows.map(function(c){ return +String(c[4]).slice(0,4); }).filter(Boolean);
+    var g0 = gy.length ? Math.min.apply(null, gy) : y0;
+    for (var z=g0; z<=y1; z++) $('g-from').insertAdjacentHTML('beforeend','<option>'+z+'</option>');
+    $('g-from').value = g0;
+
+    var quick = [['Obstetrics/Gynecology','(HSC) Medicine - Obstetrics/Gynecology'],['Pediatrics','(HSC) Medicine - Pediatrics'],['Oncology','(HSC) Medicine - Oncology'],['Cardiology','(HSC) Medicine - Cardiovascular'],['Public health','(HSC) Public Health and Safety'],['All health sciences','g:HSC']];
+    quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
+    $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
+
+    var t; ['f-q','f-author','f-orcid','f-inst','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst)$/.test(id)?220:0); }); });
+    $('f-q').addEventListener('focus', function(){ if ($('t-search').getAttribute('aria-selected')!=='true') tab('t-search'); });
+    $('f-clear').onclick=function(){ clearF(); apply(); };
+    $('f-csv').onclick=csv;
+    $('f-link').onclick=function(){ copyLink(this); };
+    $('who').addEventListener('click', function(e){ var a=e.target.closest('[data-author]'); if(a){ setAuthor(a.dataset.author); return; } var o=e.target.closest('[data-orcid]'); if(o){ setOrcid(o.dataset.orcid); } });
+    ['g-q','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
+    $('g-clear').onclick=function(){ clearG(); gapply(); };
+    $('g-csv').onclick=gcsv;
+    $('tr-subj').addEventListener('input', trends);
+    $('rows').addEventListener('click', rowClick); $('rows').addEventListener('keydown', rowKey);
+    $('g-rows').addEventListener('click', gClick); $('g-rows').addEventListener('keydown', function(e){ if(e.key==='Enter'){ gClick(e); } });
+    $('dlg-b').addEventListener('click', function(e){
+      var b=e.target.closest('[data-open]'); if(b){ open(BYID[b.dataset.open]); return; }
+      var a=e.target.closest('[data-author]'); if(a){ $('dlg').close(); setAuthor(a.dataset.author); return; }
+      var o=e.target.closest('[data-orcid]'); if(o){ $('dlg').close(); setOrcid(o.dataset.orcid); }
+    });
+    $('c-out').addEventListener('click', function(e){ var b=e.target.closest('[data-open]'); if(b){ open(BYID[b.dataset.open]); } });
+    document.querySelectorAll('[role=tab]').forEach(function(x){ x.onclick=function(){ tab(x.id); }; });
+    $('dlg-x').onclick=function(){ $('dlg').close(); };
+    $('dlg').addEventListener('click', function(e){ if(e.target===$('dlg')) $('dlg').close(); });
+    $('c-run').onclick=checkRefs;
+    $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
+    $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
+
+    $('cite-intro').textContent = n(C.rows.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database.';
+    var q = new URLSearchParams(location.search);
+    readURL(q);
+    if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
+    URLREADY = true;
+    apply(); gapply(); trends();
+    if (q.get('id') && BYID[q.get('id')]) open(BYID[q.get('id')]);
+  }
+  var recentOnly = '', URLREADY = false;
+  function curTab(){ var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? t.id.slice(2) : 'search'; }
+  function syncURL(){
+    if (!URLREADY) return;
+    var p = new URLSearchParams();
+    var v = function(id){ return $(id).value.trim(); };
+    if (v('f-q')) p.set('q', v('f-q'));
+    if (v('f-author')) p.set('author', v('f-author'));
+    if (v('f-orcid')) p.set('orcid', v('f-orcid'));
+    if (v('f-inst')) p.set('institution', v('f-inst'));
+    var sj = $('f-subj').value; if (sj) p.set('subject', sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]));
+    var rs = $('f-reason').value; if (rs!=='') p.set('reason', M.reasons[+rs]);
+    var nt = $('f-nature').value; if (nt!==String(RET)) p.set('type', nt==='' ? 'all' : M.natures[+nt]);
+    var co = $('f-country').value; if (co!=='') p.set('country', M.countries[+co]);
+    if ($('f-from').selectedIndex>0) p.set('from', $('f-from').value);
+    if ($('f-to').selectedIndex>0) p.set('to', $('f-to').value);
+    if ($('f-rct').checked) p.set('rct', '1');
+    if ($('f-cited').checked) p.set('cited', '1');
+    var tb = curTab(); if (tb !== 'search') p.set('view', tb);
+    var qs = p.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch(e){}
+  }
+  function readURL(q){
+    var setSel = function(id, list, val){ var i = list.findIndex(function(x){ return String(x).toLowerCase()===String(val).toLowerCase(); }); if (i>=0) $(id).value = String(i); };
+    if (q.get('q')) $('f-q').value=q.get('q');
+    if (q.get('author')) $('f-author').value=q.get('author');
+    if (q.get('orcid')) $('f-orcid').value=q.get('orcid');
+    if (q.get('institution')) $('f-inst').value=q.get('institution');
+    var sj = q.get('subject');
+    if (sj){ if (/^group:/i.test(sj)) $('f-subj').value = 'g:'+sj.slice(6).toUpperCase(); else { var si=M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===sj.toLowerCase(); }); if(si>=0) $('f-subj').value=String(si); } }
+    if (q.get('reason')) setSel('f-reason', M.reasons, q.get('reason'));
+    if (q.get('type')){ if (q.get('type').toLowerCase()==='all') $('f-nature').value=''; else setSel('f-nature', M.natures, q.get('type')); }
+    if (q.get('country')) setSel('f-country', M.countries, q.get('country'));
+    if (q.get('from')) $('f-from').value = q.get('from');
+    if (q.get('to')) $('f-to').value = q.get('to');
+    if (q.get('rct')==='1') $('f-rct').checked = true;
+    if (q.get('cited')==='1') $('f-cited').checked = true;
+    if ($('f-orcid').value) loadOrc();
+  }
+  function peopleList(au){
+    if (!ORC && !ORCLOADING) loadOrc();
+    var people = {}, order = [];
+    view.forEach(function(x){
+      var l = AUTHLIST[x[14]], lw = AUTHLOW[x[14]];
+      for (var a=0; a<l.length; a++){
+        if (!nameMatch(lw[a], au)) continue;
+        var key = l[a];
+        if (!people[key]){ people[key] = {n:0, orc:{}}; order.push(key); }
+        people[key].n++;
+        if (ORC && ORC[x[0]]){
+          var last = lw[a][lw[a].length-1], first = lw[a][0].charAt(0);
+          ORC[x[0]].forEach(function(p){ if (!p[1]) return; var t = ntok(p[0]); if (t.length && t[t.length-1]===last && t[0].charAt(0)===first) people[key].orc[p[1]] = 1; });
+        }
+      }
+    });
+    order.sort(function(a,b){ return people[b].n - people[a].n || (a<b?-1:1); });
+    var typed = $('f-author').value.trim(), exact = order.length===1 && order[0].toLowerCase()===typed.toLowerCase();
+    var h = '<b>Author: '+esc(typed)+'</b>';
+    if (order.length > 1 || (order.length===1 && !exact)){
+      h += '<div class="people"><span class="lab">'+order.length+' '+(order.length===1?'name matches':'different names match')+'. Pick one:</span>'+
+        order.slice(0, 24).map(function(k){
+          var o = Object.keys(people[k].orc);
+          return '<span class="person"><button type="button" class="chip" data-author="'+esc(k)+'">'+esc(k)+' <span class="pc">'+people[k].n+'</span></button>'+
+            o.slice(0,2).map(function(id){ return '<button type="button" class="orc" data-orcid="'+id+'" title="Find all records with ORCID '+id+'">ORCID</button>'; }).join('')+'</span>';
+        }).join('')+(order.length>24?'<span class="count" style="margin:0">and '+(order.length-24)+' more; add a first name or initial to narrow</span>':'')+'</div>';
+    }
+    if (exact){
+      var o1 = Object.keys(people[order[0]].orc);
+      if (o1.length) h += '<div class="people"><span class="lab">Same person exactly:</span>'+o1.slice(0,3).map(function(id){ return '<button type="button" class="orc" data-orcid="'+id+'">Search by ORCID '+id+'</button>'; }).join('')+'</div>';
+    }
+    h += '<span class="count" style="margin:0">Names match whole words or initials. Different people can share a name; ORCID identifies one person exactly.</span>';
+    return h;
+  }
+  function copyLink(btn){
+    var done = function(){ var t = btn.textContent; btn.textContent = 'Link copied'; setTimeout(function(){ btn.textContent = t; }, 1600); };
+    try { navigator.clipboard.writeText(location.href).then(done, function(){ prompt('Copy this link:', location.href); }); } catch(e){ prompt('Copy this link:', location.href); }
+  }
+
+  function stat(v,l,go){ return '<div class="stat"><div class="n">'+n(v)+'</div><div class="l">'+l+'</div>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</div>'; }
+  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
+  function clearG(){ $('g-q').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
+  function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); $('searchbox').hidden = id!=='t-search'; syncURL(); }
+
+  function apply(){
+    var qs = $('f-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
+        co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
+        au=ntok($('f-author').value), ins=$('f-inst').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
+        orRaw=$('f-orcid').value.trim(), oc=normOrcid(orRaw), wait=[];
+    if (ins.length && !INST){ loadInst(); wait.push('institutions'); }
+    if (oc && !ORC){ loadOrc(); wait.push('ORCID records'); }
+    if (au.length && !AUTHLOW) wait.push('author names');
+    var orcSet = null;
+    if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
+    if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
+    view = [];
+    if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
+    for (var i=0; i<R.length; i++){
+      var x = R[i];
+      if (nt!=='' && x[8]!==+nt) continue;
+      if (recentOnly && x[9]<recentOnly) continue;
+      if (x[9] && (x[9]<fr || x[9]>to)) continue;
+      if (sj && !subjMatch(x, sj)) continue;
+      if (rs!=='' && x[13].indexOf(+rs)<0) continue;
+      if (co!=='' && x[5].indexOf(+co)<0) continue;
+      if (rct && !RCT[x[0]]) continue;
+      if (cited && !CITEDBY[x[0]]) continue;
+      if (orcSet && !orcSet[x[0]]) continue;
+      if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
+      if (ins.length){ var ih = INST[i], iok = true; for (var j=0; j<ins.length; j++){ if (ih.indexOf(ins[j])<0){ iok=false; break; } } if (!iok) continue; }
+      if (qs.length){
+        var h = HAY[i], ok = true;
+        for (var k=0; k<qs.length; k++){ if (h.indexOf(qs[k].replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0){ ok=false; break; } }
+        if (!ok) continue;
+      }
+      view.push(x);
+    }
+    $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
+    $('count').textContent = n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first';
+    var who = '';
+    if (au.length) who = peopleList(au);
+    if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
+    $('who').innerHTML = who;
+    syncURL();
+    render();
+  }
+
+  function row(x){
+    var subj = x[6].map(function(s){ return subjLabel(M.subjects[s]); });
+    var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + (CITEDBY[x[0]]?'<span class="pill p-eoc">Cited by '+CITEDBY[x[0]].length+' review'+(CITEDBY[x[0]].length>1?'s':'')+'</span>':'');
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+'</td><td class="ttl">'+esc(x[1])+'<small>'+esc(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+(x[8]!==RET||extra?'<div style="margin-top:5px">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</td></tr>';
+  }
+  function render(){
+    var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
+    var s=view.slice(page*PER,(page+1)*PER);
+    $('rows').innerHTML = s.length ? s.map(row).join('') : '<tr><td colspan="5"><div class="empty">No records match these filters.</div></td></tr>';
+    pager('pager', page, pages, function(d){ page+=d; render(); window.scrollTo({top:$('count').offsetTop-20}); });
+  }
+  function pager(id, pg, pages, go){
+    $(id).innerHTML = pages>1 ? '<button class="btn" data-d="-1"'+(pg===0?' disabled':'')+'>Previous</button><span class="count" style="margin:0">Page '+(pg+1)+' of '+n(pages)+'</span><button class="btn" data-d="1"'+(pg>=pages-1?' disabled':'')+'>Next</button>' : '';
+    $(id).onclick = function(e){ var b=e.target.closest('button[data-d]'); if(b && !b.disabled) go(+b.dataset.d); };
+  }
+  function rowClick(e){
+    var a = e.target.closest('[data-author]'); if (a){ e.stopPropagation(); setAuthor(a.dataset.author); return; }
+    var m = e.target.closest('[data-more]'); if (m){ MOREOPEN[m.dataset.more]=1; m.closest('td').innerHTML = authCell(BYID[m.dataset.more]); return; }
+    var tr=e.target.closest('tr[data-id]'); if(tr) open(BYID[tr.dataset.id]); }
+  function rowKey(e){ if(e.target.closest('button')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rowClick(e); } }
+
+  function open(x){
+    if (!x) return;
+    $('dlg-title').textContent = x[1];
+    $('dlg-co').textContent = M.journals[x[3]] + (M.publishers[x[4]] ? ' · '+M.publishers[x[4]] : '');
+    var h = '<div>'+naturePill(x[8])+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
+    h += '<dl class="kv">'+
+      '<dt>Authors</dt><dd id="dlg-auth" class="auth" style="max-width:none">'+authCellAll(x)+'</dd>'+
+      '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
+      '<dt>Published</dt><dd>'+(x[10]?fd(x[10]):'Not recorded')+'</dd>'+
+      '<dt>'+esc(M.natures[x[8]])+' date</dt><dd>'+(x[9]?fd(x[9]):'Not recorded')+'</dd>'+
+      '<dt>Reasons recorded by Retraction Watch</dt><dd>'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded')+'</dd>'+
+      '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
+      '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
+      '<dt>Country</dt><dd>'+esc(x[5].map(function(s){ return M.countries[s]; }).join('; '))+'</dd>'+
+      '<dt>Institutions</dt><dd id="dlg-inst">Loading…</dd>'+
+      '<dt>DOI</dt><dd>'+(x[11]?esc(x[11]):'None recorded')+'</dd>'+
+      '<dt>PMID</dt><dd>'+(x[12]?esc(x[12]):'None recorded')+'</dd>'+
+      '</dl><div id="dlg-more"></div>';
+    h += '<p class="note">Reasons are those recorded by Retraction Watch. A retraction does not by itself mean misconduct. Read the notice before drawing conclusions.</p>';
+    var cb = CITEDBY[x[0]] || [];
+    h += '<h3>Meta-analyses, systematic reviews and guidelines citing this paper ('+cb.length+')</h3>';
+    if (cb.length){
+      cb.slice().sort(function(a,b){ return a[4]<b[4]?1:-1; }).forEach(function(c){
+        var after = x[9] && c[4] > x[9];
+        h += '<div class="citer"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(after?'<span class="pill p-after">Published after the retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'<br><b>'+esc(c[1])+'</b><p class="count">'+esc(c[5])+' · '+fd(c[4])+'</p>'+citerLinks(c)+'</div>';
+      });
+    } else h += '<p class="count">None found in OpenAlex.</p>';
+    $('dlg-b').innerHTML = h;
+    $('dlg').showModal();
+    fillOrcid(x);
+    get('detail/'+Math.floor(x[0]/250)+'.json').then(function(d){
+      var r = d[x[0]]; if (!r) return;
+      $('dlg-inst').textContent = r.inst.join('; ') || 'None recorded';
+      var l = '<div class="links">';
+      if (x[11]) l += '<a href="https://doi.org/'+encodeURI(x[11])+'" target="_blank" rel="noopener">Original paper</a>';
+      if (r.rdoi && r.rdoi!==x[11]) l += '<a href="https://doi.org/'+encodeURI(r.rdoi)+'" target="_blank" rel="noopener">'+esc(M.natures[x[8]])+' notice</a>';
+      if (x[12]) l += '<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x[12])+'/" target="_blank" rel="noopener">PubMed</a>';
+      if (r.rpmid) l += '<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(r.rpmid)+'/" target="_blank" rel="noopener">Notice in PubMed</a>';
+      r.urls.forEach(function(u, i){ if (/^https?:\/\//.test(u)) l += '<a href="'+esc(u)+'" target="_blank" rel="noopener">Coverage '+(i+1)+'</a>'; });
+      l += '</div>';
+      $('dlg-more').innerHTML = l + (r.notes ? '<p class="note">Retraction Watch note: '+esc(r.notes)+'</p>' : '');
+    }).catch(function(){ $('dlg-inst').textContent='Could not load'; });
+    if (!AUTHLIST) { var iv=setInterval(function(){ if(AUTHLIST){ clearInterval(iv); var a=$('dlg-auth'); if(a) a.innerHTML=authCellAll(x); } }, 400); }
+  }
+  function authCellAll(x){ if (!AUTHLIST) return 'Loading…'; return AUTHLIST[x[14]].map(function(a){ return '<button type="button" data-author="'+esc(a)+'">'+esc(a)+'</button>'; }).join('; ') || 'Not recorded'; }
+  function fillOrcid(x){
+    loadOrc(function(){
+      var el = $('dlg-orcid'); if (!el) return;
+      var a = (ORC[x[0]]||[]).filter(function(p){ return p[1]; });
+      el.innerHTML = a.length ? a.map(function(p){ var k=(BYORCID[p[1]]||[]).length; return esc(p[0])+' <a href="https://orcid.org/'+p[1]+'" target="_blank" rel="noopener">'+p[1]+'</a> <button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12.5px;margin:2px 0" data-orcid="'+p[1]+'">'+k+' record'+(k===1?'':'s')+' with this ORCID</button>'; }).join('<br>') : '<span class="count">None found in OpenAlex.</span>';
+    });
+  }
+  function citerLinks(c){
+    return '<div class="links">'+(c[2]?'<a href="https://doi.org/'+encodeURI(c[2])+'" target="_blank" rel="noopener">Open</a>':'')+(c[3]?'<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(c[3])+'/" target="_blank" rel="noopener">PubMed</a>':'')+'<a href="https://openalex.org/'+esc(c[0])+'" target="_blank" rel="noopener">OpenAlex</a></div>';
+  }
+
+  function csv(){
+    var cols=['record_id','retracted','notice_type','title','authors','journal','publisher','published','doi','pmid','subjects','reasons','countries','randomized_trial','cited_by_reviews'];
+    var out=[cols.join(',')].concat(view.map(function(x){
+      return [x[0], x[9], M.natures[x[8]], x[1], authors(x), M.journals[x[3]], M.publishers[x[4]], x[10], x[11], x[12],
+        x[6].map(function(s){return subjLabel(M.subjects[s]);}).join('; '), x[13].map(function(k){return M.reasons[k];}).join('; '),
+        x[5].map(function(k){return M.countries[k];}).join('; '), RCT[x[0]]?'yes':'', (CITEDBY[x[0]]||[]).length]
+        .map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
+    }));
+    dl(out.join('\n'), 'retractions-'+M.built+'.csv');
+  }
+  function dl(s, name){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'})); a.download=name; a.click(); }
+
+  // ---------- citing reviews ----------
+  function isAfter(c){ return c[7].some(function(id){ var x=BYID[id]; return x && x[9] && c[4] > x[9]; }); }
+  function gapply(){
+    var q=$('g-q').value.trim().toLowerCase(), k=$('g-kind').value, sj=$('g-subj').value, fr=$('g-from').value, af=$('g-after').checked, rc=$('g-rct').checked;
+    gview = C.rows.filter(function(c){
+      if (k && c[6]!==k) return false;
+      if (fr && String(c[4]).slice(0,4) < fr) return false;
+      if (af && !isAfter(c)) return false;
+      if (rc && !c[7].some(function(id){ return RCT[id]; })) return false;
+      if (sj && !c[7].some(function(id){ return BYID[id] && subjMatch(BYID[id], sj); })) return false;
+      if (q && (c[1]+' '+c[5]+' '+c[2]+' '+c[3]).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    $('g-count').textContent = n(gview.length)+' review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
+    grender();
+  }
+  function grender(){
+    var pages=Math.max(1,Math.ceil(gview.length/PER)); gpage=Math.min(gpage,pages-1);
+    var s=gview.slice(gpage*PER,(gpage+1)*PER);
+    $('g-rows').innerHTML = s.length ? s.map(function(c){
+      var cited = c[7].map(function(id){ return BYID[id]; }).filter(Boolean);
+      return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl">'+esc(c[1])+'<small>'+esc(c[5])+'</small><div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c)?'<span class="pill p-after">Published after a retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div>'+citerLinks(c)+'</td>'+
+        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
+    }).join('') : '<tr><td colspan="3"><div class="empty">No reviews or guidelines match these filters.</div></td></tr>';
+    pager('g-pager', gpage, pages, function(d){ gpage+=d; grender(); window.scrollTo({top:$('g-count').offsetTop-20}); });
+  }
+  function gClick(e){ var b=e.target.closest('[data-open]'); if (b){ open(BYID[b.dataset.open]); } }
+  function gcsv(){
+    var cols=['published','type','title','journal','doi','pmid','openalex','after_retraction','itself_retracted','retracted_record_ids','retracted_titles'];
+    var out=[cols.join(',')].concat(gview.map(function(c){
+      return [c[4], KIND[c[6]], c[1], c[5], c[2], c[3], c[0], isAfter(c)?'yes':'', c[8]?'yes':'', c[7].join('; '), c[7].map(function(id){ return BYID[id]?BYID[id][1]:''; }).join(' | ')]
+        .map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
+    }));
+    dl(out.join('\n'), 'reviews-citing-retractions-'+(C.built||M.built)+'.csv');
+  }
+
+  // ---------- reference checker ----------
+  var TITLES = null;
+  function buildTitles(){
+    TITLES = [];
+    R.forEach(function(x){ var t=norm(x[1]); if (t.length>=35) TITLES.push([t, x]); });
+  }
+  function checkRefs(){
+    var txt = $('refs').value;
+    if (!txt.trim()){ $('c-sum').innerHTML='<p class="count">Paste at least one reference.</p>'; return; }
+    if (!TITLES) buildTitles();
+    var lines = splitRefs(txt), out = [], hits = 0, eoc = 0, other = 0;
+    lines.forEach(function(line){
+      var found = [], how = '';
+      var dois = (line.match(/10\.\d{4,9}\/[^\s"<>,;]+/gi)||[]).map(function(d){ return d.replace(/[.)\]]+$/,'').toLowerCase(); });
+      dois.forEach(function(d){ (BYDOI[d]||[]).forEach(function(x){ found.push(x); }); });
+      if (found.length) how = 'DOI';
+      if (!found.length){
+        var pm = (line.match(/(?:PMID|PubMed ID)\s*:?\s*(\d{5,9})/i)||[])[1] || (/^\s*\d{6,9}\s*$/.test(line) ? line.trim() : '');
+        if (pm && BYPMID[pm]){ found = BYPMID[pm].slice(); how = 'PMID'; }
+      }
+      if (!found.length){
+        var nl = norm(line);
+        if (nl.length >= 35){ for (var i=0;i<TITLES.length;i++){ if (nl.indexOf(TITLES[i][0])>=0) found.push(TITLES[i][1]); } if (found.length) how='title'; }
+      }
+      var uniq = {}; found = found.filter(function(x){ if (uniq[x[0]]) return false; uniq[x[0]]=1; return true; });
+      var kinds = found.map(function(x){ return M.natures[x[8]]; });
+      var cls = kinds.indexOf('Retraction')>=0 ? 'hit' : kinds.indexOf('Expression of concern')>=0 ? 'eoc' : '';
+      if (cls==='hit') hits++; else if (cls==='eoc') eoc++; else if (found.length) other++;
+      out.push('<div class="ref '+cls+'">'+(found.length ? found.map(function(x){ return naturePill(x[8]); }).join('') : '<span class="pill p-ok">No notice found</span>')+
+        '<div class="src">'+esc(line.length>400?line.slice(0,397)+'…':line)+'</div>'+
+        (found.length ? '<div class="m">'+found.map(function(x){ return 'Matched by '+how+': <button type="button" data-open="'+x[0]+'">'+esc(x[1])+'</button> ('+esc(M.natures[x[8]].toLowerCase())+' '+(x[9]?fd(x[9]):'')+')'; }).join('<br>')+'</div>' : '')+
+        '</div>');
+    });
+    $('c-sum').innerHTML = '<div class="stats" style="margin:8px 0 14px">'+stat(lines.length,'references checked')+stat(hits,'retracted')+stat(eoc,'with an expression of concern')+stat(other,'with a correction or other notice')+'</div>';
+    var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
+    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>';
+    $('c-sum').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function splitRefs(txt){
+    txt = txt.replace(/\r/g,'');
+    if (/@\w+\s*\{/.test(txt)) return txt.split(/\n(?=@\w+\s*\{)/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+    if (/^TY  - /m.test(txt)) return txt.split(/\nER  -.*\n?/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+    var blocks = txt.split(/\n\s*\n/);
+    if (blocks.length > 1 && blocks.every(function(b){ return b.split('\n').length <= 6; })) return blocks.map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+    var lines = txt.split('\n'), refs = [];
+    lines.forEach(function(l){
+      if (!l.trim()) return;
+      if (refs.length && !/^\s*(\[?\d+[\].)]|\d+\s|[-•*])/.test(l) && /^\s/.test(l)) refs[refs.length-1] += ' ' + l.trim();
+      else refs.push(l.trim());
+    });
+    return refs;
+  }
+
+  // ---------- trends ----------
+  function trends(){
+    var sj = $('tr-subj').value, by = {}, rc = {}, jc = {}, cc = {};
+    R.forEach(function(x){
+      if (x[8]!==RET || !subjMatch(x, sj)) return;
+      var y = x[9].slice(0,4); if (y) by[y]=(by[y]||0)+1;
+      x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; });
+      jc[x[3]]=(jc[x[3]]||0)+1;
+      x[5].forEach(function(k){ cc[k]=(cc[k]||0)+1; });
+    });
+    var ys = Object.keys(by).sort().filter(function(y){ return +y>=1980; });
+    var max = Math.max.apply(null, ys.map(function(y){ return by[y]; }).concat([1]));
+    var W=900,H=300,L=46,B=26,T=10,bw=(W-L-10)/Math.max(ys.length,1), sc=function(v){ return (H-B-T)*v/max; };
+    var step = Math.pow(10, Math.floor(Math.log10(max))); if (max/step < 3) step/=2; if (max/step > 8) step*=2;
+    var g='', bars='';
+    for (var v=0; v<=max; v+=step){ var yy=H-B-sc(v); g+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+n(v)+'</text>'; }
+    ys.forEach(function(y,i){
+      var x=L+i*bw+bw*0.15, w=bw*0.7, h1=sc(by[y]), tip=y+': '+n(by[y])+' retractions';
+      bars+='<rect class="bar" x="'+x+'" y="'+(H-B-h1)+'" width="'+w+'" height="'+h1+'" rx="2" data-tip="'+tip+'"/><rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-tip="'+tip+'"/>';
+      if ((i%5===0 && ys.length-1-i>=3) || i===ys.length-1) bars+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>';
+    });
+    $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of retractions per year"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#6D5DFC"/></linearGradient></defs><g class="grid axis">'+g+'</g><g class="axis">'+bars+'</g></svg>';
+    $('chartCap').textContent=(sj?$('tr-subj').selectedOptions[0].textContent:'All subjects')+', by year of retraction, from 1980. The current year is incomplete. Large spikes often reflect mass retractions by one publisher.';
+    var tip=$('tip');
+    $('chart').onmousemove=function(e){ var t=e.target.getAttribute&&e.target.getAttribute('data-tip'); if(!t){tip.style.display='none';return;} tip.textContent=t; tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY-36)+'px'; };
+    $('chart').onmouseleave=function(){ tip.style.display='none'; };
+    $('chartTable').innerHTML='<table><thead><tr><th>Year</th><th>Retractions</th></tr></thead><tbody>'+ys.map(function(y){ return '<tr><td>'+y+'</td><td>'+n(by[y])+'</td></tr>'; }).join('')+'</tbody></table>';
+    function top(o, lab, k){ return Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }).filter(function(x){ return lab(x); }).slice(0,k).map(function(x){ return '<div class="r"><span>'+esc(lab(x))+'</span><b>'+n(o[x])+'</b></div>'; }).join(''); }
+    $('byReason').innerHTML = top(rc, function(k){ return M.reasons[k]; }, 10);
+    $('byJournal').innerHTML = top(jc, function(k){ return M.journals[k]; }, 10);
+    $('byCountry').innerHTML = top(cc, function(k){ return M.countries[k]==='Unknown'?'':M.countries[k]; }, 10);
+  }
+})();
+</script>
+</body>
+</html>

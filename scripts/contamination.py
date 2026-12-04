@@ -1,0 +1,250 @@
+"""Find meta-analyses, systematic reviews and guidelines that cite retracted papers.
+
+Sources: Retraction Watch CSV (Crossref), OpenAlex (citations), PubMed E-utilities (publication types).
+Incremental: cache lives in CACHE_DIR; each run refreshes new retractions plus one seventh
+of the older ones, so every citation list is refreshed at least weekly.
+
+Usage: python scripts/contamination.py retraction_watch.csv cache_dir out_json [--full]
+"""
+import csv, json, os, sys, time, re, datetime, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+SRC, CACHE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+FULL = '--full' in sys.argv
+NOFETCH = '--no-fetch' in sys.argv  # rebuild output from cache only
+os.makedirs(CACHE, exist_ok=True)
+OA = 'https://api.openalex.org/works'
+UA = {'User-Agent': 'PubEvi (open data)'}
+OA_KEY = os.environ.get('OPENALEX_API_KEY', '')
+NCBI_KEY = os.environ.get('NCBI_API_KEY', '')
+
+TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systematic review"',
+               '"pooled analysis"', 'guideline', 'guidelines', '"consensus statement"',
+               '"practice bulletin"', '"committee opinion"', '"position statement"', 'recommendations']
+TITLE_FILTER = 'title.search:' + ' OR '.join(TITLE_TERMS)
+
+
+def get(url, data=None, tries=6):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, data=data, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except Exception as e:  # retry on rate limits and transient errors
+            if i == tries - 1:
+                print('FAILED', url[:160], e, flush=True)
+                return None
+            time.sleep(2 ** i)
+
+
+def oa(params):
+    if OA_KEY:
+        params['api_key'] = OA_KEY
+    return get(OA + '?' + urllib.parse.urlencode(params, safe=':|,"'))
+
+
+def load(name, default):
+    p = os.path.join(CACHE, name)
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    return default
+
+
+def save(name, obj):
+    p = os.path.join(CACHE, name)
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(p + '.tmp', p)
+
+
+def short(w):
+    return w.rsplit('/', 1)[-1] if w else w
+
+
+def parse_date(s):
+    try:
+        return datetime.datetime.strptime(s.split(' ')[0], '%m/%d/%Y').strftime('%Y-%m-%d')
+    except Exception:
+        return ''
+
+
+# ---------- 1. retractions ----------
+recs = []
+with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
+    for r in csv.DictReader(f):
+        if (r['RetractionNature'] or '').strip() != 'Retraction':
+            continue
+        d = (r['OriginalPaperDOI'] or '').strip().lower()
+        pm = (r['OriginalPaperPubMedID'] or '').strip()
+        recs.append({'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
+                     'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate'])})
+print('retractions', len(recs), flush=True)
+
+# ---------- 2. map to OpenAlex ids ----------
+doimap = load('doi_to_oa.json', {})   # doi -> W id or ''
+pmidmap = load('pmid_to_oa.json', {})
+
+
+def map_batch(kind, keys):
+    flt = ('doi:' if kind == 'doi' else 'pmid:') + '|'.join(keys)
+    res = oa({'filter': flt, 'select': 'id,doi,ids', 'per_page': 100})
+    found = {}
+    if res is None:
+        return None
+    for w in res.get('results', []):
+        if kind == 'doi' and w.get('doi'):
+            found[w['doi'].replace('https://doi.org/', '').lower()] = short(w['id'])
+        if kind == 'pmid' and w.get('ids', {}).get('pmid'):
+            found[w['ids']['pmid'].rsplit('/', 1)[-1]] = short(w['id'])
+    return {k: found.get(k, '') for k in keys}
+
+
+def run_map(kind, keys, store):
+    todo = [] if NOFETCH else [k for k in keys if k not in store and not re.search(r'[,|"\s]', k)]
+    batches = [todo[i:i + 50] for i in range(0, len(todo), 50)]
+    print(f'mapping {kind}: {len(todo)} new in {len(batches)} batches', flush=True)
+    with ThreadPoolExecutor(6) as ex:
+        for n, out in enumerate(ex.map(lambda b: map_batch(kind, b), batches)):
+            if out:
+                store.update(out)
+            if n % 100 == 0:
+                print(f'  {kind} batch {n}/{len(batches)}', flush=True)
+    save('doi_to_oa.json' if kind == 'doi' else 'pmid_to_oa.json', store)
+
+
+run_map('doi', sorted({r['doi'] for r in recs if r['doi']}), doimap)
+run_map('pmid', sorted({r['pmid'] for r in recs if r['pmid'] and not doimap.get(r['doi'])}), pmidmap)
+
+w2rid = {}
+for r in recs:
+    w = doimap.get(r['doi']) or pmidmap.get(r['pmid'])
+    if w:
+        w2rid.setdefault(w, []).append(r['rid'])
+print('retractions matched in OpenAlex', sum(len(v) for v in w2rid.values()), flush=True)
+
+# ---------- 3. citing reviews, meta-analyses, guidelines ----------
+citers = load('citers.json', {})        # citing W -> {t, doi, pmid, date, j, refs:[retracted W]}
+done = load('cited_done.json', {})      # retracted W -> date last checked
+allw = sorted(w2rid)
+today = datetime.date.today()
+slot = today.toordinal() % 7
+todo = [] if NOFETCH else [w for w in allw if FULL or w not in done or (int(w[1:]) % 7 == slot)]
+batches = [todo[i:i + 50] for i in range(0, len(todo), 50)]
+print(f'citation search: {len(todo)} retracted works in {len(batches)} batches', flush=True)
+retracted_set = set(allw)
+
+
+def cite_batch(ws):
+    out, cursor = {}, '*'
+    while cursor:
+        res = oa({'filter': 'cites:' + '|'.join(ws) + ',' + TITLE_FILTER,
+                  'select': 'id,doi,title,publication_date,ids,referenced_works,primary_location,type,is_retracted',
+                  'per_page': 200, 'cursor': cursor})
+        if res is None:
+            return ws, None
+        for w in res.get('results', []):
+            refs = [short(x) for x in (w.get('referenced_works') or [])]
+            hit = [x for x in refs if x in retracted_set]
+            if not hit:
+                continue
+            src = ((w.get('primary_location') or {}).get('source') or {})
+            out[short(w['id'])] = {
+                't': w.get('title') or '', 'doi': (w.get('doi') or '').replace('https://doi.org/', ''),
+                'pmid': ((w.get('ids') or {}).get('pmid') or '').rsplit('/', 1)[-1],
+                'date': w.get('publication_date') or '', 'j': src.get('display_name') or '',
+                'refs': hit, 'ret': 1 if w.get('is_retracted') else 0,
+                'typ': w.get('type') or ''}
+        cursor = res.get('meta', {}).get('next_cursor')
+        if not res.get('results'):
+            cursor = None
+    return ws, out
+
+
+with ThreadPoolExecutor(6) as ex:
+    for n, (ws, out) in enumerate(ex.map(cite_batch, batches)):
+        if out is None:
+            continue
+        for k, v in out.items():
+            if k in citers:
+                v['refs'] = sorted(set(v['refs']) | set(citers[k]['refs']))
+                v['pt'] = citers[k].get('pt')
+            citers[k] = v
+        for w in ws:
+            done[w] = today.isoformat()
+        if n % 100 == 0:
+            print(f'  cite batch {n}/{len(batches)} citers so far {len(citers)}', flush=True)
+            save('citers.json', citers); save('cited_done.json', done)
+save('citers.json', citers); save('cited_done.json', done)
+
+# ---------- 4. PubMed publication types ----------
+pubtypes = load('pubtypes.json', {})  # pmid -> [types]
+
+
+def esummary(ids):
+    data = urllib.parse.urlencode({'db': 'pubmed', 'id': ','.join(ids), 'retmode': 'json',
+                                   **({'api_key': NCBI_KEY} if NCBI_KEY else {})}).encode()
+    res = get('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi', data=data)
+    time.sleep(0.12 if NCBI_KEY else 0.4)
+    if not res:
+        return {}
+    r = res.get('result', {})
+    return {u: r[u].get('pubtype', []) for u in r.get('uids', []) if u in r}
+
+
+need = set(r['pmid'] for r in recs if r['pmid']) | set(v['pmid'] for v in citers.values() if v['pmid'])
+need = [] if NOFETCH else sorted(p for p in need if p not in pubtypes and p.isdigit())
+print('pubmed lookups', len(need), flush=True)
+for i in range(0, len(need), 200):
+    chunk = need[i:i + 200]
+    got = esummary(chunk)
+    for p in chunk:
+        if p in got:
+            pubtypes[p] = got[p]
+    if i % 4000 == 0:
+        print(f'  pubmed {i}/{len(need)}', flush=True)
+        save('pubtypes.json', pubtypes)
+save('pubtypes.json', pubtypes)
+
+# ---------- 5. classify and write output ----------
+
+
+NOTICE = re.compile(r'\s*(retracted|retraction|notice of retraction|expression of concern|correction|erratum|corrigendum|withdrawn|withdrawal)\b', re.I)
+
+
+def kind(v):
+    pt = set(pubtypes.get(v['pmid'], []))
+    t = (v['t'] or '').lower()
+    if NOTICE.match(t) or v.get('typ') in ('erratum', 'retraction', 'editorial', 'letter') or \
+            pt & {'Retraction of Publication', 'Published Erratum', 'Expression of Concern', 'Comment', 'Letter', 'Editorial'}:
+        return ''
+    if 'Meta-Analysis' in pt or re.search(r'meta-?analy|pooled analysis', t):
+        return 'MA'
+    if 'Systematic Review' in pt or 'systematic review' in t:
+        return 'SR'
+    if pt & {'Practice Guideline', 'Guideline', 'Consensus Development Conference'} or \
+            re.search(r'guideline|consensus statement|practice bulletin|committee opinion|position statement|recommendations', t):
+        return 'GL'
+    return ''
+
+
+rid_info = {r['rid']: r for r in recs}
+rct = sorted(r['rid'] for r in recs if r['pmid'] and
+             'Randomized Controlled Trial' in pubtypes.get(r['pmid'], []))
+retracted_dois = {r['doi'] for r in recs if r['doi']}
+items = []
+for w, v in citers.items():
+    k = kind(v)
+    if not k:
+        continue
+    rids = sorted({rid for x in v['refs'] for rid in w2rid.get(x, [])})
+    if not rids:
+        continue
+    items.append([w, v['t'], v['doi'], v['pmid'], v['date'], v['j'], k, rids,
+                  1 if (v.get('ret') or v['doi'].lower() in retracted_dois) else 0])
+items.sort(key=lambda x: x[4], reverse=True)
+with open(OUT, 'w', encoding='utf-8') as f:
+    json.dump({'built': today.isoformat(),
+               'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted'],
+               'rct': rct, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
+print('citing works kept', len(items), 'RCT retractions', len(rct), flush=True)
