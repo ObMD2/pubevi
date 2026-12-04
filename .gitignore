@@ -5,3 +5,4 @@ prev-index.json
 dist/
 *.log
 site/data/
+__pycache__/
