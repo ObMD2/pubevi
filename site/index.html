@@ -235,6 +235,18 @@ ul.cited button:hover{text-decoration:underline}
 
 .about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
 .about h3{font-size:21px;margin:26px 0 8px}
+.about .about-h{font-size:30px;margin:22px 0 6px}
+.about .lead{font-size:17px;color:var(--ink2)}
+.about h4{font-size:17px;margin:20px 0 6px}
+.about .toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:14px}
+.about .cn{font-size:12px;vertical-align:super;text-decoration:none;font-weight:600}
+.about .steps li,.about .refs li{margin:0 0 8px}
+.about .defs dt{font-weight:700;margin-top:10px}
+.about .defs dd{margin:2px 0 0 0}
+.about .refs{font-size:14px}
+.about .refs li:target{background:var(--amber-soft)}
+.about h3{scroll-margin-top:20px}
+
 
 footer{margin-top:64px;background:var(--ink);color:#B9BFDD;font-size:13px}
 footer .fine{padding-top:28px;padding-bottom:32px}
@@ -324,7 +336,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <button role="tab" aria-selected="false" aria-controls="p-check" id="t-check">Check references</button>
     <button role="tab" aria-selected="false" aria-controls="p-cite" id="t-cite">Reviews and guidelines citing them</button>
     <button role="tab" aria-selected="false" aria-controls="p-trends" id="t-trends">Trends</button>
-    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About the data</button>
+    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About</button>
   </div>
 
   <!-- SEARCH RESULTS -->
@@ -411,26 +423,83 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   <!-- ABOUT -->
   <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
-    <h3>Where the data come from</h3>
-    <p>Every record comes from the Retraction Watch database, which Crossref has published as open data since 2023. Retraction Watch staff find, check and annotate each notice. Crossref updates the file every working day, and this tool reads it every night. The database also holds expressions of concern, corrections and reinstatements; the search shows retractions unless you choose another notice type.</p>
-    <h3>Reasons</h3>
+    <h2 class="about-h">About PubEvi</h2>
+    <p class="lead">PubEvi shows which published papers have been retracted or placed under an expression of concern, and which meta-analyses, systematic reviews and guidelines still cite them. This page explains what these notices are, how journals issue them, why they matter for the evidence clinicians use, and where PubEvi's data come from.</p>
+    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
+
+    <h3 id="ab-ret">What a retraction is</h3>
+    <p>A retraction is the formal withdrawal of a published article by the journal that published it. The Committee on Publication Ethics (COPE) describes it as a way of correcting the scientific literature: it tells readers that an article's data or content are so flawed that its findings and conclusions cannot be relied on <a href="#ref-cope" class="cn">[1]</a>. The flaw may come from honest error or from misconduct. COPE states that the purpose is to correct the record and protect its integrity, not to punish the authors <a href="#ref-cope" class="cn">[1]</a>.</p>
+    <p>A retraction does not by itself mean misconduct. The National Library of Medicine, which runs PubMed, does not distinguish retractions for honest error from those for misconduct or plagiarism <a href="#ref-nlm" class="cn">[3]</a>. Most retractions, however, do involve misconduct. In a review of all 2,047 retracted biomedical articles in PubMed in 2012, 21.3% were retracted for error and 67.4% for misconduct: fraud or suspected fraud (43.4%), duplicate publication (14.2%) and plagiarism (9.8%) <a href="#ref-fang" class="cn">[5]</a>.</p>
+
+    <h3 id="ab-eoc">What an expression of concern is</h3>
+    <p>An expression of concern is a notice an editor publishes when there are serious questions about an article but no final decision yet. COPE advises it when the editor lacks enough reliable information to decide, cannot obtain that information, or expects the decision to be delayed <a href="#ref-cope" class="cn">[1]</a>. The International Committee of Medical Journal Editors (ICMJE) describes it as the step an editor may take when misconduct has been alleged or the conduct or integrity of the work is in question, while an investigation is under way <a href="#ref-icmje" class="cn">[2]</a>.</p>
+    <p>An expression of concern is not a retraction. It is a warning that the article should be read with caution. The investigation may end in a retraction <a href="#ref-nlm" class="cn">[3]</a>, or the concern may be lifted; Retraction Watch records that outcome with the reason "EOC Lifted" <a href="#ref-rwchanges" class="cn">[8]</a>.</p>
+
+    <h3 id="ab-how">How a retraction is issued</h3>
+    <ol class="steps">
+      <li><b>Concerns are raised.</b> Readers, reviewers, co-authors, institutions or the journal itself may question an article.</li>
+      <li><b>The journal looks into it.</b> When misconduct is alleged, the ICMJE advises the editor to seek the outcome of the institution's investigation <a href="#ref-icmje" class="cn">[2]</a>. While the question is open, the editor may publish an expression of concern <a href="#ref-cope" class="cn">[1]</a>.</li>
+      <li><b>The editor decides.</b> Under COPE guidance the final decision rests with the editor, reflecting editorial independence. The publisher may support the investigation and co-sign the notice. An editor with a conflict of interest should not make the decision <a href="#ref-cope" class="cn">[1]</a>.</li>
+      <li><b>A retraction notice is published.</b> The ICMJE requires the notice to be prominently labelled, to state why the article is retracted, to cite the article in full, and to include the original title in its heading. It must appear in the table of contents so that it is indexed, and cannot be published only as a letter to the editor <a href="#ref-icmje" class="cn">[2]</a>.</li>
+      <li><b>The article stays available, marked as retracted.</b> The retracted article is not deleted. It stays public and is marked as retracted in its abstract, full text and PDF. Online, the notice and the article link to each other <a href="#ref-icmje" class="cn">[2]</a>.</li>
+      <li><b>Databases record the link.</b> In PubMed, the retracted article is labelled "Retracted Publication" and carries a "Retraction in:" link to the notice; the notice carries a "Retraction of:" link back <a href="#ref-nlm" class="cn">[3]</a>. An expression of concern is linked the same way, with "Expression of concern in:" and "Expression of concern for:" <a href="#ref-nlm" class="cn">[3]</a>.</li>
+    </ol>
+    <p>Ideally the authors write the retraction themselves. If they will not or cannot, another responsible person or the editor may issue it <a href="#ref-icmje" class="cn">[2]</a>.</p>
+
+    <h3 id="ab-other">Other notices</h3>
+    <dl class="defs">
+      <dt>Correction (erratum, corrigendum)</dt><dd>Fixes an error in an article that otherwise stands. PubMed indexes corrections, addenda and partial retractions together as "Published Erratum" <a href="#ref-nlm" class="cn">[3]</a>. PubEvi does not include corrections.</dd>
+      <dt>Retract and replace</dt><dd>The flawed version is retracted and a corrected version is published in its place. Retraction Watch records this as a reason for the retraction. PubEvi groups it with "out of date or replaced".</dd>
+      <dt>Withdrawn as out of date</dt><dd>An older version taken down when it was superseded, for example a Cochrane review replaced by an update or a retired society guideline. It says nothing about the integrity of the data. PubEvi leaves these out of its counts unless you choose them.</dd>
+      <dt>Reinstatement</dt><dd>Retraction Watch uses this notice type when a replacement article keeps the same DOI as the original, so that the replacement is not wrongly tagged as retracted <a href="#ref-rwchanges" class="cn">[8]</a>.</dd>
+    </dl>
+
+    <h3 id="ab-why">Why it matters for reviews and guidelines</h3>
+    <p>A retracted trial does not disappear from the evidence. Meta-analyses that pooled it keep their numbers, and guidelines built on those meta-analyses keep their recommendations, until someone checks. The VITALITY study, published in The BMJ in 2025, identified 1,330 retracted randomized trials and 847 systematic reviews that had pooled them, and re-ran 3,902 of their meta-analyses without the retracted trials <a href="#ref-vitality" class="cn">[4]</a>. Removing the retracted trials:</p>
+    <ul>
+      <li>reversed the direction of the pooled effect in 8.4% of meta-analyses,</li>
+      <li>changed its statistical significance in 16.0%,</li>
+      <li>changed the size of the effect by more than half in 15.7%.</li>
+    </ul>
+    <p>The fewer studies a meta-analysis included, the larger the effect of removing a retracted trial. Evidence from 68 systematic reviews with conclusions distorted by retracted trials had been used in 157 guideline documents <a href="#ref-vitality" class="cn">[4]</a>. PubEvi exists to make that kind of contamination visible.</p>
+    <p class="note">A citation shows only that a review refers to a retracted paper. It does not show whether the paper was pooled, discussed or excluded. Open the review to check.</p>
+
+    <h3 id="ab-data">How PubEvi works</h3>
+    <h4>Where the data come from</h4>
+    <p>Every record comes from the Retraction Watch database, which Crossref acquired and opened to everyone in 2023 <a href="#ref-crossref" class="cn">[6]</a>. Retraction Watch staff find, check and annotate each notice. Crossref updates the file every working day, and this tool reads it every night. The database also holds expressions of concern, corrections and reinstatements; the search shows retractions unless you choose another notice type.</p>
+    <h4>Reasons</h4>
     <p>The reasons shown are the ones Retraction Watch recorded for each notice, in its own words. This tool does not assign its own labels and does not rank authors. A retraction does not by itself mean misconduct: papers are also retracted for honest error, publisher mistakes and duplicate publication. Read the retraction notice before drawing conclusions about any paper or author.</p>
-    <h3>Authors, ORCID and institutions</h3>
+    <h4>Authors, ORCID and institutions</h4>
     <p>Author names and institutions are those recorded by Retraction Watch. Clicking an author's name finds every record with that name, which can include different people who share it. ORCID iDs are not in the Retraction Watch file; they come from OpenAlex, which links a paper's authors to their ORCID records. An ORCID search finds only the retracted papers that OpenAlex has linked to that ORCID, so it can miss some.</p>
-    <h3>Links you can share</h3>
+    <h4>Links you can share</h4>
     <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, journal, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
-    <h3>Reviews and guidelines that cite retracted papers</h3>
+    <h4>Reviews and guidelines that cite retracted papers</h4>
     <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
     <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
     <p>Each citation is checked against the reference list the publisher deposited with Crossref. When a reference carries the retracted paper's DOI but its own title names a different paper, the link was made in error, and the citation is removed. When the publisher deposited no reference list, the citation is kept.</p>
     <p>The reason for each retraction comes from Retraction Watch and is grouped as: data or results not reliable (fabrication, falsification, paper mills, errors in data or analysis); duplication or plagiarism; ethics, peer review, authorship or other; and out of date or replaced. The last group covers older versions withdrawn when a review was updated, such as Cochrane reviews and retired society guidelines. Those versions say nothing about the integrity of the data, so they are left out of the counts unless you choose them.</p>
-    <p>An expression of concern is a warning a journal places on a paper while questions about it are unresolved. It is not a retraction, and many such papers are later cleared. PubEvi lists reviews that cite these papers separately, under "Notice", and never adds them to the retraction counts. A paper that was later retracted counts only as retracted.</p>
-    <h3>Randomized trials</h3>
+    <p>Reviews that cite a paper under an expression of concern are listed separately, under "Notice", and are never added to the retraction counts. A paper that was later retracted counts only as retracted. Retraction Watch does not aim to record every expression of concern, so this list is less complete than the list of retractions <a href="#ref-rwguide" class="cn">[7]</a>.</p>
+    <h4>Randomized trials</h4>
     <p>A retracted paper is marked as a randomized trial when PubMed gives it the publication type "Randomized Controlled Trial." Papers not in PubMed cannot be marked.</p>
-    <h3>Reference check</h3>
+    <h4>Reference check</h4>
     <p>The checker finds DOIs and PMIDs in each line and matches them to the database. For lines without either, it looks for the exact title of a retracted paper inside the line. Titles that differ in wording will be missed, so a DOI or PMID gives the most reliable result. A reference that is not found is not in the Retraction Watch database; it may still have a notice that Retraction Watch has not yet recorded.</p>
-    <h3>Limits</h3>
-    <p>This tool is for education and research reference only. It is never medical or legal advice. The full list of sources is on the <a href="evidence.html">sources page</a>.</p>
+    <h4>Limits</h4>
+    <p>PubEvi is for education and research reference only. It is never medical or legal advice. Read the notice itself before drawing conclusions about any paper or author. More sources are on the <a href="evidence.html">sources page</a>.</p>
+
+    <h3 id="ab-who">Who made PubEvi</h3>
+    <p>PubEvi was created by Amos Grünebaum, MD, Professor of Obstetrics and Gynecology and Maternal-Fetal Medicine at the Zucker School of Medicine at Hofstra/Northwell and Senior Ethics Consultant at Northwell Health. In more than 50 years of practice he has delivered over 10,000 babies, and he was the first obstetrician to publish on large language models in medicine. He built PubEvi so that clinicians, editors and reviewers can check in seconds whether the evidence they rely on is still standing. PubEvi is free and its data are open.</p>
+
+    <h3 id="ab-src">Sources</h3>
+    <ol class="refs">
+      <li id="ref-cope">Committee on Publication Ethics. Retraction guidelines, version 3. September 2025. <a href="https://publicationethics.org/guidance/guideline/retraction-guidelines" rel="noopener">publicationethics.org</a></li>
+      <li id="ref-icmje">International Committee of Medical Journal Editors. Recommendations: Scientific misconduct, expressions of concern, and retraction. <a href="https://www.icmje.org/recommendations/browse/publishing-and-editorial-issues/scientific-misconduct-expressions-of-concern-and-retraction.html" rel="noopener">icmje.org</a></li>
+      <li id="ref-nlm">National Library of Medicine. Errata, retractions, and other linked citations in PubMed. Reviewed February 2026. <a href="https://www.nlm.nih.gov/bsd/policy/errata.html" rel="noopener">nlm.nih.gov</a></li>
+      <li id="ref-vitality">Xu C, Fan S, Tian Y, et al. Investigating the impact of trial retractions on the healthcare evidence ecosystem (VITALITY Study I): retrospective cohort study. BMJ. 2025;389:e082068. <a href="https://doi.org/10.1136/bmj-2024-082068" rel="noopener">doi:10.1136/bmj-2024-082068</a></li>
+      <li id="ref-fang">Fang FC, Steen RG, Casadevall A. Misconduct accounts for the majority of retracted scientific publications. Proc Natl Acad Sci U S A. 2012;109(42):17028-33. <a href="https://doi.org/10.1073/pnas.1212247109" rel="noopener">doi:10.1073/pnas.1212247109</a></li>
+      <li id="ref-crossref">Hendricks G, Lammey R, Ofiesh L, Bilder G, Pentz E. News: Crossref and Retraction Watch. Crossref blog. 12 September 2023. <a href="https://doi.org/10.13003/c23rw1d9" rel="noopener">doi:10.13003/c23rw1d9</a></li>
+      <li id="ref-rwguide">The Retraction Watch Database [Internet]. New York: The Center for Scientific Integrity. 2018. ISSN 2692-4579. User guide. <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" rel="noopener">retractionwatch.com</a></li>
+      <li id="ref-rwchanges">Retraction Watch Database user guide, Appendix D: changes. <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-d-changes/" rel="noopener">retractionwatch.com</a></li>
+    </ol>
   </section>
 </div>
 </main>
