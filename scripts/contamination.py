@@ -74,18 +74,26 @@ def parse_date(s):
         return ''
 
 
-# ---------- 1. retractions ----------
-recs = []
+# ---------- 1. retractions and expressions of concern ----------
+# Expressions of concern are kept as their own records (nature 'eoc'). A paper that also has a
+# retraction notice counts only as retracted, so the two groups never overlap.
+recs, eocs = [], []
 with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
     for r in csv.DictReader(f):
-        if (r['RetractionNature'] or '').strip() != 'Retraction':
+        nat = (r['RetractionNature'] or '').strip()
+        if nat not in ('Retraction', 'Expression of concern'):
             continue
         d = (r['OriginalPaperDOI'] or '').strip().lower()
         pm = (r['OriginalPaperPubMedID'] or '').strip()
-        recs.append({'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
-                     'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
-                     'title': (r['Title'] or '').strip()})
-print('retractions', len(recs), flush=True)
+        rec = {'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
+               'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
+               'title': (r['Title'] or '').strip(), 'eoc': nat != 'Retraction'}
+        (eocs if rec['eoc'] else recs).append(rec)
+ret_doi = {r['doi'] for r in recs if r['doi']}
+ret_pmid = {r['pmid'] for r in recs if r['pmid']}
+eocs = [r for r in eocs if not (r['doi'] and r['doi'] in ret_doi) and not (r['pmid'] and r['pmid'] in ret_pmid)]
+print('retractions', len(recs), 'expressions of concern (not retracted)', len(eocs), flush=True)
+recs += eocs
 
 # ---------- 2. map to OpenAlex ids ----------
 doimap = load('doi_to_oa.json', {})   # doi -> W id or ''
@@ -301,7 +309,7 @@ def kind(v):
 rid_info = {r['rid']: r for r in recs}
 rct = sorted(r['rid'] for r in recs if r['pmid'] and
              'Randomized Controlled Trial' in pubtypes.get(r['pmid'], []))
-retracted_dois = {r['doi'] for r in recs if r['doi']}
+retracted_dois = {r['doi'] for r in recs if r['doi'] and not r['eoc']}
 items, dropped = [], 0
 for w, v in citers.items():
     k = kind(v)
@@ -319,5 +327,8 @@ with open(OUT, 'w', encoding='utf-8') as f:
     json.dump({'built': today.isoformat(), 'mismatched_removed': dropped,
                'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted'],
                'rct': rct, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
+eoc_rids = {r['rid'] for r in recs if r['eoc']}
+print('citing works citing a retracted paper', sum(1 for it in items if any(x not in eoc_rids for x in it[7])),
+      'citing a paper under an expression of concern', sum(1 for it in items if any(x in eoc_rids for x in it[7])), flush=True)
 print('citing works kept', len(items), 'RCT retractions', len(rct),
       'citations dropped as mismatched', dropped, flush=True)
