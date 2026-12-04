@@ -291,6 +291,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Author<input type="search" id="f-author" placeholder="Author name"></label>
       <label>ORCID<input type="search" id="f-orcid" placeholder="0000-0000-0000-0000"></label>
       <label>Institution<input type="search" id="f-inst" placeholder="University, hospital, city"></label>
+      <label>Journal<input type="search" id="f-journal" placeholder="Start typing a journal name" list="journal-list" autocomplete="off"><datalist id="journal-list"></datalist></label>
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
@@ -392,7 +393,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <h3>Authors, ORCID and institutions</h3>
     <p>Author names and institutions are those recorded by Retraction Watch. Clicking an author's name finds every record with that name, which can include different people who share it. ORCID iDs are not in the Retraction Watch file; they come from OpenAlex, which links a paper's authors to their ORCID records. An ORCID search finds only the retracted papers that OpenAlex has linked to that ORCID, so it can miss some.</p>
     <h3>Links you can share</h3>
-    <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
+    <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, journal, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
     <h3>Reviews and guidelines that cite retracted papers</h3>
     <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
     <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
@@ -526,6 +527,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     fillSubjects($('f-subj')); fillSubjects($('g-subj')); fillSubjects($('tr-subj'));
     var rc = {}; ret.forEach(function(x){ x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; }); });
     Object.keys(rc).sort(function(a,b){ return M.reasons[a]<M.reasons[b]?-1:1; }).forEach(function(k){ $('f-reason').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.reasons[k])+' ('+n(rc[k])+')</option>'); });
+    var jc0 = {}; R.forEach(function(x){ jc0[x[3]] = (jc0[x[3]]||0) + 1; });
+    $('journal-list').innerHTML = Object.keys(jc0).filter(function(k){ return M.journals[k]; }).sort(function(a,b){ return M.journals[a].localeCompare(M.journals[b]); }).map(function(k){ return '<option value="'+esc(M.journals[k])+'">'; }).join('');
     M.natures.forEach(function(t,i){ $('f-nature').insertAdjacentHTML('beforeend','<option value="'+i+'">'+esc(t)+(t==='Retraction'?'s':'')+'</option>'); });
     $('f-nature').insertAdjacentHTML('beforeend','<option value="">All notice types</option>');
     $('f-nature').value = String(RET);
@@ -543,7 +546,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
-    var t; ['f-q','f-author','f-orcid','f-inst','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst)$/.test(id)?220:0); }); });
+    var t; ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
     $('f-q').addEventListener('focus', function(){ if ($('t-search').getAttribute('aria-selected')!=='true') tab('t-search'); });
     $('f-clear').onclick=function(){ clearF(); apply(); };
     $('f-csv').onclick=csv;
@@ -586,6 +589,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (v('f-author')) p.set('author', v('f-author'));
     if (v('f-orcid')) p.set('orcid', v('f-orcid'));
     if (v('f-inst')) p.set('institution', v('f-inst'));
+    if (v('f-journal')) p.set('journal', v('f-journal'));
     var sj = $('f-subj').value; if (sj) p.set('subject', sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]));
     var rs = $('f-reason').value; if (rs!=='') p.set('reason', M.reasons[+rs]);
     var nt = $('f-nature').value; if (nt!==String(RET)) p.set('type', nt==='' ? 'all' : M.natures[+nt]);
@@ -604,6 +608,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('author')) $('f-author').value=q.get('author');
     if (q.get('orcid')) $('f-orcid').value=q.get('orcid');
     if (q.get('institution')) $('f-inst').value=q.get('institution');
+    if (q.get('journal')) $('f-journal').value=q.get('journal');
     var sj = q.get('subject');
     if (sj){ if (/^group:/i.test(sj)) $('f-subj').value = 'g:'+sj.slice(6).toUpperCase(); else { var si=M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===sj.toLowerCase(); }); if(si>=0) $('f-subj').value=String(si); } }
     if (q.get('reason')) setSel('f-reason', M.reasons, q.get('reason'));
@@ -655,7 +660,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
 
   function stat(v,l,go){ return '<div class="stat"><div class="n">'+n(v)+'</div><div class="l">'+l+'</div>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</div>'; }
-  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
+  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); $('searchbox').hidden = id!=='t-search'; syncURL(); }
 
@@ -663,6 +668,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var qs = $('f-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
         au=ntok($('f-author').value), ins=$('f-inst').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
+        jq=$('f-journal').value.trim().toLowerCase(), jset=null,
         orRaw=$('f-orcid').value.trim(), oc=normOrcid(orRaw), wait=[];
     if (ins.length && !INST){ loadInst(); wait.push('institutions'); }
     if (oc && !ORC){ loadOrc(); wait.push('ORCID records'); }
@@ -670,6 +676,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
+    if (jq){ jset = {}; var exactJ = M.journals.findIndex(function(j){ return j.toLowerCase()===jq; });
+      if (exactJ >= 0) jset[exactJ] = 1; else M.journals.forEach(function(j, k){ if (j.toLowerCase().indexOf(jq) >= 0) jset[k] = 1; }); }
     view = [];
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
     for (var i=0; i<R.length; i++){
@@ -683,6 +691,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (rct && !RCT[x[0]]) continue;
       if (cited && !CITEDBY[x[0]]) continue;
       if (orcSet && !orcSet[x[0]]) continue;
+      if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
       if (ins.length){ var ih = INST[i], iok = true; for (var j=0; j<ins.length; j++){ if (ih.indexOf(ins[j])<0){ iok=false; break; } } if (!iok) continue; }
       if (qs.length){
