@@ -21,6 +21,7 @@ OA_KEY = os.environ.get('OPENALEX_API_KEY', '')
 NCBI_KEY = os.environ.get('NCBI_API_KEY', '')
 CR_MAILTO = os.environ.get('CROSSREF_MAILTO', '')  # puts requests in Crossref's faster "polite" pool
 CR_BUDGET = int(os.environ.get('REFCHECK_BUDGET', '8000'))  # citing works checked per night
+CR_MINUTES = float(os.environ.get('REFCHECK_MINUTES', '90'))  # stop checking after this, so the run always publishes
 
 TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systematic review"',
                '"pooled analysis"', 'guideline', 'guidelines', '"consensus statement"',
@@ -210,8 +211,13 @@ def crossref_refs(doi):
     return None
 
 
+CR_DEADLINE = time.time() + CR_MINUTES * 60
+
+
 def check_one(item):
     w, v = item
+    if time.time() > CR_DEADLINE:  # out of time: leave the rest for the next run
+        return w, None
     refs = crossref_refs(v['doi'])
     if refs is None:
         return w, None
@@ -235,6 +241,8 @@ with ThreadPoolExecutor(3) as ex:  # Crossref allows a few parallel requests
             print(f'  refcheck {n}/{len(pending)}', flush=True)
             save('refcheck.json', checks)
 save('refcheck.json', checks)
+left = sum(1 for w, v in citers.items() if v.get('doi') and any(x not in checks.get(w, {}) for x in v['refs']))
+print('reference check: citing works still to check', left, flush=True)
 bad_pairs = sum(1 for d in checks.values() for v in d.values() if v == 'bad')
 print('reference check: pairs confirmed', sum(1 for d in checks.values() for v in d.values() if v == 'ok'),
       'rejected', bad_pairs, flush=True)
