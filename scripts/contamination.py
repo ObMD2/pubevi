@@ -28,7 +28,8 @@ TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systemati
                '"practice bulletin"', '"committee opinion"', '"position statement"', 'recommendations']
 TITLE_FILTER = 'title.search:' + ' OR '.join(TITLE_TERMS)
 REVIEW_FILTER = 'type:review'  # narrative reviews (and others OpenAlex classes as reviews)
-RV_BUDGET = int(os.environ.get('REVIEW_BACKFILL', '25000'))  # retracted works first searched for reviews per night
+RV_BUDGET = int(os.environ.get('REVIEW_BACKFILL', '10000'))  # retracted works first searched for reviews per night
+RV_MINUTES = float(os.environ.get('REVIEW_MINUTES', '40'))  # stop the review search after this, so the run always publishes
 
 
 def get(url, data=None, tries=6):
@@ -202,8 +203,20 @@ refresh = [w for w in allw if w in done_rv and (FULL or int(w[1:]) % 7 == slot)]
 todo_rv = [] if NOFETCH else first[:RV_BUDGET] + refresh
 rv_batches = [todo_rv[i:i + 50] for i in range(0, len(todo_rv), 50)]
 print(f'review search: {len(todo_rv)} retracted works ({len(first)} never searched) in {len(rv_batches)} batches', flush=True)
+RV_DEADLINE = time.time() + RV_MINUTES * 60
+
+
+def rv_batch(b):
+    if time.time() > RV_DEADLINE:  # out of time: these works stay unsearched until the next run
+        return b, None
+    return cite_batch(b, REVIEW_FILTER)
+
+
+rv_failed = 0
 with ThreadPoolExecutor(6) as ex:
-    for n, (ws, out) in enumerate(ex.map(lambda b: cite_batch(b, REVIEW_FILTER), rv_batches)):
+    for n, (ws, out) in enumerate(ex.map(rv_batch, rv_batches)):
+        if out is None:
+            rv_failed += 1
         if out is None:
             continue
         for k, v in out.items():
@@ -217,6 +230,7 @@ with ThreadPoolExecutor(6) as ex:
             print(f'  review batch {n}/{len(rv_batches)} citers so far {len(citers)}', flush=True)
             save('citers.json', citers); save('cited_done_rv.json', done_rv)
 save('citers.json', citers); save('cited_done_rv.json', done_rv)
+print(f'review search: {len(rv_batches) - rv_failed} batches done, {rv_failed} left for later', flush=True)
 
 # 3c. total citation count of each retracted work in OpenAlex (all citing works, any type),
 # so a paper's page can link to the full list. Refreshed weekly like the citation search.
