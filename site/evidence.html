@@ -32,6 +32,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.025em}
 
 /* header */
+.aiwarn{background:#FFF5E0;color:#5C3B00;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px;border-bottom:1px solid #F3DDAE}
+.aiwarn a{color:#5C3B00;font-weight:700;text-decoration:underline}
 .top{position:sticky;top:0;z-index:40;background:rgba(11,16,36,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff}
@@ -228,6 +230,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </style>
 </head>
 <body>
+<div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="./?view=about#ab-acc">How accurate is PubEvi?</a></div>
+
 
 <header class="top">
   <div class="wrap">
@@ -271,7 +275,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </div></div>
 </main>
 <footer>
-  <div class="wrap fine">Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a></div>
+  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="./?view=about#ab-acc">How accurate is PubEvi?</a> Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a></div>
 </footer>
 
 </body>

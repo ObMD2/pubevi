@@ -33,6 +33,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.025em}
 
 /* header */
+.aiwarn{background:#FFF5E0;color:#5C3B00;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px;border-bottom:1px solid #F3DDAE}
+.aiwarn a{color:#5C3B00;font-weight:700;text-decoration:underline}
 .top{position:sticky;top:0;z-index:40;background:rgba(11,16,36,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff}
@@ -245,7 +247,7 @@ ul.cited button:hover{text-decoration:underline}
 .about .defs dd{margin:2px 0 0 0}
 .about .refs{font-size:14px}
 .about .refs li:target{background:var(--amber-soft)}
-.about h3{scroll-margin-top:20px}
+.about h3,.about li[id]{scroll-margin-top:84px}
 
 
 footer{margin-top:64px;background:var(--ink);color:#B9BFDD;font-size:13px}
@@ -275,6 +277,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </style>
 </head>
 <body>
+<div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="./?view=about#ab-acc">How accurate is PubEvi?</a></div>
+
 
 <header class="top">
   <div class="wrap">
@@ -425,7 +429,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
     <h2 class="about-h">About PubEvi</h2>
     <p class="lead">PubEvi shows which published papers have been retracted or placed under an expression of concern, and which meta-analyses, systematic reviews and guidelines still cite them. This page explains what these notices are, how journals issue them, why they matter for the evidence clinicians use, and where PubEvi's data come from.</p>
-    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-acc">How accurate is PubEvi?</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
 
     <h3 id="ab-ret">What a retraction is</h3>
     <p>A retraction is the formal withdrawal of a published article by the journal that published it. The Committee on Publication Ethics (COPE) describes it as a way of correcting the scientific literature: it tells readers that an article's data or content are so flawed that its findings and conclusions cannot be relied on <a href="#ref-cope" class="cn">[1]</a>. The flaw may come from honest error or from misconduct. COPE states that the purpose is to correct the record and protect its integrity, not to punish the authors <a href="#ref-cope" class="cn">[1]</a>.</p>
@@ -463,6 +467,18 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </ul>
     <p>The fewer studies a meta-analysis included, the larger the effect of removing a retracted trial. Evidence from 68 systematic reviews with conclusions distorted by retracted trials had been used in 157 guideline documents <a href="#ref-vitality" class="cn">[4]</a>. PubEvi exists to make that kind of contamination visible.</p>
     <p class="note">A citation shows only that a review refers to a retracted paper. It does not show whether the paper was pooled, discussed or excluded. Open the review to check.</p>
+
+    <h3 id="ab-acc">How accurate is PubEvi?</h3>
+    <p>PubEvi is built automatically every night from public databases. No person checks each record, so it can be wrong in both directions: it can miss a retracted paper, and it can show a link that is not real. These are the known sources of error:</p>
+    <ul>
+      <li><b>Notices not yet recorded.</b> PubEvi knows only what the Retraction Watch database holds. A new notice can take time to appear, and Retraction Watch does not aim to record every expression of concern <a href="#ref-rwguide" class="cn">[7]</a>.</li>
+      <li><b>Papers that cannot be matched.</b> To find citing reviews, each retracted paper must be found in OpenAlex by its DOI or PubMed ID. Papers without either are not searched.</li>
+      <li><b>Missing or wrong citation links.</b> OpenAlex does not capture every citation, and some of its links point to the wrong paper. PubEvi checks each link against the reference list the publisher deposited with Crossref and removes links where the reference clearly names a different paper. When the publisher deposited no reference list, the link cannot be checked and is kept.</li>
+      <li><b>Review type.</b> Meta-analyses, systematic reviews and guidelines are recognized from their titles and PubMed publication types. Some are misclassified or missed.</li>
+      <li><b>How a paper was used.</b> A citation shows only that a review refers to a retracted paper, not whether it was pooled, discussed or excluded.</li>
+      <li><b>Reason groups.</b> The reasons come from Retraction Watch. The four groups shown on each paper are PubEvi's own grouping of those reasons.</li>
+    </ul>
+    <p>Before you act on anything here, such as writing to a journal, changing a recommendation or citing a finding, open the retraction or concern notice and the review itself.</p>
 
     <h3 id="ab-data">How PubEvi works</h3>
     <h4>Where the data come from</h4>
@@ -512,7 +528,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <footer>
-  <div class="wrap fine">Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a></div>
+  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="./?view=about#ab-acc">How accurate is PubEvi?</a> Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a></div>
 </footer>
 
 <script>
@@ -712,6 +728,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var q = new URLSearchParams(location.search);
     readURL(q);
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
+    if (q.get('view')==='about' && /^#(ab|ref)-[a-z]+$/.test(location.hash)){ var tgt = document.getElementById(location.hash.slice(1)); if (tgt) setTimeout(function(){ tgt.scrollIntoView(); }, 50); }
     URLREADY = true;
     apply(); gapply(); trends();
     if (q.get('id') && BYID[q.get('id')]) open(BYID[q.get('id')]);
@@ -741,7 +758,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
     if (tb === 'cite' && $('g-notice').value) p.set('notice', $('g-notice').value);
     var qs = p.toString();
-    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch(e){}
+    var hs = /^#ab-|^#ref-/.test(location.hash) && tb === 'about' ? location.hash : '';
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hs); } catch(e){}
   }
   function readURL(q){
     var setSel = function(id, list, val){ var i = list.findIndex(function(x){ return String(x).toLowerCase()===String(val).toLowerCase(); }); if (i>=0) $(id).value = String(i); };
