@@ -126,6 +126,12 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .ids{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}
 .idl{font-size:12.5px;font-weight:500;color:var(--violet);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 ul.cited .ids{margin-top:2px}
+.ac{position:relative}
+.sugg{position:absolute;top:100%;right:0;width:max(100%,400px);margin-top:4px;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 30px rgba(11,16,36,.14);max-height:340px;overflow:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.sugg .opt{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:14px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--line)}
+.sugg .opt:last-child{border-bottom:0}
+.sugg .opt b{flex:0 0 auto;white-space:nowrap;font-size:12px;color:var(--muted);font-weight:600}
+.sugg .opt:hover,.sugg .opt.on{background:var(--violet-soft)}
 .countrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
 .countrow .count{margin:0}
 .btn.small{height:36px;padding:0 14px;font-size:13px;border-radius:10px}
@@ -294,7 +300,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Author<input type="search" id="f-author" placeholder="Author name"></label>
       <label>ORCID<input type="search" id="f-orcid" placeholder="0000-0000-0000-0000"></label>
       <label>Institution<input type="search" id="f-inst" placeholder="University, hospital, city"></label>
-      <label>Journal<input type="search" id="f-journal" placeholder="Start typing a journal name" list="journal-list" autocomplete="off"><datalist id="journal-list"></datalist></label>
+      <label class="ac">Journal<input type="search" id="f-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
@@ -352,6 +358,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <form class="filters" onsubmit="return false">
       <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
       <label>Type<select id="g-kind"><option value="">All</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option></select></label>
+      <label class="ac">Journal (review or retracted paper)<input type="search" id="g-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Subject of the retracted paper<select id="g-subj"><option value="">All subjects</option></select></label>
       <label>Published from<select id="g-from"></select></label>
       <label class="chk"><input type="checkbox" id="g-after"> Published after the retraction</label>
@@ -530,8 +537,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
     fillSubjects($('f-subj')); fillSubjects($('g-subj')); fillSubjects($('tr-subj'));
     var rc = {}; ret.forEach(function(x){ x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; }); });
     Object.keys(rc).sort(function(a,b){ return M.reasons[a]<M.reasons[b]?-1:1; }).forEach(function(k){ $('f-reason').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.reasons[k])+' ('+n(rc[k])+')</option>'); });
-    var jc0 = {}; R.forEach(function(x){ jc0[x[3]] = (jc0[x[3]]||0) + 1; });
-    $('journal-list').innerHTML = Object.keys(jc0).filter(function(k){ return M.journals[k]; }).sort(function(a,b){ return M.journals[a].localeCompare(M.journals[b]); }).map(function(k){ return '<option value="'+esc(M.journals[k])+'">'; }).join('');
+    var jc0 = {}; R.forEach(function(x){ if (x[8]===RET) jc0[x[3]] = (jc0[x[3]]||0) + 1; });
+    var jm = {}; Object.keys(jc0).forEach(function(k){ if (M.journals[k]) jm[M.journals[k]] = (jm[M.journals[k]]||0) + jc0[k]; });
+    JLIST = jmerge(jm);
+    var gj = {}; C.rows.forEach(function(c){ if (c[5]) gj[c[5]] = (gj[c[5]]||0) + 1; c[7].forEach(function(id){ var x = BYID[id]; if (x){ var nm = M.journals[x[3]]; if (nm) gj[nm] = (gj[nm]||0) + 1; } }); });
+    GJLIST = jmerge(gj);
+    attachSuggest($('f-journal'), function(){ return JLIST; }, 'retractions');
+    attachSuggest($('g-journal'), function(){ return GJLIST; }, 'listings');
     M.natures.forEach(function(t,i){ $('f-nature').insertAdjacentHTML('beforeend','<option value="'+i+'">'+esc(t)+(t==='Retraction'?'s':'')+'</option>'); });
     $('f-nature').insertAdjacentHTML('beforeend','<option value="">All notice types</option>');
     $('f-nature').value = String(RET);
@@ -555,7 +567,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('f-csv').onclick=csv;
     $('f-link').onclick=function(){ copyLink(this); };
     $('who').addEventListener('click', function(e){ var a=e.target.closest('[data-author]'); if(a){ setAuthor(a.dataset.author); return; } var o=e.target.closest('[data-orcid]'); if(o){ setOrcid(o.dataset.orcid); } });
-    ['g-q','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
+    ['g-q','g-journal','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
     $('g-clear').onclick=function(){ clearG(); gapply(); };
     $('g-csv').onclick=gcsv;
     $('tr-subj').addEventListener('input', trends);
@@ -602,6 +614,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-rct').checked) p.set('rct', '1');
     if ($('f-cited').checked) p.set('cited', '1');
     var tb = curTab(); if (tb !== 'search') p.set('view', tb);
+    if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
     var qs = p.toString();
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch(e){}
   }
@@ -612,6 +625,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('orcid')) $('f-orcid').value=q.get('orcid');
     if (q.get('institution')) $('f-inst').value=q.get('institution');
     if (q.get('journal')) $('f-journal').value=q.get('journal');
+    if (q.get('cjournal')) $('g-journal').value=q.get('cjournal');
     var sj = q.get('subject');
     if (sj){ if (/^group:/i.test(sj)) $('f-subj').value = 'g:'+sj.slice(6).toUpperCase(); else { var si=M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===sj.toLowerCase(); }); if(si>=0) $('f-subj').value=String(si); } }
     if (q.get('reason')) setSel('f-reason', M.reasons, q.get('reason'));
@@ -657,6 +671,62 @@ footer a{color:#DAD6FF;text-decoration:underline}
     h += '<span class="count" style="margin:0">Names match whole words or initials. Different people can share a name; ORCID identifies one person exactly.</span>';
     return h;
   }
+  var JLIST = [], GJLIST = [];
+  function jnorm(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/^the /,'').trim(); }
+  var JSTOP = {of:1, and:1, the:1, for:1, in:1, on:1, de:1};
+  function jinit(t){ return t.split(' ').filter(function(w){ return !JSTOP[w]; }).map(function(w){ return w.charAt(0); }).join(''); }
+  function jmerge(map){
+    var by = {};
+    Object.keys(map).forEach(function(name){ var k = jnorm(name); if (!k) return; var e = by[k] || (by[k] = {names:{}, n:0}); e.n += map[name]; e.names[name] = (e.names[name]||0) + map[name]; });
+    return Object.keys(by).map(function(k){ var e = by[k], best = Object.keys(e.names).sort(function(a,b){ return e.names[b]-e.names[a] || (/&/.test(a)?-1:1); })[0]; return [best, e.n, k, jinit(k)]; });
+  }
+  function rankJournals(list, q, limit){
+    var nq = jnorm(q); if (!nq) return [];
+    var out = [];
+    list.forEach(function(j){
+      var t = j[2], score = -1;
+      if (t === nq) score = 0;
+      else if (t.indexOf(nq) === 0) score = 1;
+      else if ((' '+t).indexOf(' '+nq) >= 0) score = 2;
+      else if (t.indexOf(nq) >= 0) score = 3;
+      else if (nq.indexOf(' ') < 0 && nq.length >= 3 && j[3] === nq) score = 1;
+      else { var qt = nq.split(' '), wt = t.split(' '), wi = 0, ok = qt.length > 1;
+        for (var qi = 0; ok && qi < qt.length; qi++){ while (wi < wt.length && wt[wi].indexOf(qt[qi]) !== 0) wi++; if (wi >= wt.length) ok = false; else wi++; }
+        if (ok) score = 2; }
+      if (score >= 0) out.push([score, j, t.split(' ').length]);
+    });
+    out.sort(function(a,b){ return a[0]-b[0] || (a[0]===2 ? a[2]-b[2] : 0) || b[1][1]-a[1][1] || (a[1][0] < b[1][0] ? -1 : 1); });
+    return out.slice(0, limit || 12).map(function(o){ return o[1]; });
+  }
+  function attachSuggest(inp, getList, unit){
+    var box = inp.parentNode.querySelector('.sugg'), items = [], act = -1;
+    function close(){ box.hidden = true; inp.setAttribute('aria-expanded','false'); act = -1; }
+    function show(){
+      items = rankJournals(getList(), inp.value);
+      if (!items.length || (items.length===1 && items[0][0]===inp.value)){ close(); return; }
+      box.innerHTML = items.map(function(j, i){ return '<div class="opt'+(i===act?' on':'')+'" role="option" data-i="'+i+'"><span>'+esc(j[0])+'</span><b>'+n(j[1])+' '+unit+'</b></div>'; }).join('');
+      box.hidden = false; inp.setAttribute('aria-expanded','true');
+    }
+    function pick(i){ if (!items[i]) return; inp.value = items[i][0]; close(); inp.dispatchEvent(new Event('input', {bubbles:true})); }
+    inp.addEventListener('input', function(e){ if (e.isTrusted) { act = -1; show(); } });
+    inp.addEventListener('focus', show);
+    inp.addEventListener('keydown', function(e){
+      if (box.hidden) return;
+      if (e.key==='ArrowDown'){ e.preventDefault(); act = Math.min(items.length-1, act+1); show(); }
+      else if (e.key==='ArrowUp'){ e.preventDefault(); act = Math.max(0, act-1); show(); }
+      else if (e.key==='Enter'){ e.preventDefault(); pick(act >= 0 ? act : 0); }
+      else if (e.key==='Escape'){ close(); }
+    });
+    box.addEventListener('mousedown', function(e){ var o = e.target.closest('.opt'); if (o){ e.preventDefault(); pick(+o.dataset.i); } });
+    inp.addEventListener('blur', function(){ setTimeout(close, 150); });
+  }
+  function journalSet(list, q){
+    var nq = jnorm(q); if (!nq) return null;
+    var set = {}, exact = false;
+    list.forEach(function(j){ if (j[2]===nq){ set[j[2]] = 1; exact = true; } });
+    if (!exact) rankJournals(list, q, 1e6).forEach(function(j){ set[j[2]] = 1; });
+    return set;
+  }
   function copyLink(btn){
     var done = function(){ var t = btn.textContent; btn.textContent = 'Link copied'; setTimeout(function(){ btn.textContent = t; }, 1600); };
     try { navigator.clipboard.writeText(location.href).then(done, function(){ prompt('Copy this link:', location.href); }); } catch(e){ prompt('Copy this link:', location.href); }
@@ -664,7 +734,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   function stat(v,l,go){ return '<div class="stat"><div class="n">'+n(v)+'</div><div class="l">'+l+'</div>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</div>'; }
   function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
-  function clearG(){ $('g-q').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
+  function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); $('searchbox').hidden = id!=='t-search'; syncURL(); }
 
   function apply(){
@@ -679,8 +749,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
-    if (jq){ jset = {}; var exactJ = M.journals.findIndex(function(j){ return j.toLowerCase()===jq; });
-      if (exactJ >= 0) jset[exactJ] = 1; else M.journals.forEach(function(j, k){ if (j.toLowerCase().indexOf(jq) >= 0) jset[k] = 1; }); }
+    if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
     view = [];
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
     for (var i=0; i<R.length; i++){
@@ -813,6 +882,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   // ---------- citing reviews ----------
   function isAfter(c){ return c[7].some(function(id){ var x=BYID[id]; return x && x[9] && c[4] > x[9]; }); }
   function gapply(){
+    var gjs = journalSet(GJLIST, $('g-journal').value.trim());
     var q=$('g-q').value.trim().toLowerCase(), k=$('g-kind').value, sj=$('g-subj').value, fr=$('g-from').value, af=$('g-after').checked, rc=$('g-rct').checked;
     gview = C.rows.filter(function(c){
       if (k && c[6]!==k) return false;
@@ -820,9 +890,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (af && !isAfter(c)) return false;
       if (rc && !c[7].some(function(id){ return RCT[id]; })) return false;
       if (sj && !c[7].some(function(id){ return BYID[id] && subjMatch(BYID[id], sj); })) return false;
+      if (gjs && !gjs[jnorm(c[5])] && !c[7].some(function(id){ var x = BYID[id]; return x && gjs[jnorm(M.journals[x[3]])]; })) return false;
       if (q && (c[1]+' '+c[5]+' '+c[2]+' '+c[3]).toLowerCase().indexOf(q)<0) return false;
       return true;
     });
+    syncURL();
     $('g-count').textContent = n(gview.length)+' review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
     grender();
   }
