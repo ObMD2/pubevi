@@ -27,6 +27,8 @@ TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systemati
                '"pooled analysis"', 'guideline', 'guidelines', '"consensus statement"',
                '"practice bulletin"', '"committee opinion"', '"position statement"', 'recommendations']
 TITLE_FILTER = 'title.search:' + ' OR '.join(TITLE_TERMS)
+REVIEW_FILTER = 'type:review'  # narrative reviews (and others OpenAlex classes as reviews)
+RV_BUDGET = int(os.environ.get('REVIEW_BACKFILL', '25000'))  # retracted works first searched for reviews per night
 
 
 def get(url, data=None, tries=6):
@@ -149,10 +151,10 @@ print(f'citation search: {len(todo)} retracted works in {len(batches)} batches',
 retracted_set = set(allw)
 
 
-def cite_batch(ws):
+def cite_batch(ws, flt=TITLE_FILTER):
     out, cursor = {}, '*'
     while cursor:
-        res = oa({'filter': 'cites:' + '|'.join(ws) + ',' + TITLE_FILTER,
+        res = oa({'filter': 'cites:' + '|'.join(ws) + ',' + flt,
                   'select': 'id,doi,title,publication_date,ids,referenced_works,primary_location,type,is_retracted',
                   'per_page': 200, 'cursor': cursor})
         if res is None:
@@ -190,6 +192,52 @@ with ThreadPoolExecutor(6) as ex:
             print(f'  cite batch {n}/{len(batches)} citers so far {len(citers)}', flush=True)
             save('citers.json', citers); save('cited_done.json', done)
 save('citers.json', citers); save('cited_done.json', done)
+
+# 3a. the same search for works OpenAlex classes as reviews (narrative reviews). Tracked separately so
+# that works already searched for meta-analyses and guidelines get their first review search too,
+# spread over a few nights to stay inside OpenAlex's free daily allowance.
+done_rv = load('cited_done_rv.json', {})
+first = [w for w in allw if w not in done_rv]
+refresh = [w for w in allw if w in done_rv and (FULL or int(w[1:]) % 7 == slot)]
+todo_rv = [] if NOFETCH else first[:RV_BUDGET] + refresh
+rv_batches = [todo_rv[i:i + 50] for i in range(0, len(todo_rv), 50)]
+print(f'review search: {len(todo_rv)} retracted works ({len(first)} never searched) in {len(rv_batches)} batches', flush=True)
+with ThreadPoolExecutor(6) as ex:
+    for n, (ws, out) in enumerate(ex.map(lambda b: cite_batch(b, REVIEW_FILTER), rv_batches)):
+        if out is None:
+            continue
+        for k, v in out.items():
+            if k in citers:
+                v['refs'] = sorted(set(v['refs']) | set(citers[k]['refs']))
+                v['pt'] = citers[k].get('pt')
+            citers[k] = v
+        for w in ws:
+            done_rv[w] = today.isoformat()
+        if n % 100 == 0:
+            print(f'  review batch {n}/{len(rv_batches)} citers so far {len(citers)}', flush=True)
+            save('citers.json', citers); save('cited_done_rv.json', done_rv)
+save('citers.json', citers); save('cited_done_rv.json', done_rv)
+
+# 3c. total citation count of each retracted work in OpenAlex (all citing works, any type),
+# so a paper's page can link to the full list. Refreshed weekly like the citation search.
+citedby = load('citedby.json', {})
+todo_cb = [] if NOFETCH else [w for w in allw if w not in citedby or FULL or int(w[1:]) % 7 == slot]
+cb_batches = [todo_cb[i:i + 100] for i in range(0, len(todo_cb), 100)]
+print(f'citation counts: {len(todo_cb)} works in {len(cb_batches)} batches', flush=True)
+
+
+def count_batch(ws):
+    res = oa({'filter': 'ids.openalex:' + '|'.join(ws), 'select': 'id,cited_by_count', 'per_page': 100})
+    if res is None:
+        return None
+    return {short(w['id']): w.get('cited_by_count') or 0 for w in res.get('results', [])}
+
+
+with ThreadPoolExecutor(6) as ex:
+    for out in ex.map(count_batch, cb_batches):
+        if out:
+            citedby.update(out)
+save('citedby.json', citedby)
 
 # ---------- 3b. confirm each citation against the publisher's reference list ----------
 # checks[citing W][retracted W] = 'ok' | 'bad' | '?'.  Only 'bad' pairs are dropped from the output.
@@ -303,6 +351,8 @@ def kind(v):
     if pt & {'Practice Guideline', 'Guideline', 'Consensus Development Conference'} or \
             re.search(r'guideline|consensus statement|practice bulletin|committee opinion|position statement|recommendations', t):
         return 'GL'
+    if v.get('typ') == 'review' or 'Review' in pt:
+        return 'RV'
     return ''
 
 
@@ -330,5 +380,14 @@ with open(OUT, 'w', encoding='utf-8') as f:
 eoc_rids = {r['rid'] for r in recs if r['eoc']}
 print('citing works citing a retracted paper', sum(1 for it in items if any(x not in eoc_rids for x in it[7])),
       'citing a paper under an expression of concern', sum(1 for it in items if any(x in eoc_rids for x in it[7])), flush=True)
+# citation counts per retracted record, for the paper page: {record id: [OpenAlex id, count]}
+cb_out = {}
+for w, ids in w2rid.items():
+    if w in citedby:
+        for rid in ids:
+            cb_out[rid] = [w, citedby[w]]
+with open(os.path.join(os.path.dirname(OUT), 'citedby.json'), 'w', encoding='utf-8') as f:
+    json.dump(cb_out, f, separators=(',', ':'))
+print('narrative reviews kept', sum(1 for it in items if it[6] == 'RV'), 'citation counts', len(cb_out), flush=True)
 print('citing works kept', len(items), 'RCT retractions', len(rct),
       'citations dropped as mismatched', dropped, flush=True)

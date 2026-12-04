@@ -378,7 +378,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <p class="note warn">A citation shows that a review or guideline refers to a retracted paper. It does not show how the paper was used. Open the review to see whether the retracted study was pooled, discussed or excluded.</p>
     <form class="filters" onsubmit="return false">
       <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
-      <label>Type<select id="g-kind"><option value="">All</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option></select></label>
+      <label>Type<select id="g-kind"><option value="">Meta-analyses, systematic reviews and guidelines</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option><option value="RV">Narrative review</option><option value="any">All, including narrative reviews</option></select></label>
       <label class="ac">Journal<input type="search" id="g-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Journal of<select id="g-jin"><option value="">The review or the retracted paper</option><option value="review">The review</option><option value="retracted">The retracted paper</option></select></label>
       <label>Notice<select id="g-notice"><option value="">Retractions</option><option value="eoc">Expressions of concern (not retracted)</option><option value="both">Both</option></select></label>
@@ -493,6 +493,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, journal, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
     <h4>Reviews and guidelines that cite retracted papers</h4>
     <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
+    <p>Narrative reviews are found separately: these are works that OpenAlex or PubMed classes as reviews but that are not meta-analyses, systematic reviews or guidelines. They appear under Type, "Narrative review", and are kept out of the headline counts, which cover evidence syntheses and guidelines only.</p>
+    <p>Every retracted paper's page also shows how many works of any type cite it in OpenAlex, including original studies, case reports, letters and commentaries, with a link to the full list in OpenAlex. Those works are not checked or classified by PubEvi.</p>
     <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
     <p>Each citation is checked against the reference list the publisher deposited with Crossref. When a reference carries the retracted paper's DOI but its own title names a different paper, the link was made in error, and the citation is removed. When the publisher deposited no reference list, the citation is kept.</p>
     <p>The reason for each retraction comes from Retraction Watch and is grouped as: data or results not reliable (fabrication, falsification, paper mills, errors in data or analysis); duplication or plagiarism; ethics, peer review, authorship or other; and out of date or replaced. The last group covers older versions withdrawn when a review was updated, such as Cochrane reviews and retired society guidelines. Those versions say nothing about the integrity of the data, so they are left out of the counts unless you choose them.</p>
@@ -556,7 +558,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var M, R = [], BYID = {}, BYDOI = {}, BYPMID = {}, HAY = [], C = {rows:[], rct:[]}, RCT = {}, CITEDBY = {}, CW = {};
   var RET = 0, EOC = -1, view = [], page = 0, PER = 50, gview = [], gpage = 0;
   var GROUPS = {HSC:'Health sciences', BLS:'Basic life sciences', ENV:'Environment', PHY:'Physical sciences', 'B/T':'Business and technology', SOC:'Social sciences', HUM:'Humanities'};
-  var KIND = {MA:'Meta-analysis', SR:'Systematic review', GL:'Guideline or consensus'};
+  var KIND = {MA:'Meta-analysis', SR:'Systematic review', GL:'Guideline or consensus', RV:'Narrative review'};
+  // Narrative reviews are listed but kept out of the headline counts, which cover evidence syntheses and guidelines.
+  function kindOk(c, k){ return k==='any' ? true : k ? c[6]===k : c[6]!=='RV'; }
   // Retraction Watch reasons sorted into four groups, most serious first.
   // D: the data or results cannot be trusted (fabrication, paper mills, errors). P: duplication or plagiarism.
   // S: an older version withdrawn as out of date or replaced by a corrected one (for example a Cochrane review update).
@@ -583,7 +587,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       return why==='all' ? true : why ? g===why : g!=='S';
     });
   }
-  function counted(c){ return refsFor(c, '', '').length > 0; }
+  function counted(c){ return c[6]!=='RV' && refsFor(c, '', '').length > 0; }
   function isEoc(x){ return x[8]===EOC; }
 
   Promise.all([get('index.json'), get('contam.json').catch(function(){ return {rows:[], rct:[], built:''}; })])
@@ -661,7 +665,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var d30 = new Date(Date.now()-30*864e5).toISOString().slice(0,10);
     var recent = ret.filter(function(x){ return x[9]>=d30; }).length;
     var shown = C.rows.filter(counted), after = shown.filter(function(c){ return isAfter(c, refsFor(c,'','')); }).length;
-    var eocN = C.rows.filter(function(c){ return refsFor(c,'eoc','').length > 0; }).length;
+    var eocN = C.rows.filter(function(c){ return c[6]!=='RV' && refsFor(c,'eoc','').length > 0; }).length;
     $('fresh').innerHTML = '<span>Database built <b>'+fd(M.built)+'</b></span><span>Newest retraction recorded <b>'+fd(latest)+'</b></span>'+(C.built?'<span>Citations checked <b>'+fd(C.built)+'</b></span>':'');
     $('stats').innerHTML =
       stat(ret.length, 'retracted papers in every field', 'all') +
@@ -763,6 +767,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
     if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
     if (tb === 'cite' && $('g-notice').value) p.set('notice', $('g-notice').value);
+    if (tb === 'cite' && $('g-kind').value) p.set('ckind', $('g-kind').value);
     var qs = p.toString();
     var hs = /^#ab-|^#ref-/.test(location.hash) && tb === 'about' ? location.hash : '';
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hs); } catch(e){}
@@ -778,6 +783,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (/^(review|retracted)$/.test(q.get('cjin')||'')) $('g-jin').value=q.get('cjin');
     if (/^(D|P|O|S|all)$/.test(q.get('why')||'')) $('g-why').value=q.get('why');
     if (/^(eoc|both)$/.test(q.get('notice')||'')) $('g-notice').value=q.get('notice');
+    if (/^(MA|SR|GL|RV|any)$/.test(q.get('ckind')||'')) $('g-kind').value=q.get('ckind');
     var sj = q.get('subject');
     if (sj){ if (/^group:/i.test(sj)) $('f-subj').value = 'g:'+sj.slice(6).toUpperCase(); else { var si=M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===sj.toLowerCase(); }); if(si>=0) $('f-subj').value=String(si); } }
     if (q.get('reason')) setSel('f-reason', M.reasons, q.get('reason'));
@@ -957,6 +963,18 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var tr=e.target.closest('tr[data-id]'); if(tr) open(BYID[tr.dataset.id]); }
   function rowKey(e){ if(e.target.closest('button')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rowClick(e); } }
 
+  // Total citations of a retracted paper in OpenAlex (every type of citing work), with a link to the full list.
+  var CB = null, CBLOADING = null;
+  function fillCitedBy(x){
+    if (!CBLOADING) CBLOADING = get('citedby.json').then(function(d){ CB = d; }).catch(function(){ CB = {}; });
+    CBLOADING.then(function(){
+      var el = $('dlg-cb'); if (!el) return;
+      var e = CB[x[0]];
+      if (!e){ el.innerHTML = 'Not found in OpenAlex'; return; }
+      el.innerHTML = n(e[1])+' work'+(e[1]===1?'':'s')+' of any type in OpenAlex (original studies, case reports, letters, reviews and others)'+
+        (e[1] ? ' · <a href="https://openalex.org/works?filter=cites:'+encodeURIComponent(e[0])+'" target="_blank" rel="noopener">See them all</a>' : '');
+    });
+  }
   function open(x){
     if (!x) return;
     $('dlg-title').textContent = x[1];
@@ -974,10 +992,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
       '<dt>Institutions</dt><dd id="dlg-inst">Loading…</dd>'+
       '<dt>DOI</dt><dd>'+(x[11]?esc(x[11]):'None recorded')+'</dd>'+
       '<dt>PMID</dt><dd>'+(x[12]?esc(x[12]):'None recorded')+'</dd>'+
+      '<dt>Cited by, all types</dt><dd id="dlg-cb"><span class="count">Loading…</span></dd>'+
       '</dl><div id="dlg-more"></div>';
     h += '<p class="note">Reasons are those recorded by Retraction Watch. A retraction does not by itself mean misconduct. Read the notice before drawing conclusions.</p>';
     var cb = CITEDBY[x[0]] || [];
-    h += '<h3>Meta-analyses, systematic reviews and guidelines citing this paper ('+cb.length+')</h3>';
+    h += '<h3>Reviews and guidelines citing this paper ('+cb.length+')</h3>';
     if (cb.length){
       cb.slice().sort(function(a,b){ return a[4]<b[4]?1:-1; }).forEach(function(c){
         var after = x[9] && c[4] > x[9];
@@ -987,6 +1006,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('dlg-b').innerHTML = h;
     $('dlg').showModal();
     fillOrcid(x);
+    fillCitedBy(x);
     get('detail/'+Math.floor(x[0]/250)+'.json').then(function(d){
       var r = d[x[0]]; if (!r) return;
       $('dlg-inst').textContent = r.inst.join('; ') || 'None recorded';
@@ -1044,7 +1064,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('g-col').textContent = nt==='eoc' ? 'Papers under an expression of concern it cites' : nt==='both' ? 'Retracted or questioned papers it cites' : 'Retracted papers it cites';
     GREFS = {};
     gview = C.rows.filter(function(c){
-      if (k && c[6]!==k) return false;
+      if (!kindOk(c, k)) return false;
       var refs = refsFor(c, nt, why);
       if (!refs.length) return false;
       if (fr && String(c[4]).slice(0,4) < fr) return false;
