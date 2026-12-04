@@ -1,13 +1,15 @@
 """Find meta-analyses, systematic reviews and guidelines that cite retracted papers.
 
-Sources: Retraction Watch CSV (Crossref), OpenAlex (citations), PubMed E-utilities (publication types).
+Sources: Retraction Watch CSV (Crossref), OpenAlex (citations), PubMed E-utilities (publication types),
+Crossref reference lists (to confirm that each citation really is the retracted paper; see refcheck.py).
 Incremental: cache lives in CACHE_DIR; each run refreshes new retractions plus one seventh
 of the older ones, so every citation list is refreshed at least weekly.
 
 Usage: python scripts/contamination.py retraction_watch.csv cache_dir out_json [--full]
 """
-import csv, json, os, sys, time, re, datetime, urllib.parse, urllib.request
+import csv, json, os, sys, time, re, datetime, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+import refcheck
 
 SRC, CACHE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FULL = '--full' in sys.argv
@@ -17,6 +19,8 @@ OA = 'https://api.openalex.org/works'
 UA = {'User-Agent': 'PubEvi (open data)'}
 OA_KEY = os.environ.get('OPENALEX_API_KEY', '')
 NCBI_KEY = os.environ.get('NCBI_API_KEY', '')
+CR_MAILTO = os.environ.get('CROSSREF_MAILTO', '')  # puts requests in Crossref's faster "polite" pool
+CR_BUDGET = int(os.environ.get('REFCHECK_BUDGET', '8000'))  # citing works checked per night
 
 TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systematic review"',
                '"pooled analysis"', 'guideline', 'guidelines', '"consensus statement"',
@@ -78,7 +82,8 @@ with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
         d = (r['OriginalPaperDOI'] or '').strip().lower()
         pm = (r['OriginalPaperPubMedID'] or '').strip()
         recs.append({'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
-                     'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate'])})
+                     'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
+                     'title': (r['Title'] or '').strip()})
 print('retractions', len(recs), flush=True)
 
 # ---------- 2. map to OpenAlex ids ----------
@@ -177,6 +182,63 @@ with ThreadPoolExecutor(6) as ex:
             save('citers.json', citers); save('cited_done.json', done)
 save('citers.json', citers); save('cited_done.json', done)
 
+# ---------- 3b. confirm each citation against the publisher's reference list ----------
+# checks[citing W][retracted W] = 'ok' | 'bad' | '?'.  Only 'bad' pairs are dropped from the output.
+checks = load('refcheck.json', {})
+w2rec = {}
+for r in recs:
+    w = doimap.get(r['doi']) or pmidmap.get(r['pmid'])
+    if w:
+        w2rec.setdefault(w, r)
+
+
+def crossref_refs(doi):
+    """Reference list deposited with Crossref, [] if none, None if the lookup failed."""
+    url = 'https://api.crossref.org/works/' + urllib.parse.quote(doi) + (
+        '?mailto=' + urllib.parse.quote(CR_MAILTO) if CR_MAILTO else '')
+    ua = {'User-Agent': 'PubEvi (open data' + ('; mailto:' + CR_MAILTO if CR_MAILTO else '') + ')'}
+    for i in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=60) as r:
+                return json.loads(r.read().decode('utf-8')).get('message', {}).get('reference') or []
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return []
+            time.sleep(2 ** i + (5 if e.code == 429 else 0))
+        except Exception:
+            time.sleep(2 ** i)
+    return None
+
+
+def check_one(item):
+    w, v = item
+    refs = crossref_refs(v['doi'])
+    if refs is None:
+        return w, None
+    out = {}
+    for x in v['refs']:
+        rec = w2rec.get(x)
+        out[x] = refcheck.verdict(refs, rec['doi'], rec['title']) if rec else '?'
+    return w, out
+
+
+pending = [] if NOFETCH else [(w, v) for w, v in citers.items()
+                              if v.get('doi') and any(x not in checks.get(w, {}) for x in v['refs'])]
+pending.sort(key=lambda wv: wv[1].get('date') or '', reverse=True)  # newest reviews first
+pending = pending[:CR_BUDGET]
+print(f'reference check: {len(pending)} citing works (budget {CR_BUDGET})', flush=True)
+with ThreadPoolExecutor(3) as ex:  # Crossref allows a few parallel requests
+    for n, (w, out) in enumerate(ex.map(check_one, pending)):
+        if out is not None:
+            checks.setdefault(w, {}).update(out)
+        if n % 1000 == 0:
+            print(f'  refcheck {n}/{len(pending)}', flush=True)
+            save('refcheck.json', checks)
+save('refcheck.json', checks)
+bad_pairs = sum(1 for d in checks.values() for v in d.values() if v == 'bad')
+print('reference check: pairs confirmed', sum(1 for d in checks.values() for v in d.values() if v == 'ok'),
+      'rejected', bad_pairs, flush=True)
+
 # ---------- 4. PubMed publication types ----------
 pubtypes = load('pubtypes.json', {})  # pmid -> [types]
 
@@ -232,19 +294,22 @@ rid_info = {r['rid']: r for r in recs}
 rct = sorted(r['rid'] for r in recs if r['pmid'] and
              'Randomized Controlled Trial' in pubtypes.get(r['pmid'], []))
 retracted_dois = {r['doi'] for r in recs if r['doi']}
-items = []
+items, dropped = [], 0
 for w, v in citers.items():
     k = kind(v)
     if not k:
         continue
-    rids = sorted({rid for x in v['refs'] for rid in w2rid.get(x, [])})
+    good = [x for x in v['refs'] if checks.get(w, {}).get(x) != 'bad']
+    dropped += len(v['refs']) - len(good)
+    rids = sorted({rid for x in good for rid in w2rid.get(x, [])})
     if not rids:
         continue
     items.append([w, v['t'], v['doi'], v['pmid'], v['date'], v['j'], k, rids,
                   1 if (v.get('ret') or v['doi'].lower() in retracted_dois) else 0])
 items.sort(key=lambda x: x[4], reverse=True)
 with open(OUT, 'w', encoding='utf-8') as f:
-    json.dump({'built': today.isoformat(),
+    json.dump({'built': today.isoformat(), 'mismatched_removed': dropped,
                'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted'],
                'rct': rct, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
-print('citing works kept', len(items), 'RCT retractions', len(rct), flush=True)
+print('citing works kept', len(items), 'RCT retractions', len(rct),
+      'citations dropped as mismatched', dropped, flush=True)

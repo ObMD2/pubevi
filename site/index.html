@@ -165,6 +165,11 @@ td.sm{font-size:13px;color:var(--muted)}
 .p-ok{background:var(--mint-soft);color:#0B7A59}
 .p-k{background:var(--violet-soft);color:#5546E0}
 .p-after{background:var(--coral);color:#fff}
+.pill.rg{margin:0 0 0 4px;padding:2px 6px;font-size:9.5px;cursor:help}
+.rg-D{background:var(--coral-soft);color:#B42323}
+.rg-P{background:var(--amber-soft);color:#8A5300}
+.rg-O{background:#EEF0F6;color:var(--muted)}
+.rg-S{background:var(--mint-soft);color:#0B7A59}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:20px 0}
 .empty{padding:36px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--white)}
 .who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
@@ -358,7 +363,16 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <form class="filters" onsubmit="return false">
       <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
       <label>Type<select id="g-kind"><option value="">All</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option></select></label>
-      <label class="ac">Journal (review or retracted paper)<input type="search" id="g-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
+      <label class="ac">Journal<input type="search" id="g-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
+      <label>Journal of<select id="g-jin"><option value="">The review or the retracted paper</option><option value="review">The review</option><option value="retracted">The retracted paper</option></select></label>
+      <label>Why the paper was retracted<select id="g-why">
+        <option value="">Leave out versions withdrawn as out of date or replaced</option>
+        <option value="D">Data or results not reliable</option>
+        <option value="P">Duplication or plagiarism</option>
+        <option value="O">Ethics, peer review, authorship or other</option>
+        <option value="S">Only versions withdrawn as out of date or replaced</option>
+        <option value="all">All reasons</option>
+      </select></label>
       <label>Subject of the retracted paper<select id="g-subj"><option value="">All subjects</option></select></label>
       <label>Published from<select id="g-from"></select></label>
       <label class="chk"><input type="checkbox" id="g-after"> Published after the retraction</label>
@@ -407,6 +421,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <h3>Reviews and guidelines that cite retracted papers</h3>
     <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
     <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
+    <p>Each citation is checked against the reference list the publisher deposited with Crossref. When a reference carries the retracted paper's DOI but its own title names a different paper, the link was made in error, and the citation is removed. When the publisher deposited no reference list, the citation is kept.</p>
+    <p>The reason for each retraction comes from Retraction Watch and is grouped as: data or results not reliable (fabrication, falsification, paper mills, errors in data or analysis); duplication or plagiarism; ethics, peer review, authorship or other; and out of date or replaced. The last group covers older versions withdrawn when a review was updated, such as Cochrane reviews and retired society guidelines. Those versions say nothing about the integrity of the data, so they are left out of the counts unless you choose them.</p>
     <h3>Randomized trials</h3>
     <p>A retracted paper is marked as a randomized trial when PubMed gives it the publication type "Randomized Controlled Trial." Papers not in PubMed cannot be marked.</p>
     <h3>Reference check</h3>
@@ -447,6 +463,24 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var RET = 0, view = [], page = 0, PER = 50, gview = [], gpage = 0;
   var GROUPS = {HSC:'Health sciences', BLS:'Basic life sciences', ENV:'Environment', PHY:'Physical sciences', 'B/T':'Business and technology', SOC:'Social sciences', HUM:'Humanities'};
   var KIND = {MA:'Meta-analysis', SR:'Systematic review', GL:'Guideline or consensus'};
+  // Retraction Watch reasons sorted into four groups, most serious first.
+  // D: the data or results cannot be trusted (fabrication, paper mills, errors). P: duplication or plagiarism.
+  // S: an older version withdrawn as out of date or replaced by a corrected one (for example a Cochrane review update).
+  // O: everything else (ethics, consent, peer review, authorship, publisher decisions).
+  var RG_LABEL = {D:'data or results not reliable', P:'duplication or plagiarism', S:'out of date or replaced', O:'ethics, peer review, authorship or other'};
+  var RG_D = /falsification|fabrication|manipulation|paper mill|unreliable|concerns\/issues about (data|results|image)|results not reproducible|computer-aided|computer-generated|misconduct|original data and\/or images not provided|hoax|contamination|duplication of\/in image|^error in (data|analyses|results|methods|image|materials|cell)/i;
+  var RG_P = /duplication|plagiarism|salami|taken from dissertation/i;
+  var RG_S = /withdrawn as out of date|retract and replace/i;
+  function rgroup(x){
+    if (x[15]) return x[15];
+    var rs = x[13].map(function(k){ return M.reasons[k] || ''; }), g = 'O';
+    if (rs.some(function(r){ return RG_D.test(r); })) g = 'D';
+    else if (rs.some(function(r){ return RG_P.test(r); })) g = 'P';
+    else if (rs.some(function(r){ return RG_S.test(r); })) g = 'S';
+    return (x[15] = g);
+  }
+  function liveCites(c){ return c[7].filter(function(id){ return BYID[id] && rgroup(BYID[id]) !== 'S'; }); }
+  function counted(c){ return liveCites(c).length > 0; }
 
   Promise.all([get('index.json'), get('contam.json').catch(function(){ return {rows:[], rct:[], built:''}; })])
   .then(function(r){
@@ -519,12 +553,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var latest = ret.reduce(function(m,x){ return x[9]>m?x[9]:m; }, '');
     var d30 = new Date(Date.now()-30*864e5).toISOString().slice(0,10);
     var recent = ret.filter(function(x){ return x[9]>=d30; }).length;
-    var after = C.rows.filter(isAfter).length;
+    var shown = C.rows.filter(counted), after = shown.filter(isAfter).length;
     $('fresh').innerHTML = '<span>Database built <b>'+fd(M.built)+'</b></span><span>Newest retraction recorded <b>'+fd(latest)+'</b></span>'+(C.built?'<span>Citations checked <b>'+fd(C.built)+'</b></span>':'');
     $('stats').innerHTML =
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
-      stat(C.rows.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
+      stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
       stat(after, 'of them published after the paper they cite was retracted', 'after');
     $('stats').addEventListener('click', function(e){
       var b=e.target.closest('button'); if(!b) return; var a=b.dataset.go;
@@ -567,7 +601,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('f-csv').onclick=csv;
     $('f-link').onclick=function(){ copyLink(this); };
     $('who').addEventListener('click', function(e){ var a=e.target.closest('[data-author]'); if(a){ setAuthor(a.dataset.author); return; } var o=e.target.closest('[data-orcid]'); if(o){ setOrcid(o.dataset.orcid); } });
-    ['g-q','g-journal','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
+    ['g-q','g-journal','g-jin','g-why','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
     $('g-clear').onclick=function(){ clearG(); gapply(); };
     $('g-csv').onclick=gcsv;
     $('tr-subj').addEventListener('input', trends);
@@ -586,7 +620,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
     $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
 
-    $('cite-intro').textContent = n(C.rows.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database.';
+    $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
     readURL(q);
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
@@ -615,6 +649,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-cited').checked) p.set('cited', '1');
     var tb = curTab(); if (tb !== 'search') p.set('view', tb);
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
+    if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
+    if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
     var qs = p.toString();
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch(e){}
   }
@@ -626,6 +662,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('institution')) $('f-inst').value=q.get('institution');
     if (q.get('journal')) $('f-journal').value=q.get('journal');
     if (q.get('cjournal')) $('g-journal').value=q.get('cjournal');
+    if (/^(review|retracted)$/.test(q.get('cjin')||'')) $('g-jin').value=q.get('cjin');
+    if (/^(D|P|O|S|all)$/.test(q.get('why')||'')) $('g-why').value=q.get('why');
     var sj = q.get('subject');
     if (sj){ if (/^group:/i.test(sj)) $('f-subj').value = 'g:'+sj.slice(6).toUpperCase(); else { var si=M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===sj.toLowerCase(); }); if(si>=0) $('f-subj').value=String(si); } }
     if (q.get('reason')) setSel('f-reason', M.reasons, q.get('reason'));
@@ -734,7 +772,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   function stat(v,l,go){ return '<div class="stat"><div class="n">'+n(v)+'</div><div class="l">'+l+'</div>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</div>'; }
   function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
-  function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
+  function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); $('searchbox').hidden = id!=='t-search'; syncURL(); }
 
   function apply(){
@@ -880,17 +918,23 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function dl(s, name){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'})); a.download=name; a.click(); }
 
   // ---------- citing reviews ----------
-  function isAfter(c){ return c[7].some(function(id){ var x=BYID[id]; return x && x[9] && c[4] > x[9]; }); }
+  function isAfter(c){ var l = liveCites(c); return (l.length ? l : c[7]).some(function(id){ var x=BYID[id]; return x && x[9] && c[4] > x[9]; }); }
   function gapply(){
     var gjs = journalSet(GJLIST, $('g-journal').value.trim());
-    var q=$('g-q').value.trim().toLowerCase(), k=$('g-kind').value, sj=$('g-subj').value, fr=$('g-from').value, af=$('g-after').checked, rc=$('g-rct').checked;
+    var q=$('g-q').value.trim().toLowerCase(), k=$('g-kind').value, sj=$('g-subj').value, fr=$('g-from').value, af=$('g-after').checked, rc=$('g-rct').checked,
+        jin=$('g-jin').value, why=$('g-why').value;
     gview = C.rows.filter(function(c){
       if (k && c[6]!==k) return false;
+      if (why==='' && !counted(c)) return false;
+      if (why && why!=='all' && !c[7].some(function(id){ return BYID[id] && rgroup(BYID[id])===why; })) return false;
       if (fr && String(c[4]).slice(0,4) < fr) return false;
       if (af && !isAfter(c)) return false;
       if (rc && !c[7].some(function(id){ return RCT[id]; })) return false;
       if (sj && !c[7].some(function(id){ return BYID[id] && subjMatch(BYID[id], sj); })) return false;
-      if (gjs && !gjs[jnorm(c[5])] && !c[7].some(function(id){ var x = BYID[id]; return x && gjs[jnorm(M.journals[x[3]])]; })) return false;
+      if (gjs){
+        var inRev = !!gjs[jnorm(c[5])], inRet = c[7].some(function(id){ var x = BYID[id]; return x && gjs[jnorm(M.journals[x[3]])]; });
+        if (jin==='review' ? !inRev : jin==='retracted' ? !inRet : !(inRev || inRet)) return false;
+      }
       if (q && (c[1]+' '+c[5]+' '+c[2]+' '+c[3]).toLowerCase().indexOf(q)<0) return false;
       return true;
     });
@@ -904,15 +948,15 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('g-rows').innerHTML = s.length ? s.map(function(c){
       var cited = c[7].map(function(id){ return BYID[id]; }).filter(Boolean);
       return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl">'+esc(c[1])+'<small>'+esc(c[5])+'</small>'+ids(c[2], c[3])+'<div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c)?'<span class="pill p-after">Published after a retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td>'+
-        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span>'+ids(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
+        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span> <span class="pill rg rg-'+rgroup(x)+'" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+RG_LABEL[rgroup(x)]+'</span>'+ids(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
     }).join('') : '<tr><td colspan="3"><div class="empty">No reviews or guidelines match these filters.</div></td></tr>';
     pager('g-pager', gpage, pages, function(d){ gpage+=d; grender(); window.scrollTo({top:$('g-count').offsetTop-20}); });
   }
   function gClick(e){ var b=e.target.closest('[data-open]'); if (b){ open(BYID[b.dataset.open]); } }
   function gcsv(){
-    var cols=['published','type','title','journal','doi','pmid','openalex','after_retraction','itself_retracted','retracted_record_ids','retracted_titles'];
+    var cols=['published','type','title','journal','doi','pmid','openalex','after_retraction','itself_retracted','retracted_record_ids','retracted_titles','retraction_reason_groups'];
     var out=[cols.join(',')].concat(gview.map(function(c){
-      return [c[4], KIND[c[6]], c[1], c[5], c[2], c[3], c[0], isAfter(c)?'yes':'', c[8]?'yes':'', c[7].join('; '), c[7].map(function(id){ return BYID[id]?BYID[id][1]:''; }).join(' | ')]
+      return [c[4], KIND[c[6]], c[1], c[5], c[2], c[3], c[0], isAfter(c)?'yes':'', c[8]?'yes':'', c[7].join('; '), c[7].map(function(id){ return BYID[id]?BYID[id][1]:''; }).join(' | '), c[7].map(function(id){ return BYID[id]?RG_LABEL[rgroup(BYID[id])]:''; }).join(' | ')]
         .map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
     }));
     dl(out.join('\n'), 'reviews-citing-retractions-'+(C.built||M.built)+'.csv');
