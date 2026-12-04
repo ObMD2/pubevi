@@ -970,7 +970,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     CBLOADING.then(function(){
       var el = $('dlg-cb'); if (!el) return;
       var e = CB[x[0]];
-      if (!e){ el.innerHTML = 'Not found in OpenAlex'; return; }
+      if (!e){ el.innerHTML = Object.keys(CB).length ? 'Not found in OpenAlex' : 'Not available yet. Counts are added in the nightly update.'; return; }
       el.innerHTML = n(e[1])+' work'+(e[1]===1?'':'s')+' of any type in OpenAlex (original studies, case reports, letters, reviews and others)'+
         (e[1] ? ' · <a href="https://openalex.org/works?filter=cites:'+encodeURIComponent(e[0])+'" target="_blank" rel="noopener">See them all</a>' : '');
     });
