@@ -9,6 +9,10 @@ on:
         description: 'Recheck every citation (slow)'
         type: boolean
         default: false
+      refcheck_budget:
+        description: 'Citing works to check against Crossref reference lists this run'
+        type: string
+        default: '8000'
 
 permissions:
   contents: write
@@ -53,6 +57,7 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
           CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+          REFCHECK_BUDGET: ${{ inputs.refcheck_budget || '8000' }}
         run: python scripts/contamination.py rw.csv cache site/data/contam.json ${{ (inputs.full || !hashFiles('cache/citers.json')) && '--full' || '' }}
 
       - name: Add ORCID iDs from OpenAlex
