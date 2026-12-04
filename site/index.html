@@ -123,6 +123,9 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .chip[aria-pressed="true"] .pc{background:rgba(255,255,255,.2);color:#fff}
 .orc{border:1px solid #CFE8C4;background:#F1FAEC;color:#3E7A1E;border-radius:999px;padding:4px 9px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer}
 .orc:hover{border-color:#3E7A1E}
+.ids{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}
+.idl{font-size:12.5px;font-weight:500;color:var(--violet);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+ul.cited .ids{margin-top:2px}
 .countrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
 .countrow .count{margin:0}
 .btn.small{height:36px;padding:0 14px;font-size:13px;border-radius:10px}
@@ -714,7 +717,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function row(x){
     var subj = x[6].map(function(s){ return subjLabel(M.subjects[s]); });
     var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + (CITEDBY[x[0]]?'<span class="pill p-eoc">Cited by '+CITEDBY[x[0]].length+' review'+(CITEDBY[x[0]].length>1?'s':'')+'</span>':'');
-    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+'</td><td class="ttl">'+esc(x[1])+'<small>'+esc(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+(x[8]!==RET||extra?'<div style="margin-top:5px">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</td></tr>';
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+'</td><td class="ttl">'+esc(x[1])+'<small>'+esc(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+ids(x[11], x[12])+(x[8]!==RET||extra?'<div style="margin-top:5px">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</td></tr>';
   }
   function render(){
     var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
@@ -727,6 +730,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $(id).onclick = function(e){ var b=e.target.closest('button[data-d]'); if(b && !b.disabled) go(+b.dataset.d); };
   }
   function rowClick(e){
+    if (e.target.closest('a')) return;
     var a = e.target.closest('[data-author]'); if (a){ e.stopPropagation(); setAuthor(a.dataset.author); return; }
     var m = e.target.closest('[data-more]'); if (m){ MOREOPEN[m.dataset.more]=1; m.closest('td').innerHTML = authCell(BYID[m.dataset.more]); return; }
     var tr=e.target.closest('tr[data-id]'); if(tr) open(BYID[tr.dataset.id]); }
@@ -784,6 +788,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
       el.innerHTML = a.length ? a.map(function(p){ var k=(BYORCID[p[1]]||[]).length; return esc(p[0])+' <a href="https://orcid.org/'+p[1]+'" target="_blank" rel="noopener">'+p[1]+'</a> <button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12.5px;margin:2px 0" data-orcid="'+p[1]+'">'+k+' record'+(k===1?'':'s')+' with this ORCID</button>'; }).join('<br>') : '<span class="count">None found in OpenAlex.</span>';
     });
   }
+  function ids(doi, pmid){
+    var h = [];
+    if (doi) h.push('<a class="idl" href="https://doi.org/'+encodeURI(doi)+'" target="_blank" rel="noopener">doi:'+esc(doi)+'</a>');
+    if (pmid) h.push('<a class="idl" href="https://pubmed.ncbi.nlm.nih.gov/'+esc(pmid)+'/" target="_blank" rel="noopener">PMID '+esc(pmid)+'</a>');
+    return h.length ? '<span class="ids">'+h.join('')+'</span>' : '';
+  }
   function citerLinks(c){
     return '<div class="links">'+(c[2]?'<a href="https://doi.org/'+encodeURI(c[2])+'" target="_blank" rel="noopener">Open</a>':'')+(c[3]?'<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(c[3])+'/" target="_blank" rel="noopener">PubMed</a>':'')+'<a href="https://openalex.org/'+esc(c[0])+'" target="_blank" rel="noopener">OpenAlex</a></div>';
   }
@@ -821,8 +831,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var s=gview.slice(gpage*PER,(gpage+1)*PER);
     $('g-rows').innerHTML = s.length ? s.map(function(c){
       var cited = c[7].map(function(id){ return BYID[id]; }).filter(Boolean);
-      return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl">'+esc(c[1])+'<small>'+esc(c[5])+'</small><div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c)?'<span class="pill p-after">Published after a retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div>'+citerLinks(c)+'</td>'+
-        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
+      return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl">'+esc(c[1])+'<small>'+esc(c[5])+'</small>'+ids(c[2], c[3])+'<div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c)?'<span class="pill p-after">Published after a retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td>'+
+        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span>'+ids(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
     }).join('') : '<tr><td colspan="3"><div class="empty">No reviews or guidelines match these filters.</div></td></tr>';
     pager('g-pager', gpage, pages, function(d){ gpage+=d; grender(); window.scrollTo({top:$('g-count').offsetTop-20}); });
   }
