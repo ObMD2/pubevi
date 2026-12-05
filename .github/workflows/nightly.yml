@@ -63,6 +63,11 @@ jobs:
           # last night's reviews list marks which citing papers are reviews
           python scripts/allciters.py rw.csv cache prev-contam.json site/data/citing
 
+      - name: Add ORCID iDs and first-author countries from OpenAlex
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: python scripts/orcid.py rw.csv cache site/data/orcid.json site/data/firstcountry.json
+
       - name: Find reviews and guidelines citing retracted papers
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
@@ -77,11 +82,6 @@ jobs:
         run: |
           curl -sSfL -o J_Medline.txt https://ftp.ncbi.nlm.nih.gov/pubmed/J_Medline.txt
           python scripts/make_jabbr.py J_Medline.txt site/data site/jabbr.json
-
-      - name: Add ORCID iDs from OpenAlex
-        env:
-          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-        run: python scripts/orcid.py rw.csv cache site/data/orcid.json
 
       - name: Publish to the deploy branch
         run: |

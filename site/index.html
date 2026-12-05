@@ -274,6 +274,11 @@ details.tbl summary{cursor:pointer;color:var(--violet);font-weight:600}
 details.tbl table{font-size:13px;max-width:420px}
 details.tbl td,details.tbl th{padding:4px 8px}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.fatbl{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.fatbl table{width:100%;border-collapse:collapse;font-size:14px}
+.fatbl th{position:sticky;top:0;background:var(--white);text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line)}
+.fatbl td{padding:7px 12px;border-bottom:1px solid var(--line)}
+.fatbl td:nth-child(3),.fatbl td:nth-child(4),.fatbl th:nth-child(3),.fatbl th:nth-child(4){text-align:right}
 .mini{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
 .mini h3{margin:0 0 10px;font-size:18px}
 .mini .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -458,7 +463,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
-      <label>Country<select id="f-country"><option value="">All countries</option></select></label>
+      <label>Country (any author)<select id="f-country"><option value="">All countries</option></select></label>
+      <label>Country of the first author<select id="f-facountry"><option value="">All countries</option></select></label>
       <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
       <label class="chk"><input type="checkbox" id="f-rct"> Randomized trials only</label>
       <label class="chk"><input type="checkbox" id="f-cited"> Cited by a review or guideline</label>
@@ -593,7 +599,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <div class="split">
       <div class="mini"><h3>Most common reasons</h3><div id="byReason"></div></div>
       <div class="mini"><h3>Journals with the most retractions</h3><div id="byJournal"></div></div>
-      <div class="mini"><h3>Countries</h3><div id="byCountry"></div></div>
+      <div class="mini"><h3>Countries (any author)</h3><div id="byCountry"></div></div>
+    </div>
+    <div class="chartbox">
+      <h3>Retractions by country of the first author</h3>
+      <p class="cap" id="faCap"></p>
+      <div class="fatbl" id="byFirst"></div>
     </div>
   </section>
 
@@ -684,7 +695,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (C.sr) C.sr.forEach(function(id){ SRSET[id]=1; });
     else R.forEach(function(x){ if (x[7].some(function(k){ return M.types[k]==='Meta-Analysis'; }) || /meta-?analy|systematic review/i.test(x[1])) SRSET[x[0]]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
-    init(); loadJab(); loadCany();
+    init(); loadJab(); loadCany(); loadFC();
     get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
       // let the main search box find author names too, with or without accents (Grünebaum or Grunebaum)
       R.forEach(function(x, i){ var s = String(a[i]||''); if (s) HAY[i] += ' ' + s.toLowerCase() + ' ' + ntok(s).join(' '); });
@@ -692,6 +703,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
   })
   .catch(function(e){ console.error(e); $('fresh').innerHTML='<span>The data could not be loaded. Please reload the page.</span>'; $('loadbar').remove(); });
   var SRSET = {};
+  // country of the first author (OpenAlex author position, or the single country Retraction Watch lists)
+  var FC = null, FCLOAD = false, FCPEND = null, FCMISS = false;
+  function loadFC(){ if (FC || FCLOAD) return; FCLOAD = true;
+    get('firstcountry.json').then(function(d){ FC = d; FC.ix = {}; d.countries.forEach(function(c, i){ FC.ix[c] = i; });
+      var cnt = {}; Object.keys(d.r).forEach(function(rid){ var v = d.r[rid]; (typeof v === 'number' ? [v] : v).forEach(function(i){ cnt[i] = (cnt[i]||0) + 1; }); });
+      d.countries.map(function(c, i){ return [c, i]; }).sort(function(a, b){ return a[0] < b[0] ? -1 : 1; }).forEach(function(c){ $('f-facountry').insertAdjacentHTML('beforeend', '<option value="'+esc(c[0])+'">'+esc(c[0])+' ('+n(cnt[c[1]]||0)+')</option>'); });
+      if (FCPEND){ $('f-facountry').value = FCPEND; FCPEND = null; }
+      apply(); if ($('t-trends').getAttribute('aria-selected')==='true') trends(); })
+    .catch(function(){ FC = {countries:[], r:{}, ix:{}}; FCMISS = true; apply(); if ($('t-trends').getAttribute('aria-selected')==='true') trends(); }); }
+  function faHas(x, name){ var i = FC && FC.ix[name]; if (i === undefined || i === null) return false; var v = FC.r[x[0]]; return v === i || (Array.isArray(v) && v.indexOf(i) >= 0); }
+  function faNames(x){ var v = FC && FC.r[x[0]]; if (v === undefined) return []; return (typeof v === 'number' ? [v] : v).map(function(i){ return FC.countries[i]; }); }
   // journal abbreviations (NLM, as in PubMed); full name on hover. Loaded after the page appears.
   var JAB = {};
   function jab(name){ var a = JAB[name]; return a ? '<span title="'+esc(name)+'">'+esc(a)+'</span>' : esc(name); }
@@ -746,6 +768,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-cited').checked) add('Cited by a review or guideline', function(){ $('f-cited').checked=false; });
     if ($('f-anycited').checked) add('Cited by any publication', function(){ $('f-anycited').checked=false; });
     if ($('f-sr').checked) add('Meta-analyses and systematic reviews', function(){ $('f-sr').checked=false; });
+    if ($('f-facountry').value) add('First author: '+$('f-facountry').value, function(){ $('f-facountry').value=''; });
     return out;
   }
   var ACTIVE = [];
@@ -850,7 +873,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
-    var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
+    var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr','f-facountry'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
     document.addEventListener('click', function(e){ if (e.target.closest('[data-scope-clear]')){ clearF(); apply(); } var tg = e.target.closest('[data-ftoggle]'); if (tg){ var fm = $(tg.dataset.ftoggle); fm.hidden = !fm.hidden; tg.setAttribute('aria-expanded', String(!fm.hidden)); } });
     var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); window.scrollTo({top:0}); };
     $('f-go').onclick = runQ;
@@ -887,6 +910,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('a-check-out').addEventListener('click', gClick);
     $('a-go-all') && ($('a-go-all').onclick = function(){ tab('t-all'); window.scrollTo({top:$('p-all').offsetTop-20}); });
     $('tr-subj').addEventListener('input', trends);
+    $('byFirst').addEventListener('click', function(e){ var b = e.target.closest('[data-fa]'); if (!b) return;
+      var sj = $('tr-subj').value; clearF(); if (sj) $('f-subj').value = sj; $('f-facountry').value = b.dataset.fa; ADVOPEN = true; tab('t-search'); apply(); window.scrollTo({top:$('searchbox').offsetTop-10, behavior:'smooth'}); });
     $('rows').addEventListener('click', rowClick); $('rows').addEventListener('keydown', rowKey);
     $('g-rows').addEventListener('click', gClick); $('g-rows').addEventListener('keydown', function(e){ if(e.key==='Enter'){ gClick(e); } });
     $('dlg-b').addEventListener('click', function(e){
@@ -947,6 +972,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if ($('f-cited').checked) p.set('cited', '1');
       if ($('f-anycited').checked) p.set('anycited', '1');
       if ($('f-sr').checked) p.set('sr', '1');
+      if ($('f-facountry').value || FCPEND) p.set('first_author_country', $('f-facountry').value || FCPEND);
     }
     if (tb !== 'search') p.set('view', VIEWNAME[tb] || tb);
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
@@ -998,6 +1024,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('cited')==='1') $('f-cited').checked = true;
     if (q.get('anycited')==='1') $('f-anycited').checked = true;
     if (q.get('sr')==='1') $('f-sr').checked = true;
+    if (q.get('first_author_country')){ FCPEND = q.get('first_author_country'); loadFC(); }
     if ($('f-orcid').value) loadOrc();
     if (q.get('aq')) $('a-q').value = q.get('aq');
     if (q.get('ajournal')) $('a-journal').value = q.get('ajournal');
@@ -1113,7 +1140,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
 
   function stat(v,l,go){ return '<li class="stat"><span class="n">'+n(v)+'</span><span class="l">'+l+'</span>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</li>'; }
-  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; page=0; recentOnly=''; }
+  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; $('f-facountry').value=''; FCPEND=null; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all'){ ainit(); if (AM) aapply(); } if (id==='t-cite' && M) gapply(); syncURL(); }
 
@@ -1130,6 +1157,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     pt:'pt', type:'pt',
     sb:'sb', subject:'sb', subj:'sb',
     pl:'pl', cy:'pl', country:'pl',
+    fa:'fa', firstcountry:'fa',
     rs:'rs', reason:'rs',
     doi:'doi', lid:'doi', aid:'doi',
     pmid:'pmid', uid:'pmid',
@@ -1184,6 +1212,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         return function(i, x){ return x[7].some(function(k){ return String(M.types[k]).toLowerCase().indexOf(low) >= 0; }); };
       }
       if (tag==='sb'){ return function(i, x){ return x[6].some(function(k){ return M.subjects[k].toLowerCase().indexOf(low) >= 0; }); }; }
+      if (tag==='fa'){ need.fc = 1; return function(i, x){ return faNames(x).some(function(c){ return c.toLowerCase().indexOf(low) >= 0; }); }; }
       if (tag==='pl'){ return function(i, x){ return x[5].some(function(k){ return String(M.countries[k]).toLowerCase().indexOf(low) >= 0; }); }; }
       if (tag==='rs'){ return function(i, x){ return x[13].some(function(k){ return String(M.reasons[k]).toLowerCase().indexOf(low) >= 0; }); }; }
       if (tag==='doi'){ var d = low.replace(/^https?:\/\/(dx\.)?doi\.org\//,''); return function(i, x){ return String(x[11]).toLowerCase() === d; }; }
@@ -1235,11 +1264,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (QP.need.au && !AUTHLOW) wait.push('author names');
       if (QP.need.ad && !INST){ loadInst(); wait.push('institutions'); }
       if (QP.need.orc && !ORC){ loadOrc(); wait.push('ORCID records'); }
+      if (QP.need.fc && !FC){ loadFC(); wait.push('first-author countries'); }
     }
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
-    var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked; if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
+    var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked, fac = $('f-facountry').value || FCPEND || '';
+    if (fac && !FC){ loadFC(); wait.push('first-author countries'); } if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
     if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
     view = [];
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
@@ -1255,6 +1286,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (cited && !CITEDBY[x[0]]) continue;
       if (anyc && !CANY[x[0]]) continue;
       if (srOnly && !isSR(x)) continue;
+      if (fac && FC && !faHas(x, fac)) continue;
       if (orcSet && !orcSet[x[0]]) continue;
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
@@ -1273,7 +1305,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (document.body.classList.contains('searching')){ SSET = {}; view.forEach(function(x){ SSET[x[0]] = 1; }); SN = view.length; SLABEL = qraw || activeFilters().map(function(a){ return a[0]; }).join(', '); } else SSET = null;
     if ($('t-cite').getAttribute('aria-selected')==='true') gapply();
     if ($('t-all').getAttribute('aria-selected')==='true' && AM) aapply();
-    $('count').textContent = (QP && QP.err ? QP.err+' ' : '')+n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
+    $('count').textContent = (fac && FCMISS ? 'Country of the first author is not available yet; it starts working after the next data update. ' : '')+(QP && QP.err ? QP.err+' ' : '')+n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
     var who = '';
     if (au.length) who = peopleList(au);
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
@@ -1850,6 +1882,15 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('byReason').innerHTML = top(rc, function(k){ return M.reasons[k]; }, 10);
     $('byJournal').innerHTML = top(jc, function(k){ return M.journals[k]; }, 10);
     $('byCountry').innerHTML = top(cc, function(k){ return M.countries[k]==='Unknown'?'':M.countries[k]; }, 10);
+    // first author's country; a first author with institutions in two countries counts for both, so the Show list matches
+    if (!FC){ loadFC(); $('byFirst').innerHTML = '<p class="cap">Loading…</p>'; $('faCap').textContent = ''; return; }
+    if (FCMISS){ $('byFirst').innerHTML = '<p class="cap">Available after the next data update.</p>'; $('faCap').textContent = ''; return; }
+    var fc = {}, known = 0, unknown = 0;
+    R.forEach(function(x){ if (x[8]!==RET || !subjMatch(x, sj)) return; var cs = faNames(x); if (!cs.length){ unknown++; return; } known++; cs.forEach(function(c){ fc[c] = (fc[c]||0) + 1; }); });
+    var rows = Object.keys(fc).sort(function(a, b){ return fc[b]-fc[a] || (a < b ? -1 : 1); });
+    $('faCap').textContent = (sj ? $('tr-subj').selectedOptions[0].textContent : 'All subjects')+'. '+n(known)+' retractions with a known first-author country'+(unknown ? '; '+n(unknown)+' unknown' : '')+'. Share = percentage of those retractions. A first author with institutions in two countries counts for both, so shares can add up to a little over 100%. From OpenAlex author data, or the single country Retraction Watch lists.';
+    $('byFirst').innerHTML = '<table><thead><tr><th>#</th><th>Country of the first author</th><th>Retractions</th><th>Share</th><th></th></tr></thead><tbody>'+
+      rows.map(function(c, i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(c)+'</td><td>'+n(fc[c])+'</td><td>'+(100*fc[c]/known).toFixed(1)+'%</td><td><button type="button" class="linkbtn" data-fa="'+esc(c)+'">Show</button></td></tr>'; }).join('')+'</tbody></table>';
   }
 })();
 </script>
