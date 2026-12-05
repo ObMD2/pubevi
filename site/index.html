@@ -69,9 +69,22 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .chips.hq .chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--ink)}
 .advlink{all:unset;cursor:pointer;color:#fff;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .advlink:hover{color:#C9C2FF}
+.advlinks{display:flex;gap:18px}
+.builder{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.builder .blab{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+.brow select,.brow input{height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:var(--text)}
+.brow #b-op{width:84px}
+.brow #b-field{width:190px}
+.brow input{flex:1 1 220px}
+.builder code{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.fhead{font-size:13px;margin:0 0 8px;color:var(--ink)}
 .active{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .active:empty{display:none}
 .active .lab{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+table.tips{font-size:13.5px;margin:8px 0 12px;border-collapse:collapse;max-width:760px}
+table.tips th,table.tips td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}
+table.tips td:first-child{white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid #D9D4FF;background:var(--violet-soft);color:#3D33B8;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:600}
 .fchip button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;line-height:1;color:#3D33B8}
 .fchip button:hover{background:#fff}
@@ -349,7 +362,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </div>
     <div class="under">
       <div class="chips hq" id="quick"><span class="lab">Quick picks</span></div>
-      <button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Advanced search</button>
+      <span class="advlinks"><a class="advlink" href="./?view=about#ab-tips">Search tips</a><button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Advanced search</button></span>
     </div>
     <div class="fresh" id="fresh" aria-live="polite"><span>Loading the database (about 75,000 records)…</span></div>
     <div class="loadbar" id="loadbar"><i></i></div>
@@ -370,7 +383,23 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   <!-- SEARCH CRITERIA (shown with the search view) -->
   <div id="searchbox">
-    <div class="panel-h"><h2>Refine</h2><button type="button" class="linkbtn" id="f-clear">Clear all</button></div>
+    <div class="panel-h"><h2>Advanced search</h2><button type="button" class="linkbtn" id="f-clear">Clear all</button></div>
+    <div class="builder">
+      <span class="blab">Add terms to the search box</span>
+      <div class="brow">
+        <select id="b-op" aria-label="Combine with"><option>AND</option><option>OR</option><option>NOT</option></select>
+        <select id="b-field" aria-label="Field">
+          <option value="">All fields</option><option value="ti">Title</option><option value="au">Author</option><option value="ta">Journal</option>
+          <option value="ad">Institution</option><option value="orcid">ORCID</option><option value="sb">Subject</option><option value="rs">Reason for retraction</option>
+          <option value="pt">Article type</option><option value="pl">Country</option><option value="dp">Year published</option><option value="rd">Year retracted</option>
+          <option value="doi">DOI</option><option value="pmid">PMID</option>
+        </select>
+        <input type="search" id="b-term" placeholder="Enter a search term" autocomplete="off">
+        <button type="button" class="btn" id="b-add">Add</button>
+      </div>
+      <p class="count" style="margin:6px 0 0;font-size:12.5px">Adds the term to the big search box, PubMed style, for example <code>Mol[au] AND 2015:2020[dp]</code>. <a href="./?view=about#ab-tips">Search tips</a></p>
+    </div>
+    <h3 class="fhead">Filters</h3>
     <form class="filters" onsubmit="return false">
       <label>Author<input type="search" id="f-author" placeholder="Author name"></label>
       <label>ORCID<input type="search" id="f-orcid" placeholder="0000-0000-0000-0000"></label>
@@ -517,7 +546,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
     <h2 class="about-h">About PubEvi</h2>
     <p class="lead">PubEvi shows which published papers have been retracted or placed under an expression of concern, and which papers still cite them: every citing paper, with meta-analyses, systematic reviews and guidelines tracked separately. This page explains what these notices are, how journals issue them, why they matter for the evidence clinicians use, and where PubEvi's data come from.</p>
-    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-acc">How accurate is PubEvi?</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-tips">Search tips</a><a href="#ab-acc">How accurate is PubEvi?</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
 
     <h3 id="ab-ret">What a retraction is</h3>
     <p>A retraction is the formal withdrawal of a published article by the journal that published it. The Committee on Publication Ethics (COPE) describes it as a way of correcting the scientific literature: it tells readers that an article's data or content are so flawed that its findings and conclusions cannot be relied on <a href="#ref-cope" class="cn">[1]</a>. The flaw may come from honest error or from misconduct. COPE states that the purpose is to correct the record and protect its integrity, not to punish the authors <a href="#ref-cope" class="cn">[1]</a>.</p>
@@ -555,6 +584,24 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </ul>
     <p>The fewer studies a meta-analysis included, the larger the effect of removing a retracted trial. Evidence from 68 systematic reviews with conclusions distorted by retracted trials had been used in 157 guideline documents <a href="#ref-vitality" class="cn">[4]</a>. PubEvi exists to make that kind of contamination visible.</p>
     <p class="note">A citation shows only that a review refers to a retracted paper. It does not show whether the paper was pooled, discussed or excluded. Open the review to check.</p>
+
+    <h3 id="ab-tips">Search tips</h3>
+    <p>The big search box works like PubMed. Type words and PubEvi finds records with all of them in the title, authors, journal, DOI or PMID. To be more precise, add a field tag in square brackets after a term, and combine terms with AND, OR and NOT (in capitals). Brackets group terms, and quotation marks keep words together. "Advanced search" has a builder that writes these for you.</p>
+    <table class="tips"><thead><tr><th>Tag</th><th>Searches</th><th>Example</th></tr></thead><tbody>
+      <tr><td>[au]</td><td>Author (full name, surname or initials)</td><td><code>Mol BW[au]</code></td></tr>
+      <tr><td>[ti]</td><td>Title</td><td><code>preeclampsia[ti]</code></td></tr>
+      <tr><td>[ta]</td><td>Journal name or abbreviation</td><td><code>Lancet[ta]</code></td></tr>
+      <tr><td>[ad]</td><td>Institution</td><td><code>"University of Perugia"[ad]</code></td></tr>
+      <tr><td>[orcid]</td><td>ORCID iD (from OpenAlex)</td><td><code>0000-0003-4467-240X[orcid]</code></td></tr>
+      <tr><td>[sb]</td><td>Subject (Retraction Watch)</td><td><code>obstetrics[sb]</code></td></tr>
+      <tr><td>[rs]</td><td>Reason for retraction (Retraction Watch wording)</td><td><code>paper mill[rs]</code></td></tr>
+      <tr><td>[pt]</td><td>Article type; "randomized" finds randomized trials</td><td><code>randomized[pt]</code></td></tr>
+      <tr><td>[pl]</td><td>Country</td><td><code>Italy[pl]</code></td></tr>
+      <tr><td>[dp]</td><td>Year published, or a range</td><td><code>2015:2020[dp]</code></td></tr>
+      <tr><td>[rd]</td><td>Year retracted, or a range</td><td><code>2024[rd]</code></td></tr>
+      <tr><td>[doi], [pmid]</td><td>A single paper</td><td><code>25973950[pmid]</code></td></tr>
+    </tbody></table>
+    <p>Examples: <a href="./?q=Mol%5Bau%5D%20AND%20randomized%5Bpt%5D">Mol[au] AND randomized[pt]</a> · <a href="./?q=%28obstetrics%5Bsb%5D%20OR%20pediatrics%5Bsb%5D%29%20AND%202020%3A2026%5Brd%5D">(obstetrics[sb] OR pediatrics[sb]) AND 2020:2026[rd]</a> · <a href="./?q=paper%20mill%5Brs%5D%20NOT%20China%5Bpl%5D">paper mill[rs] NOT China[pl]</a></p>
 
     <h3 id="ab-acc">How accurate is PubEvi?</h3>
     <p>PubEvi is built automatically every night from public databases. No person checks each record, so it can be wrong in both directions: it can miss a retracted paper, and it can show a link that is not real. These are the known sources of error:</p>
@@ -837,6 +884,14 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var t; ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
     $('f-q').addEventListener('focus', function(){ if ($('t-search').getAttribute('aria-selected')!=='true') tab('t-search'); });
     $('f-clear').onclick=function(){ clearF(); apply(); };
+    var bAdd = function(){
+      var t = $('b-term').value.trim(), f = $('b-field').value; if (!t) return;
+      if (/\s/.test(t) && !/^".*"$/.test(t) && f!=='dp' && f!=='rd') t = '"'+t.replace(/"/g,'')+'"';
+      var piece = t + (f ? '['+f+']' : ''), cur = $('f-q').value.trim();
+      $('f-q').value = cur ? (/\b(AND|OR|NOT)\b|\[/.test(cur) && / (AND|OR|NOT) /.test(' '+cur) && $('b-op').value==='OR' ? '('+cur+')' : cur) + ' ' + $('b-op').value + ' ' + piece : piece;
+      $('b-term').value = ''; page = 0; apply();
+    };
+    $('b-add').onclick = bAdd; $('b-term').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); bAdd(); } });
     $('adv-toggle').onclick=function(){ ADVOPEN = !ADVOPEN; if ($('t-search').getAttribute('aria-selected')!=='true') tab('t-search'); showAdv(); if (ADVOPEN) window.scrollTo({top:$('searchbox').offsetTop-10, behavior:'smooth'}); };
     $('active').addEventListener('click', function(e){ var b=e.target.closest('[data-rm]'); if(!b) return; var q=$('f-q').value; if (b.dataset.rm==='all') { clearF(); $('f-q').value=q; } else if (ACTIVE[+b.dataset.rm]) ACTIVE[+b.dataset.rm][1](); page=0; apply(); });
     $('f-csv').onclick=csv;
@@ -1070,8 +1125,97 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all') ainit(); syncURL(); }
 
+  // PUBMED-STYLE SEARCH in the big box: field tags such as Mol[au], AND / OR / NOT, parentheses, "quoted phrases".
+  // A plain search without tags or operators keeps the simple word search.
+  var QTAGS = {
+    all:'all', tiab:'all', tw:'all',
+    ti:'ti', title:'ti',
+    au:'au', author:'au', fau:'au',
+    ta:'ta', jour:'ta', journal:'ta',
+    ad:'ad', affl:'ad', affiliation:'ad', institution:'ad',
+    dp:'dp', pdat:'dp', year:'dp',
+    rd:'rd', retracted:'rd',
+    pt:'pt', type:'pt',
+    sb:'sb', subject:'sb', subj:'sb',
+    pl:'pl', cy:'pl', country:'pl',
+    rs:'rs', reason:'rs',
+    doi:'doi', lid:'doi', aid:'doi',
+    pmid:'pmid', uid:'pmid',
+    orcid:'orcid', auid:'orcid'
+  };
+  var QCACHE = {s:null, q:null};
+  function qIsAdvanced(s){ return /\[[a-z ]+\]|\b(AND|OR|NOT)\b|[()"]/.test(s); }
+  function qParse(s){
+    if (QCACHE.s === s) return QCACHE.q;
+    var toks = [], re = /\s*(\(|\)|"[^"]*"(?:\[[^\]]*\])?|[^\s()"]+(?:\[[^\]]*\])?)/g, m;
+    while ((m = re.exec(s))) toks.push(m[1]);
+    // as in PubMed, a tag applies to the plain words just before it: Mol BW[au], paper mill[rs]
+    var merged = [];
+    toks.forEach(function(t){
+      var plain = function(x){ return x && !/^(AND|OR|NOT|\(|\))$/.test(x) && !/\]$/.test(x) && !/^"/.test(x); };
+      if (/^[^"].*\[[^\]]*\]$/.test(t)){ var words = [t]; while (merged.length && plain(merged[merged.length-1])) words.unshift(merged.pop()); merged.push(words.length > 1 ? '"'+words.join(' ').replace(/\[[^\]]*\]$/,'')+'"'+t.match(/\[[^\]]*\]$/)[0] : t); }
+      else merged.push(t);
+    });
+    toks = merged;
+    var pos = 0, need = {}, err = '';
+    function term(t){
+      var tag = 'all', mt = t.match(/^(.*)\[([^\]]*)\]$/);
+      if (mt){ t = mt[1]; var tg = mt[2].toLowerCase().trim(); if (!QTAGS[tg]){ err = 'Unknown field ['+mt[2]+']. See "Search tips".'; } tag = QTAGS[tg] || 'all'; }
+      t = t.replace(/^"|"$/g,'').trim();
+      var low = t.toLowerCase();
+      if (tag==='au') need.au = 1; if (tag==='ad') need.ad = 1; if (tag==='orcid') need.orc = 1; if (tag==='all') need.au = 1;
+      if (tag==='dp' || tag==='rd'){
+        var yr = low.match(/^(\d{4})(?:\s*[:\-]\s*(\d{4}))?$/); if (!yr){ err = 'Use a year or a range of years, for example 2020:2023['+tag+'].'; return function(){ return false; }; }
+        var y0 = yr[1], y1 = yr[2] || yr[1], col = tag==='dp' ? 10 : 9;
+        return function(i, x){ var y = String(x[col]).slice(0,4); return y >= y0 && y <= y1; };
+      }
+      if (tag==='au'){ var at = ntok(t); return function(i){ var al = AUTHLOW && AUTHLOW[i]; if (!al) return false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], at)) return true; } return false; }; }
+      if (tag==='ti'){ return function(i, x){ return x[1].toLowerCase().indexOf(low) >= 0; }; }
+      if (tag==='ta'){ var jn = jnorm(t); return function(i, x){ var j = jnorm(M.journals[x[3]]); return j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0 || jinit(j) === jn.replace(/ /g,''); }; }
+      if (tag==='ad'){ return function(i){ return !!(INST && INST[i] && INST[i].indexOf(low) >= 0); }; }
+      if (tag==='pt'){
+        if (/random/.test(low)) return function(i, x){ return !!RCT[x[0]]; };
+        return function(i, x){ return x[7].some(function(k){ return String(M.types[k]).toLowerCase().indexOf(low) >= 0; }); };
+      }
+      if (tag==='sb'){ return function(i, x){ return x[6].some(function(k){ return M.subjects[k].toLowerCase().indexOf(low) >= 0; }); }; }
+      if (tag==='pl'){ return function(i, x){ return x[5].some(function(k){ return String(M.countries[k]).toLowerCase().indexOf(low) >= 0; }); }; }
+      if (tag==='rs'){ return function(i, x){ return x[13].some(function(k){ return String(M.reasons[k]).toLowerCase().indexOf(low) >= 0; }); }; }
+      if (tag==='doi'){ var d = low.replace(/^https?:\/\/(dx\.)?doi\.org\//,''); return function(i, x){ return String(x[11]).toLowerCase() === d; }; }
+      if (tag==='pmid'){ return function(i, x){ return String(x[12]) === t; }; }
+      if (tag==='orcid'){ var oc = normOrcid(t); return function(i, x){ return !!(oc && BYORCID && (BYORCID[oc]||[]).indexOf(x[0]) >= 0); }; }
+      var w = low.replace(/^https?:\/\/(dx\.)?doi\.org\//,'');
+      return function(i){ return HAY[i].indexOf(w) >= 0; };
+    }
+    function primary(){
+      var t = toks[pos];
+      if (t === undefined){ err = err || 'The search ends too early.'; return function(){ return false; }; }
+      if (t === '('){ pos++; var e = orExpr(); if (toks[pos] === ')') pos++; else err = err || 'A bracket is not closed.'; return e; }
+      if (t === 'NOT'){ pos++; var n = primary(); return function(i, x){ return !n(i, x); }; }
+      pos++; return term(t);
+    }
+    function andExpr(){
+      var l = primary();
+      while (pos < toks.length && toks[pos] !== ')' && toks[pos] !== 'OR'){
+        if (toks[pos] === 'AND'){ pos++; }
+        if (toks[pos] === 'NOT'){ pos++; var r0 = primary(), l0 = l; l = function(i, x){ return l0(i, x) && !r0(i, x); }; continue; }
+        var r = primary(), l1 = l; l = function(i, x){ return l1(i, x) && r(i, x); };
+      }
+      return l;
+    }
+    function orExpr(){
+      var l = andExpr();
+      while (toks[pos] === 'OR'){ pos++; var r = andExpr(), l0 = l; l = function(i, x){ return l0(i, x) || r(i, x); }; }
+      return l;
+    }
+    var fn = toks.length ? orExpr() : function(){ return true; };
+    if (pos < toks.length && !err) err = 'Check the brackets in the search.';
+    QCACHE = {s:s, q:{fn:fn, need:need, err:err}};
+    return QCACHE.q;
+  }
+
   function apply(){
-    var qs = $('f-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
+    var qraw = $('f-q').value.trim(), QP = qIsAdvanced(qraw) ? qParse(qraw) : null;
+    var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
         au=ntok($('f-author').value), ins=$('f-inst').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
         jq=$('f-journal').value.trim().toLowerCase(), jset=null,
@@ -1079,6 +1223,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (ins.length && !INST){ loadInst(); wait.push('institutions'); }
     if (oc && !ORC){ loadOrc(); wait.push('ORCID records'); }
     if (au.length && !AUTHLOW) wait.push('author names');
+    if (QP){
+      if (QP.need.au && !AUTHLOW) wait.push('author names');
+      if (QP.need.ad && !INST){ loadInst(); wait.push('institutions'); }
+      if (QP.need.orc && !ORC){ loadOrc(); wait.push('ORCID records'); }
+    }
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
@@ -1101,6 +1250,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
       if (ins.length){ var ih = INST[i], iok = true; for (var j=0; j<ins.length; j++){ if (ih.indexOf(ins[j])<0){ iok=false; break; } } if (!iok) continue; }
+      if (QP && !QP.fn(i, x)) continue;
       if (qs.length){
         var h = HAY[i], ok = true;
         for (var k=0; k<qs.length; k++){ if (h.indexOf(qs[k].replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0){ ok=false; break; } }
@@ -1109,7 +1259,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       view.push(x);
     }
     $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
-    $('count').textContent = n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
+    $('count').textContent = (QP && QP.err ? QP.err+' ' : '')+n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
     var who = '';
     if (au.length) who = peopleList(au);
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
