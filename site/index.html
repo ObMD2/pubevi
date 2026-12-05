@@ -741,10 +741,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('stats').innerHTML =
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
-      '<li id="stat-all" style="display:contents"></li>' +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
       stat(after, 'of them published after the paper they cite was retracted', 'after') +
-      (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '');
+      (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '') +
+      '<li class="stat" id="stat-all"><span class="n">…</span><span class="l">papers with one or more retracted papers in their references (being counted, ready in a few hours)</span></li>';
     $('stats').addEventListener('click', function(e){
       var b=e.target.closest('button'); if(!b) return; var a=b.dataset.go;
       if (a==='all'){ clearF(); tab('t-search'); apply(); }
@@ -820,7 +820,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
     $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
 
-    ameta().then(function(m){ if (m && m.total) $('stat-all').outerHTML = stat(m.total, 'papers of every kind that cite a retracted paper'+((m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : ''), 'allcite'); }).catch(function(){});
+    ameta().then(function(m){ if (m && m.total) $('stat-all').outerHTML = stat(m.total, 'papers with one or more retracted papers in their references'+((m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : ''), 'allcite'); }).catch(function(){});
     $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
     readURL(q);
