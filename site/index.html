@@ -84,6 +84,9 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 #searchbox[hidden]{display:none}
 .panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .panel-h h2{margin:0;font-size:18px}
+.linkbtn{all:unset;cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--violet)}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:end;margin-bottom:14px}
 .filters label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .filters input[type=search],.filters select{width:100%;height:44px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--text);background:#FAFBFE;transition:border-color .15s,box-shadow .15s}
@@ -338,9 +341,18 @@ footer a{color:#DAD6FF;text-decoration:underline}
 <div class="wrap">
   <ul class="stats" id="stats"></ul>
 
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" aria-controls="p-search" id="t-search">Search retractions</button>
+    <button role="tab" aria-selected="false" aria-controls="p-check" id="t-check">Check references</button>
+    <button role="tab" aria-selected="false" aria-controls="p-all" id="t-all">All papers citing them</button>
+    <button role="tab" aria-selected="false" aria-controls="p-cite" id="t-cite">Reviews and guidelines citing them</button>
+    <button role="tab" aria-selected="false" aria-controls="p-trends" id="t-trends">Trends</button>
+    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About</button>
+  </div>
+
   <!-- SEARCH CRITERIA (shown with the search view) -->
   <div id="searchbox">
-    <div class="panel-h"><h2>Refine</h2></div>
+    <div class="panel-h"><h2>Refine</h2><button type="button" class="linkbtn" id="f-clear">Clear all</button></div>
     <form class="filters" onsubmit="return false">
       <label>Author<input type="search" id="f-author" placeholder="Author name"></label>
       <label>ORCID<input type="search" id="f-orcid" placeholder="0000-0000-0000-0000"></label>
@@ -353,25 +365,15 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
       <label class="chk"><input type="checkbox" id="f-rct"> Randomized trials only</label>
       <label class="chk"><input type="checkbox" id="f-cited"> Cited by a review or guideline</label>
-      <div class="actions"><button type="button" class="btn" id="f-clear">Clear all</button>
-      <button type="button" class="btn primary" id="f-csv">Download CSV</button></div>
     </form>
     <div class="chips" id="quick"><span class="lab">Quick picks</span></div>
   </div>
 
-  <div class="tabs" role="tablist" aria-label="Views">
-    <button role="tab" aria-selected="true" aria-controls="p-search" id="t-search">Search retractions</button>
-    <button role="tab" aria-selected="false" aria-controls="p-check" id="t-check">Check references</button>
-    <button role="tab" aria-selected="false" aria-controls="p-all" id="t-all">All papers citing them</button>
-    <button role="tab" aria-selected="false" aria-controls="p-cite" id="t-cite">Reviews and guidelines citing them</button>
-    <button role="tab" aria-selected="false" aria-controls="p-trends" id="t-trends">Trends</button>
-    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About</button>
-  </div>
 
   <!-- SEARCH RESULTS -->
   <section class="panel" id="p-search" role="tabpanel" aria-labelledby="t-search">
     <div class="who" id="who"></div>
-    <div class="countrow"><p class="count" id="count" aria-live="polite"></p><button type="button" class="btn small" id="f-link">Copy link to this search</button></div>
+    <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
     <div style="overflow-x:auto">
       <table>
         <thead><tr><th>Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
@@ -424,11 +426,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label class="chk"><input type="checkbox" id="a-after"> Published after the retraction</label>
       <label class="chk"><input type="checkbox" id="a-rct"> Cites a retracted randomized trial</label>
       <label class="chk"><input type="checkbox" id="a-self"> Itself retracted</label>
-      <button type="button" class="btn" id="a-clear">Clear</button>
-      <button type="button" class="btn" id="a-csv">Download CSV</button>
+      <button type="button" class="linkbtn" id="a-clear" style="justify-self:start">Clear all</button>
     </form>
     <div id="a-rec"></div>
-    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><button type="button" class="btn small" id="a-link">Copy link to this search</button></div>
+    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
     <div style="overflow-x:auto">
       <table>
         <thead><tr><th>Published</th><th>Citing paper</th><th class="hide-m">Retracted papers it cites</th></tr></thead>
@@ -463,10 +464,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Published from<select id="g-from"></select></label>
       <label class="chk"><input type="checkbox" id="g-after"> <span id="g-after-l">Published after the retraction</span></label>
       <label class="chk"><input type="checkbox" id="g-rct"> <span id="g-rct-l">Cites a retracted randomized trial</span></label>
-      <button type="button" class="btn" id="g-clear">Clear</button>
-      <button type="button" class="btn" id="g-csv">Download CSV</button>
+      <button type="button" class="linkbtn" id="g-clear" style="justify-self:start">Clear all</button>
     </form>
-    <p class="count" id="g-count" aria-live="polite"></p>
+    <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
     <div style="overflow-x:auto">
       <table>
         <thead><tr><th>Published</th><th>Review or guideline</th><th id="g-col">Retracted papers it cites</th></tr></thead>
