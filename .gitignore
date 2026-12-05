@@ -6,3 +6,4 @@ dist/
 *.log
 site/data/
 __pycache__/
+J_Medline.txt

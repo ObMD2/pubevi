@@ -10,6 +10,7 @@ on:
     paths:
       - 'site/*.html'
       - 'site/netlify.toml'
+      - 'site/jabbr.json'
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,7 @@ jobs:
           git clone --depth 1 --branch deploy "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live
           cp site/*.html live/
           cp site/netlify.toml live/
+          cp site/jabbr.json live/ 2>/dev/null || true
           cd live
           git config user.name "pubevi-bot"
           git config user.email "actions@users.noreply.github.com"

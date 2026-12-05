@@ -68,6 +68,12 @@ jobs:
           ALLCIT_MINUTES: '90'
         run: python scripts/allciters.py rw.csv cache site/data/contam.json site/data/citing
 
+      - name: Journal abbreviations (NLM)
+        continue-on-error: true
+        run: |
+          curl -sSfL -o J_Medline.txt https://ftp.ncbi.nlm.nih.gov/pubmed/J_Medline.txt
+          python scripts/make_jabbr.py J_Medline.txt site/data site/jabbr.json
+
       - name: Add ORCID iDs from OpenAlex
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}

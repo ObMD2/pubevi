@@ -171,6 +171,13 @@ ul.cited .ids{margin-top:2px}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 18px;white-space:nowrap}
 td{padding:4px 18px;vertical-align:top}
+/* results as a plain list: one white panel, thin lines between papers */
+.listwrap{overflow-x:auto;background:var(--white);border:1px solid var(--line);border-radius:16px}
+.listwrap table,table:has(#rows),table:has(#g-rows),table:has(#a-rows){border-spacing:0!important}
+.listwrap thead th{border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:10px}
+#rows tr,#g-rows tr,#a-rows tr{background:transparent}
+#rows tr td,#g-rows tr td,#a-rows tr td{padding-top:12px!important;padding-bottom:12px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+#rows tr:last-child td,#g-rows tr:last-child td,#a-rows tr:last-child td{border-bottom:0!important}
 #rows tr,#g-rows tr{background:var(--white)}
 #rows tr td,#g-rows tr td{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #rows tr td:first-child,#g-rows tr td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}
@@ -429,7 +436,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <div class="active" id="active"></div>
     <div class="who" id="who"></div>
     <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
-    <div style="overflow-x:auto">
+    <div class="listwrap">
       <table>
         <thead><tr><th>Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
         <tbody id="rows"></tbody>
@@ -485,7 +492,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </form>
     <div id="a-rec"></div>
     <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
-    <div style="overflow-x:auto">
+    <div class="listwrap">
       <table>
         <thead><tr><th>Published</th><th>Citing paper</th><th class="hide-m">Retracted papers it cites</th></tr></thead>
         <tbody id="a-rows"></tbody>
@@ -522,7 +529,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <button type="button" class="linkbtn" id="g-clear" style="justify-self:start">Clear all</button>
     </form>
     <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
-    <div style="overflow-x:auto">
+    <div class="listwrap">
       <table>
         <thead><tr><th>Published</th><th>Review or guideline</th><th id="g-col">Retracted papers it cites</th></tr></thead>
         <tbody id="g-rows"></tbody>
@@ -748,7 +755,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (C.sr) C.sr.forEach(function(id){ SRSET[id]=1; });
     else R.forEach(function(x){ if (x[7].some(function(k){ return M.types[k]==='Meta-Analysis'; }) || /meta-?analy|systematic review/i.test(x[1])) SRSET[x[0]]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
-    init();
+    init(); loadJab();
     get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
       // let the main search box find author names too, with or without accents (Grünebaum or Grunebaum)
       R.forEach(function(x, i){ var s = String(a[i]||''); if (s) HAY[i] += ' ' + s.toLowerCase() + ' ' + ntok(s).join(' '); });
@@ -756,6 +763,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
   })
   .catch(function(e){ console.error(e); $('fresh').innerHTML='<span>The data could not be loaded. Please reload the page.</span>'; $('loadbar').remove(); });
   var SRSET = {};
+  // journal abbreviations (NLM, as in PubMed); full name on hover. Loaded after the page appears.
+  var JAB = {};
+  function jab(name){ var a = JAB[name]; return a ? '<span title="'+esc(name)+'">'+esc(a)+'</span>' : esc(name); }
+  function loadJab(){ fetch((DATA.replace(/data\/$/, ''))+'jabbr.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){
+    JAB = d || {}; if (typeof render==='function' && view) render(); if (gview) grender(); if (AM && AMATCH.length) arender(); }).catch(function(){}); }
   // a retracted meta-analysis or systematic review, leaving out older versions withdrawn only because an update replaced them
   function isSR(x){ return !!SRSET[x[0]] && rgroup(x) !== 'S'; }
   var AUTHRAW = null, AUTHLIST = null, AUTHLOW = null, INST = null, INSTLOADING = false, ORC = null, BYORCID = null, ORCLOADING = false, MOREOPEN = {};
@@ -1188,7 +1200,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       }
       if (tag==='au'){ var at = ntok(t); return function(i){ var al = AUTHLOW && AUTHLOW[i]; if (!al) return false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], at)) return true; } return false; }; }
       if (tag==='ti'){ return function(i, x){ return x[1].toLowerCase().indexOf(low) >= 0; }; }
-      if (tag==='ta'){ var jn = jnorm(t); return function(i, x){ var j = jnorm(M.journals[x[3]]); return j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0 || jinit(j) === jn.replace(/ /g,''); }; }
+      if (tag==='ta'){ var jn = jnorm(t); return function(i, x){ var j = jnorm(M.journals[x[3]]), ja = JAB[M.journals[x[3]]]; if (ja && jnorm(ja) === jn) return true; return j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0 || jinit(j) === jn.replace(/ /g,''); }; }
       if (tag==='ad'){ return function(i){ return !!(INST && INST[i] && INST[i].indexOf(low) >= 0); }; }
       if (tag==='pt'){
         if (/random/.test(low)) return function(i, x){ return !!RCT[x[0]]; };
@@ -1393,7 +1405,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function row(x){
     var subj = x[6].map(function(s){ return subjLabel(M.subjects[s]); });
     var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + (CITEDBY[x[0]]?'<span class="pill p-eoc">Cited by '+CITEDBY[x[0]].length+' review'+(CITEDBY[x[0]].length>1?'s':'')+'</span>':'') + (CANY && CANY[x[0]] ? '<button type="button" class="pill p-k" data-citers="'+x[0]+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(CANY[x[0]])+' paper'+(CANY[x[0]]>1?'s':'')+'</button>' : '');
-    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+esc(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+(x[8]!==RET||extra?'<div style="margin-top:5px">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</span></td></tr>';
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+(x[8]!==RET||extra?'<div style="margin-top:5px">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</span></td></tr>';
   }
   function render(){
     var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
@@ -1624,7 +1636,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var cited = r[8].map(function(id){ return BYID[id]; }).filter(Boolean);
     var clist = '<ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+(rgroup(x)==='S'?', out of date or replaced':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul>';
     var pills = (r[9] & ABIT.review ? '<span class="pill p-k">Review or guideline</span>' : '') + (r[9] & ABIT.after ? '<span class="pill p-after">Published after the retraction</span>' : '') + (r[9] & ABIT.self ? '<span class="pill p-ret">Itself retracted</span>' : '');
-    return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+esc([d.journals[r[3]], AM.types[r[4]] ? atype(AM.types[r[4]]) : '', AM.subject_fields[r[5]]||''].filter(Boolean).join(' · '))+'</small>'+id1(r[6], r[7])+(pills?'<div style="margin-top:5px">'+pills+'</div>':'')+'<div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
+    return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+[jab(d.journals[r[3]]), esc(AM.types[r[4]] ? atype(AM.types[r[4]]) : ''), esc(AM.subject_fields[r[5]]||'')].filter(Boolean).join(' · ')+'</small>'+id1(r[6], r[7])+(pills?'<div style="margin-top:5px">'+pills+'</div>':'')+'<div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
       '<td class="hide-m">'+clist+'</td></tr>';
   }
   function arender(){
@@ -1720,7 +1732,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var s=gview.slice(gpage*PER,(gpage+1)*PER);
     $('g-rows').innerHTML = s.length ? s.map(function(c){
       var cited = (GREFS[c[0]] || []).slice().sort(function(a,b){ return isEoc(a)-isEoc(b); });
-      return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl"><span class="t2" title="'+esc(c[1])+'">'+esc(c[1])+'</span><small>'+esc(c[5])+'</small>'+id1(c[2], c[3])+'<div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c, cited)?'<span class="pill p-after">'+afterLabel(cited)+'</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td>'+
+      return '<tr><td class="nowrap">'+fd(c[4])+'</td><td class="ttl"><span class="t2" title="'+esc(c[1])+'">'+esc(c[1])+'</span><small>'+jab(c[5])+'</small>'+id1(c[2], c[3])+'<div style="margin-top:5px"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c, cited)?'<span class="pill p-after">'+afterLabel(cited)+'</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td>'+
         '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">'+(isEoc(x)?'expression of concern ':'retracted ')+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span> '+(isEoc(x)?'<span class="pill rg p-eoc" title="Concern recorded: '+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">expression of concern</span>':'<span class="pill rg rg-'+rgroup(x)+'" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+RG_LABEL[rgroup(x)]+'</span>')+id1(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
     }).join('') : '<tr><td colspan="3"><div class="empty">No reviews or guidelines match these filters.</div></td></tr>';
     pager('g-pager', gpage, pages, function(d){ gpage+=d; grender(); window.scrollTo({top:$('g-count').offsetTop-20}); });
