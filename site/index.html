@@ -59,6 +59,11 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .eyebrow.live{margin:0;font-size:11.5px;padding:4px 11px}
 .hero .searchlab{margin:26px 0 -18px;font-family:var(--display);font-size:18px;font-weight:600;color:#fff}
+.searching .hero .expand,.searching .hero .tagline,.searching .hero .intro,.searching .hero .sub,.searching .hero .searchlab,.searching #fresh,.searching .stats,.searching #quick{display:none}
+.searching .hero .under{justify-content:flex-end}
+.searching .hero .wrap{padding-top:22px;padding-bottom:22px}
+.searching .bigsearch{margin-top:0}
+.searching .tabs{margin-top:18px}
 .hero .intro{margin:16px auto 0;font-size:17px;color:#DDE1F5;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .expand{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:500;letter-spacing:.01em;color:#DAD6FF}
@@ -822,7 +827,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
     var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
-    var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); };
+    var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); window.scrollTo({top:0}); };
     $('f-go').onclick = runQ;
     $('f-q').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); runQ(); } });
     $('f-q').addEventListener('input', function(){ if (!$('f-q').value) runQ(); });  // cleared box shows everything again
@@ -1177,6 +1182,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   function apply(){
     var qraw = $('f-q').value.trim(), QP = qIsAdvanced(qraw) ? qParse(qraw) : null;
+    // like PubMed: once a search or filter is in use, the introduction and headline numbers step aside and results sit right under the box
+    document.body.classList.toggle('searching', !!qraw || activeFilters().length > 0);
     var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
         au=ntok($('f-author').value), ins=$('f-inst').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
