@@ -1,0 +1,40 @@
+name: Publish page only
+
+# Puts page changes (site/index.html, site/evidence.html, site/netlify.toml) live in about a minute,
+# without rebuilding any data. Runs by itself when those files change on main, or by hand.
+# The data, caches and everything else on the deploy branch are left exactly as the nightly update built them.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/*.html'
+      - 'site/netlify.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-page
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the page files onto the published site
+        run: |
+          git clone --depth 1 --branch deploy "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live
+          cp site/*.html live/
+          cp site/netlify.toml live/
+          cd live
+          git config user.name "pubevi-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Page already up to date"; exit 0; fi
+          git commit -q -m "Page update from main ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" deploy

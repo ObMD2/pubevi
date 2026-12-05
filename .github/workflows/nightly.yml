@@ -75,6 +75,8 @@ jobs:
 
       - name: Publish to the deploy branch
         run: |
+          # use the newest page files, in case the page changed while this run was going
+          git fetch --depth 1 origin main && git checkout FETCH_HEAD -- site/index.html site/evidence.html site/netlify.toml
           rm -rf dist && mkdir dist
           cp -r site/. dist/
           cp -r cache dist/cache
