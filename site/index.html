@@ -157,6 +157,7 @@ table.tips td:first-child{white-space:nowrap;font-family:ui-monospace,Menlo,mono
 .idl{font-size:12.5px;font-weight:500;color:var(--violet);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 ul.cited .ids{margin-top:2px}
 .ac{position:relative}
+.sugg .jab{font-style:normal;color:var(--muted);font-size:12.5px;margin-left:6px}
 .sugg{position:absolute;top:100%;right:0;width:max(100%,400px);margin-top:4px;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 30px rgba(11,16,36,.14);max-height:340px;overflow:auto;text-transform:none;letter-spacing:0;font-weight:500}
 .sugg .opt{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:14px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--line)}
 .sugg .opt:last-child{border-bottom:0}
@@ -480,10 +481,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <p class="note warn">A citation shows that a paper refers to a retracted paper. It does not show how the paper was used: it may rely on it, discuss it or criticize it. Citations come from OpenAlex reference lists, which can be incomplete and occasionally attach a reference to the wrong paper.</p>
     <form class="filters" onsubmit="return false">
       <label>Search<input type="search" id="a-q" placeholder="Title, journal, DOI or PMID"></label>
-      <label>Journal of the citing paper<input type="search" id="a-journal" placeholder="Journal name"></label>
+      <label class="ac">Journal of the citing paper<input type="search" id="a-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Subject of the citing paper<select id="a-field"><option value="">All subjects</option></select></label>
       <label>Type of citing paper<select id="a-type"><option value="">All types</option></select></label>
-      <label>Journal of the retracted paper<input type="search" id="a-rjournal" placeholder="Journal name"></label>
+      <label class="ac">Journal of the retracted paper<input type="search" id="a-rjournal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Subject of the retracted paper<select id="a-rsubj"><option value="">All subjects</option></select></label>
       <label>Published from<select id="a-from"></select></label>
       <label>Published to<select id="a-to"></select></label>
@@ -900,6 +901,14 @@ footer a{color:#DAD6FF;text-decoration:underline}
     GJLIST = jmerge(gj);
     attachSuggest($('f-journal'), function(){ return JLIST; }, 'retractions');
     attachSuggest($('g-journal'), function(){ return GJLIST; }, 'listings');
+    attachSuggest($('a-journal'), function(){
+      if (!AJLIST || AJLIST.k !== Object.keys(JAB).length + AFILES.length){
+        var m = {}; Object.keys(JAB).forEach(function(k){ m[k] = 0; }); M.journals.forEach(function(j){ if (j) m[j] = 0; });
+        AFILES.forEach(function(d){ if (d) d.journals.forEach(function(j){ if (j) m[j] = 0; }); });
+        AJLIST = jmerge(m); AJLIST.k = Object.keys(JAB).length + AFILES.length;
+      }
+      return AJLIST; }, '');
+    attachSuggest($('a-rjournal'), function(){ return JLIST; }, 'retractions');
     M.natures.forEach(function(t,i){ $('f-nature').insertAdjacentHTML('beforeend','<option value="'+i+'">'+esc(t)+(t==='Retraction'?'s':'')+'</option>'); });
     $('f-nature').insertAdjacentHTML('beforeend','<option value="">All notice types</option>');
     $('f-nature').value = String(RET);
@@ -1112,7 +1121,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     h += '<span class="count" style="margin:0">Names match whole words or initials. Different people can share a name; ORCID identifies one person exactly.</span>';
     return h;
   }
-  var JLIST = [], GJLIST = [];
+  var JLIST = [], GJLIST = [], AJLIST = null;
   function jnorm(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/^the /,'').trim(); }
   var JSTOP = {of:1, and:1, the:1, for:1, in:1, on:1, de:1};
   function jinit(t){ return t.split(' ').filter(function(w){ return !JSTOP[w]; }).map(function(w){ return w.charAt(0); }).join(''); }
@@ -1125,8 +1134,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var nq = jnorm(q); if (!nq) return [];
     var out = [];
     list.forEach(function(j){
-      var t = j[2], score = -1;
-      if (t === nq) score = 0;
+      var t = j[2], score = -1, ab = JAB[j[0]] ? jnorm(JAB[j[0]]) : '';
+      if (t === nq || ab === nq) score = 0;
+      else if (ab && ab.indexOf(nq) === 0) score = 1;
       else if (t.indexOf(nq) === 0) score = 1;
       else if ((' '+t).indexOf(' '+nq) >= 0) score = 2;
       else if (t.indexOf(nq) >= 0) score = 3;
@@ -1136,7 +1146,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         if (ok) score = 2; }
       if (score >= 0) out.push([score, j, t.split(' ').length]);
     });
-    out.sort(function(a,b){ return a[0]-b[0] || (a[0]===2 ? a[2]-b[2] : 0) || b[1][1]-a[1][1] || (a[1][0] < b[1][0] ? -1 : 1); });
+    out.sort(function(a,b){ return a[0]-b[0] || (a[0]>=1 ? a[2]-b[2] : 0) || b[1][1]-a[1][1] || (a[1][0] < b[1][0] ? -1 : 1); });
     return out.slice(0, limit || 12).map(function(o){ return o[1]; });
   }
   function attachSuggest(inp, getList, unit){
@@ -1145,7 +1155,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     function show(){
       items = rankJournals(getList(), inp.value);
       if (!items.length || (items.length===1 && items[0][0]===inp.value)){ close(); return; }
-      box.innerHTML = items.map(function(j, i){ return '<div class="opt'+(i===act?' on':'')+'" role="option" data-i="'+i+'"><span>'+esc(j[0])+'</span><b>'+n(j[1])+' '+unit+'</b></div>'; }).join('');
+      box.innerHTML = items.map(function(j, i){ var ab = JAB[j[0]]; return '<div class="opt'+(i===act?' on':'')+'" role="option" data-i="'+i+'"><span>'+esc(j[0])+(ab?' <i class="jab">'+esc(ab)+'</i>':'')+'</span>'+(j[1]?'<b>'+n(j[1])+' '+unit+'</b>':'')+'</div>'; }).join('');
       box.hidden = false; inp.setAttribute('aria-expanded','true');
     }
     function pick(i){ if (!items[i]) return; inp.value = items[i][0]; close(); inp.dispatchEvent(new Event('input', {bubbles:true})); }
