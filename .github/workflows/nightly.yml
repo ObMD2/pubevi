@@ -61,6 +61,13 @@ jobs:
           REFCHECK_MINUTES: '150'
         run: python scripts/contamination.py rw.csv cache site/data/contam.json ${{ (inputs.full || !hashFiles('cache/citers.json')) && '--full' || '' }}
 
+      - name: Find every paper citing a retracted paper
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          ALLCIT_CALLS: '6000'
+          ALLCIT_MINUTES: '90'
+        run: python scripts/allciters.py rw.csv cache site/data/contam.json site/data/citing
+
       - name: Add ORCID iDs from OpenAlex
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
