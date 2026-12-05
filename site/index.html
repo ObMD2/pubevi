@@ -772,7 +772,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var JAB = {};
   function jab(name){ var a = JAB[name]; return a ? '<span title="'+esc(name)+'">'+esc(a)+'</span>' : esc(name); }
   function loadJab(){ fetch((DATA.replace(/data\/$/, ''))+'jabbr.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){
-    JAB = d || {}; if (typeof render==='function' && view) render(); if (gview) grender(); if (AM && AMATCH.length) arender(); }).catch(function(){}); }
+    JAB = d || {};
+    // searches that use journal names must run again now that abbreviations are known
+    if (/\[(ta|jour|journal)\]/i.test($('f-q').value)) apply(); else if (typeof render==='function' && view) render();
+    if (gview) grender();
+    if (AM && ($('a-journal').value.trim() || $('a-rjournal').value.trim())) aapply(); else if (AM && AMATCH.length) arender(); }).catch(function(){}); }
   // a retracted meta-analysis or systematic review, leaving out older versions withdrawn only because an update replaced them
   function isSR(x){ return !!SRSET[x[0]] && rgroup(x) !== 'S'; }
   var AUTHRAW = null, AUTHLIST = null, AUTHLOW = null, INST = null, INSTLOADING = false, ORC = null, BYORCID = null, ORCLOADING = false, MOREOPEN = {};
