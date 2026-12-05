@@ -64,6 +64,8 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .searching .hero .wrap{padding-top:22px;padding-bottom:22px}
 .searching .bigsearch{margin-top:0}
 .searching .tabs{margin-top:18px}
+.scope{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--violet-soft);color:#3D33B8;font-size:14px;font-weight:500;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.scope[hidden]{display:none}
 .hero .intro{margin:16px auto 0;font-size:17px;color:#DDE1F5;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .expand{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:500;letter-spacing:.01em;color:#DAD6FF}
@@ -494,6 +496,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   <!-- ALL CITING PAPERS -->
   <section class="panel" id="p-all" role="tabpanel" aria-labelledby="t-all" hidden>
+    <div class="scope" id="a-scope" hidden></div>
     <h2 style="font-size:26px;margin:0 0 4px">Every paper that cites a retracted paper</h2>
     <p class="count" id="a-intro">Loading…</p>
     <div class="acheck">
@@ -537,6 +540,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   <!-- CITING REVIEWS AND GUIDELINES -->
   <section class="panel" id="p-cite" role="tabpanel" aria-labelledby="t-cite" hidden>
+    <div class="scope" id="g-scope" hidden></div>
     <h2 style="font-size:26px;margin:0 0 4px">Meta-analyses, systematic reviews and guidelines that cite retracted papers</h2>
     <p class="count" id="cite-intro"></p>
     <p class="count" style="margin-top:-6px">This tab lists reviews and guidelines only. <button type="button" class="btn small" id="a-go-all">See every paper that cites a retracted paper</button></p>
@@ -645,6 +649,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
   // Which cited papers count for a review, given the notice type ('' retractions, 'eoc', 'both')
   // and the reason filter ('' leaves out out-of-date or replaced versions, 'all' keeps every reason).
   function inNotice(x, nt){ return nt==='both' ? (x[8]===RET || x[8]===EOC) : nt==='eoc' ? x[8]===EOC : x[8]===RET; }
+  // the retracted papers found by the main search; the citing tabs show only papers that cite them
+  var SSET = null, SLABEL = '', SN = 0;
+  function scopeHTML(){ return '<span>Showing only papers that cite the '+n(SN)+' retracted paper'+(SN===1?'':'s')+' found by your search <b>'+esc(SLABEL)+'</b>.</span> <button type="button" class="btn small" data-scope-clear>Show all</button>'; }
+  function scopeShow(id){ var el = $(id); el.hidden = !SSET; el.innerHTML = SSET ? scopeHTML() : ''; }
   function refsFor(c, nt, why){
     return c[7].map(function(id){ return BYID[id]; }).filter(function(x){
       if (!x || !inNotice(x, nt)) return false;
@@ -836,6 +844,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
     var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
+    document.addEventListener('click', function(e){ if (e.target.closest('[data-scope-clear]')){ clearF(); apply(); } });
     var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); window.scrollTo({top:0}); };
     $('f-go').onclick = runQ;
     $('f-q').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); runQ(); } });
@@ -1099,7 +1108,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function stat(v,l,go){ return '<li class="stat"><span class="n">'+n(v)+'</span><span class="l">'+l+'</span>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</li>'; }
   function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
-  function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all') ainit(); syncURL(); }
+  function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all'){ ainit(); if (AM) aapply(); } if (id==='t-cite' && M) gapply(); syncURL(); }
 
   // PUBMED-STYLE SEARCH in the big box: field tags such as Mol[au], AND / OR / NOT, parentheses, "quoted phrases".
   // A plain search without tags or operators keeps the simple word search.
@@ -1254,6 +1263,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       view.push(x);
     }
     $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
+    if (document.body.classList.contains('searching')){ SSET = {}; view.forEach(function(x){ SSET[x[0]] = 1; }); SN = view.length; SLABEL = qraw || activeFilters().map(function(a){ return a[0]; }).join(', '); } else SSET = null;
+    if ($('t-cite').getAttribute('aria-selected')==='true') gapply();
+    if ($('t-all').getAttribute('aria-selected')==='true' && AM) aapply();
     $('count').textContent = (QP && QP.err ? QP.err+' ' : '')+n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
     var who = '';
     if (au.length) who = peopleList(au);
@@ -1554,7 +1566,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function aflt(){
     var o = { q: $('a-q').value.trim().toLowerCase(), field: $('a-field').value, type: $('a-type').value, rsubj: $('a-rsubj').value,
       from: $('a-from').selectedIndex>0 ? $('a-from').value : '', to: $('a-to').selectedIndex>0 ? $('a-to').value : '', norev: $('a-norev').checked, onlyrev: $('a-onlyrev').checked,
-      after: $('a-after').checked, rct: $('a-rct').checked, self: $('a-self').checked, why: $('a-why').value, rec: AREC,
+      after: $('a-after').checked, rct: $('a-rct').checked, self: $('a-self').checked, why: $('a-why').value, rec: AREC, sset: SSET,
       journal: jnorm($('a-journal').value), rjournal: jnorm($('a-rjournal').value) };
     o.jx = !!o.journal && jexact(o.journal); o.rjx = !!o.rjournal && jexact(o.rjournal);
     return o;
@@ -1571,7 +1583,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
   function afacetTotal(f){
     // exact count from the precomputed table when only year, subject, type and the check boxes are used
-    if (f.q || f.rsubj || f.rec || f.journal || f.rjournal) return null;
+    if (f.q || f.rsubj || f.rec || f.sset || f.journal || f.rjournal) return null;
     var t = 0;
     Object.keys(AM.facet).forEach(function(k){
       var p = k.split(','), y = p[0];
@@ -1588,6 +1600,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (f.field !== '' && String(r[5]) !== f.field) return false;
     if (f.type !== '' && String(r[4]) !== f.type) return false;
     if (f.rec){ if (r[8].indexOf(f.rec) < 0) return false; }
+    if (f.sset && !r[8].some(function(id){ return f.sset[id]; })) return false;
     else if (!aflagOk(r[9], f)) return false;
     if (f.journal && !jmatch(file.journals[r[3]], f.journal, f.jx)) return false;
     if (f.rjournal && !r[8].some(function(id){ var x = BYID[id]; return x && jmatch(M.journals[x[3]], f.rjournal, f.rjx); })) return false;
@@ -1598,10 +1611,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function aapply(){
     if (!AM){ if ($('t-all').getAttribute('aria-selected')==='true') ainit(); syncURL(); return; }
     ASEQ++; AMATCH = []; ASCAN = 0; APAGE = 0;
-    var f = aflt(); arecBanner();
+    var f = aflt(); arecBanner(); scopeShow('a-scope');
     ATOTAL = afacetTotal(f);
     syncURL();
-    afill(ASEQ, !!f.rec);
+    afill(ASEQ, !!f.rec || !!f.sset);
   }
   function afileInRange(fi, f){
     var x = AM.files[fi];
@@ -1704,6 +1717,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     gview = C.rows.filter(function(c){
       if (!kindOk(c, k)) return false;
       var refs = refsFor(c, nt, why);
+      if (SSET) refs = refs.filter(function(x){ return SSET[x[0]]; });
       if (!refs.length) return false;
       if (fr && String(c[4]).slice(0,4) < fr) return false;
       if (af && !isAfter(c, refs)) return false;
@@ -1718,6 +1732,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       return true;
     });
     syncURL();
+    scopeShow('g-scope');
     $('g-count').textContent = n(gview.length)+' review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
     grender();
   }
