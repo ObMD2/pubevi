@@ -51,11 +51,14 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 /* hero */
 .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(109,93,252,.55),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,92,92,.30),transparent 60%),linear-gradient(180deg,#0B1024 0%,#121A3A 100%);color:#fff;margin-top:-55px;padding-top:55px}
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);pointer-events:none}
-.hero .wrap{position:relative;padding-top:64px;padding-bottom:120px;text-align:center}
+.hero .wrap{position:relative;padding-top:30px;padding-bottom:120px;text-align:center}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#DAD6FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(18,184,134,.25);animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(18,184,134,0)}}
 .hero h1{margin:0;font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;letter-spacing:-.04em}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.eyebrow.live{margin:0;font-size:11.5px;padding:4px 11px}
+.hero .intro{margin:16px auto 0;font-size:17px;color:#DDE1F5;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .expand{margin:8px 0 0;font-size:clamp(20px,2.6vw,28px);font-weight:500;letter-spacing:.01em;color:#DAD6FF}
 .hero .expand b{font-weight:700;color:#fff}
@@ -356,10 +359,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="PubEvi.com, home">
+    <div class="brandrow"><a class="brand" href="./" aria-label="PubEvi.com, home">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">PubEvi<span class="tld">.com</span></span>
-    </a>
+    </a><span class="eyebrow live">Live · updated every day · free</span></div>
     <nav class="nav" aria-label="Main">
       <a href="./">Search</a>
       <a href="./?view=check">Check references</a>
@@ -372,10 +375,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
 <main>
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow">Live · updated every day · free</p>
     <h1>Pub<span>Evi</span></h1>
     <p class="expand" aria-label="PubEvi stands for Published Evidence"><b>Pub</b>lished <b>Evi</b>dence</p>
     <p class="tagline">Is the evidence still standing?</p>
+    <p class="intro">Peer-reviewed publications are research articles that independent experts evaluated before a journal published them. Clinicians, guideline committees and other researchers rely on them as evidence for decisions about patients, so when a published article turns out to be unreliable, the journal can retract it.</p>
     <p class="sub">Every retracted paper in every field. Check a paper or a reference list in seconds, and see every paper that still cites retracted work, from original studies to meta-analyses and guidelines.</p>
     <div class="bigsearch">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
