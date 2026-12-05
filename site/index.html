@@ -69,16 +69,14 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 @keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
 
 /* stats float over hero edge */
-.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:-80px 0 22px}
-.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--violet-soft)}
-.stat:nth-child(2)::after{background:var(--mint-soft)}
-.stat:nth-child(3)::after{background:var(--amber-soft)}
-.stat:nth-child(4)::after{background:var(--coral-soft)}
-.stat .n{position:relative;z-index:1;font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink);line-height:1.05;letter-spacing:-.03em}
-.stat .l{position:relative;z-index:1;font-size:13.5px;color:var(--muted);margin-top:6px}
-.stat button{all:unset;position:relative;z-index:1;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;margin-top:10px;display:inline-flex;gap:4px}
-.stat button::after{content:"→"}
+.stats{position:relative;z-index:2;list-style:none;margin:-80px 0 22px;padding:8px 22px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.stat{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.stat:last-child{border-bottom:0}
+.stat .n{flex:0 0 92px;text-align:right;font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.stat .l{flex:1;color:var(--text)}
+.stat button{all:unset;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;white-space:nowrap}
+.stat button:hover{text-decoration:underline}
+.stat button::after{content:" →"}
 .stat button:hover{text-decoration:underline}
 
 /* filter panel */
@@ -285,10 +283,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .hero .wrap{padding-top:40px;padding-bottom:100px}
   .hero .sub{font-size:16px}
   .bigsearch input{height:56px;font-size:16px}
-  .stats{grid-template-columns:1fr 1fr;gap:10px}
-  .stat{padding:14px 14px}
-  .stat .n{font-size:28px}
-  .stat .l{font-size:12.5px}
+  .stats{padding:4px 14px}
+  .stat{gap:10px;font-size:13.5px}
+  .stat .n{flex-basis:70px;font-size:16px}
   .filters{grid-template-columns:1fr 1fr}
   .filters .chk{grid-column:span 2}
   .filters .range{grid-column:span 2}
@@ -339,7 +336,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </section>
 
 <div class="wrap">
-  <div class="stats" id="stats"></div>
+  <ul class="stats" id="stats"></ul>
 
   <!-- SEARCH CRITERIA (shown with the search view) -->
   <div id="searchbox">
@@ -744,7 +741,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('stats').innerHTML =
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
-      '<div id="stat-all" style="display:contents"></div>' +
+      '<li id="stat-all" style="display:contents"></li>' +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
       stat(after, 'of them published after the paper they cite was retracted', 'after') +
       (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '');
@@ -823,7 +820,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
     $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
 
-    ameta().then(function(m){ if (m && m.total) $('stat-all').innerHTML = stat(m.total, 'papers of every kind that cite a retracted paper'+((m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : ''), 'allcite'); }).catch(function(){});
+    ameta().then(function(m){ if (m && m.total) $('stat-all').outerHTML = stat(m.total, 'papers of every kind that cite a retracted paper'+((m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : ''), 'allcite'); }).catch(function(){});
     $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
     readURL(q);
@@ -1006,7 +1003,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     try { navigator.clipboard.writeText(location.href).then(done, function(){ prompt('Copy this link:', location.href); }); } catch(e){ prompt('Copy this link:', location.href); }
   }
 
-  function stat(v,l,go){ return '<div class="stat"><div class="n">'+n(v)+'</div><div class="l">'+l+'</div>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</div>'; }
+  function stat(v,l,go){ return '<li class="stat"><span class="n">'+n(v)+'</span><span class="l">'+l+'</span>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</li>'; }
   function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); $('searchbox').hidden = id!=='t-search'; if (id==='t-all') ainit(); syncURL(); }
