@@ -37,6 +37,7 @@ os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 lock = threading.Lock()
 state = {'calls': 0, 'stop': ''}
+throttled = [0]   # waits caused by OpenAlex short-term throttling
 
 # Same reason groups as the page (index.html rgroup): S = an older version withdrawn as out of date or replaced
 RG_D = re.compile(r'falsification|fabrication|manipulation|paper mill|unreliable|concerns/issues about (data|results|image)|'
@@ -98,7 +99,7 @@ def oa(params):
     if OA_KEY:
         params['api_key'] = OA_KEY
     url = OA + '?' + urllib.parse.urlencode(params, safe=':|,!')
-    for i in range(5):
+    for i in range(12):
         with lock:
             state['calls'] += 1
         try:
@@ -114,19 +115,26 @@ def oa(params):
                     body = e.read().decode('utf-8', 'replace')[:300]
                 except Exception:
                     pass
-                # per-second limit: wait and retry; daily allowance: stop for tonight
-                if 'second' in body.lower() and i < 4:
-                    time.sleep(2 ** i)
+                # a short throttle ("retry in N s", per-second or per-5-minute limits): wait and retry.
+                # Only a used-up daily budget stops the night.
+                low = body.lower()
+                m = re.search(r'retry in (\d+)\s*s', low)
+                wait = int(m.group(1)) if m else int(e.headers.get('Retry-After') or 0)
+                if ('retry in' in low or 'second' in low or 'minute' in low or wait) and 'daily budget is exhausted' not in low \
+                        and throttled[0] < 400 and time.time() - T0 < MINUTES * 60:
+                    with lock:
+                        throttled[0] += 1
+                    time.sleep(min(max(wait, 2 ** min(i, 4)), 60))
                     continue
                 state['stop'] = 'openalex daily allowance'
                 print('OpenAlex 429, stopping for tonight:', body, flush=True)
                 return None
-            if i == 4:
+            if i >= 4:
                 print('FAILED', e, url[:150], flush=True)
                 return None
             time.sleep(2 ** i)
         except Exception as e:
-            if i == 4:
+            if i >= 4:
                 print('FAILED', e, url[:150], flush=True)
                 return None
             time.sleep(2 ** i)
@@ -270,7 +278,7 @@ if batches:
     for i in range(NSHARD):
         jsave(os.path.join(CACHE, 'allcit', 's%02d.json' % i), shards[i])
     jsave(os.path.join(CACHE, 'allcit_done.json'), done)
-print(f'searched tonight {searched}, OpenAlex calls {state["calls"]}, stopped by: {state["stop"] or "finished"}',
+print(f'searched tonight {searched}, OpenAlex calls {state["calls"]}, throttle waits {throttled[0]}, stopped by: {state["stop"] or "finished"}',
       flush=True)
 
 # ---------- 3. write the site files ----------
