@@ -982,27 +982,35 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('id') && BYID[q.get('id')]) open(BYID[q.get('id')]);
   }
   var recentOnly = '', URLREADY = false;
+  // plain-English names in the address; the short internal names still work in old links
+  var VIEWNAME = {all:'papers-citing-retractions', cite:'reviews-citing-retractions', check:'check-references'};
+  var ANAME = {aq:'search', ajournal:'citing_journal', arjournal:'retracted_journal', afield:'citing_subject', atype:'citing_type',
+    asubject:'retracted_subject', awhy:'retraction_reason', afrom:'published_from', ato:'published_to', anorev:'hide_reviews',
+    aonlyrev:'only_reviews', aafter:'published_after_retraction', arct:'cites_retracted_trial', aself:'itself_retracted', cites:'cites_retracted_paper'};
   function curTab(){ var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? t.id.slice(2) : 'search'; }
   function syncURL(){
     if (!URLREADY) return;
     var p = new URLSearchParams();
     var v = function(id){ return $(id).value.trim(); };
-    if (v('f-q')) p.set('q', v('f-q'));
-    if (v('f-author')) p.set('author', v('f-author'));
-    if (v('f-orcid')) p.set('orcid', v('f-orcid'));
-    if (v('f-inst')) p.set('institution', v('f-inst'));
-    if (v('f-journal')) p.set('journal', v('f-journal'));
-    var sj = $('f-subj').value; if (sj) p.set('subject', sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]));
-    var rs = $('f-reason').value; if (rs!=='') p.set('reason', M.reasons[+rs]);
-    var nt = $('f-nature').value; if (nt!==String(RET)) p.set('type', nt==='' ? 'all' : M.natures[+nt]);
-    var co = $('f-country').value; if (co!=='') p.set('country', M.countries[+co]);
-    if ($('f-from').selectedIndex>0) p.set('from', $('f-from').value);
-    if ($('f-to').selectedIndex>0) p.set('to', $('f-to').value);
-    if ($('f-rct').checked) p.set('rct', '1');
-    if ($('f-cited').checked) p.set('cited', '1');
-    if ($('f-anycited').checked) p.set('anycited', '1');
-    if ($('f-sr').checked) p.set('sr', '1');
-    var tb = curTab(); if (tb !== 'search') p.set('view', tb);
+    var tb = curTab();
+    if (tb === 'search'){
+      if (v('f-q')) p.set('q', v('f-q'));
+      if (v('f-author')) p.set('author', v('f-author'));
+      if (v('f-orcid')) p.set('orcid', v('f-orcid'));
+      if (v('f-inst')) p.set('institution', v('f-inst'));
+      if (v('f-journal')) p.set('journal', v('f-journal'));
+      var sj = $('f-subj').value; if (sj) p.set('subject', sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]));
+      var rs = $('f-reason').value; if (rs!=='') p.set('reason', M.reasons[+rs]);
+      var nt = $('f-nature').value; if (nt!==String(RET)) p.set('type', nt==='' ? 'all' : M.natures[+nt]);
+      var co = $('f-country').value; if (co!=='') p.set('country', M.countries[+co]);
+      if ($('f-from').selectedIndex>0) p.set('from', $('f-from').value);
+      if ($('f-to').selectedIndex>0) p.set('to', $('f-to').value);
+      if ($('f-rct').checked) p.set('rct', '1');
+      if ($('f-cited').checked) p.set('cited', '1');
+      if ($('f-anycited').checked) p.set('anycited', '1');
+      if ($('f-sr').checked) p.set('sr', '1');
+    }
+    if (tb !== 'search') p.set('view', VIEWNAME[tb] || tb);
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
     if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
     if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
@@ -1022,11 +1030,14 @@ footer a{color:#DAD6FF;text-decoration:underline}
       ['norev','onlyrev','after','rct','self'].forEach(function(k){ if ($('a-'+k).checked) p.set('a'+k, '1'); });
       if (v('a-check') && $('a-check-out').innerHTML) p.set('check', v('a-check'));
     }
+    if (tb === 'all') Object.keys(ANAME).forEach(function(k){ if (p.has(k)){ p.set(ANAME[k], p.get(k)); p.delete(k); } });
     var qs = p.toString();
     var hs = /^#ab-|^#ref-/.test(location.hash) && tb === 'about' ? location.hash : '';
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hs); } catch(e){}
   }
   function readURL(q){
+    var vw = q.get('view'); if (vw) Object.keys(VIEWNAME).forEach(function(k){ if (VIEWNAME[k] === vw) q.set('view', k); });
+    if (q.get('view') === 'all') Object.keys(ANAME).forEach(function(k){ if (q.has(ANAME[k]) && !q.has(k)) q.set(k, q.get(ANAME[k])); });
     var setSel = function(id, list, val){ var i = list.findIndex(function(x){ return String(x).toLowerCase()===String(val).toLowerCase(); }); if (i>=0) $(id).value = String(i); };
     if (q.get('q')) $('f-q').value=q.get('q');
     if (q.get('author')) $('f-author').value=q.get('author');
