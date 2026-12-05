@@ -64,6 +64,10 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .searching .hero .wrap{padding-top:22px;padding-bottom:22px}
 .searching .bigsearch{margin-top:0}
 .searching .tabs{margin-top:18px}
+.searching .tabintro{display:none}
+.filters[hidden]{display:none}
+.ftog::after{content:" ▾"}
+.ftog[aria-expanded="true"]::after{content:" ▴"}
 .scope{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--violet-soft);color:#3D33B8;font-size:14px;font-weight:500;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .scope[hidden]{display:none}
 .hero .intro{margin:16px auto 0;font-size:17px;color:#DDE1F5;max-width:760px}
@@ -498,8 +502,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <section class="panel" id="p-all" role="tabpanel" aria-labelledby="t-all" hidden>
     <div class="scope" id="a-scope" hidden></div>
     <h2 style="font-size:26px;margin:0 0 4px">Every paper that cites a retracted paper</h2>
-    <p class="count" id="a-intro">Loading…</p>
-    <div class="acheck">
+    <p class="count tabintro" id="a-intro">Loading…</p>
+    <div class="acheck tabintro">
       <h3>Check one paper</h3>
       <p class="count" style="margin:0 0 10px">Enter a DOI, PMID or title. PubEvi fetches the paper's reference list from OpenAlex and shows every retracted paper in it, and every paper under an expression of concern.</p>
       <form class="arow" id="a-check-f" onsubmit="return false">
@@ -508,8 +512,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       </form>
       <div id="a-check-out" aria-live="polite"></div>
     </div>
-    <p class="note warn">A citation shows that a paper refers to a retracted paper. It does not show how the paper was used: it may rely on it, discuss it or criticize it. Citations come from OpenAlex reference lists, which can be incomplete and occasionally attach a reference to the wrong paper.</p>
-    <form class="filters" onsubmit="return false">
+    <p class="note warn tabintro">A citation shows that a paper refers to a retracted paper. It does not show how the paper was used: it may rely on it, discuss it or criticize it. Citations come from OpenAlex reference lists, which can be incomplete and occasionally attach a reference to the wrong paper.</p>
+    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small ftog" data-ftoggle="a-filters" aria-expanded="false">Filters</button><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
+    <form class="filters" id="a-filters" hidden onsubmit="return false">
       <label>Search<input type="search" id="a-q" placeholder="Title, journal, DOI or PMID"></label>
       <label class="ac">Journal of the citing paper<input type="search" id="a-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
       <label>Subject of the citing paper<select id="a-field"><option value="">All subjects</option></select></label>
@@ -527,7 +532,6 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <button type="button" class="linkbtn" id="a-clear" style="justify-self:start">Clear all</button>
     </form>
     <div id="a-rec"></div>
-    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
     <div class="listwrap">
       <table>
         <thead><tr><th>Published</th><th>Citing paper</th><th class="hide-m">Retracted papers it cites</th></tr></thead>
@@ -542,10 +546,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <section class="panel" id="p-cite" role="tabpanel" aria-labelledby="t-cite" hidden>
     <div class="scope" id="g-scope" hidden></div>
     <h2 style="font-size:26px;margin:0 0 4px">Meta-analyses, systematic reviews and guidelines that cite retracted papers</h2>
-    <p class="count" id="cite-intro"></p>
-    <p class="count" style="margin-top:-6px">This tab lists reviews and guidelines only. <button type="button" class="btn small" id="a-go-all">See every paper that cites a retracted paper</button></p>
-    <p class="note warn">A citation shows that a review or guideline refers to a retracted paper. It does not show how the paper was used. Open the review to see whether the retracted study was pooled, discussed or excluded.</p>
-    <form class="filters" onsubmit="return false">
+    <p class="count tabintro" id="cite-intro"></p>
+    <p class="count tabintro" style="margin-top:-6px">This tab lists reviews and guidelines only. <button type="button" class="btn small" id="a-go-all">See every paper that cites a retracted paper</button></p>
+    <p class="note warn tabintro">A citation shows that a review or guideline refers to a retracted paper. It does not show how the paper was used. Open the review to see whether the retracted study was pooled, discussed or excluded.</p>
+    <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small ftog" data-ftoggle="g-filters" aria-expanded="false">Filters</button><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
+    <form class="filters" id="g-filters" hidden onsubmit="return false">
       <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
       <label>Type<select id="g-kind"><option value="">Meta-analyses, systematic reviews and guidelines</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option><option value="RV">Narrative review</option><option value="any">All, including narrative reviews</option></select></label>
       <label class="ac">Journal<input type="search" id="g-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
@@ -565,7 +570,6 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label class="chk"><input type="checkbox" id="g-rct"> <span id="g-rct-l">Cites a retracted randomized trial</span></label>
       <button type="button" class="linkbtn" id="g-clear" style="justify-self:start">Clear all</button>
     </form>
-    <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
     <div class="listwrap">
       <table>
         <thead><tr><th>Published</th><th>Review or guideline</th><th id="g-col">Retracted papers it cites</th></tr></thead>
@@ -652,6 +656,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
   // the retracted papers found by the main search; the citing tabs show only papers that cite them
   var SSET = null, SLABEL = '', SN = 0;
   function scopeHTML(){ return '<span>Showing only papers that cite the '+n(SN)+' retracted paper'+(SN===1?'':'s')+' found by your search <b>'+esc(SLABEL)+'</b>.</span> <button type="button" class="btn small" data-scope-clear>Show all</button>'; }
+  // the Filters button shows how many filters are in use; filters set by a shared link open the panel once
+  var FOPENED = {};
+  function fcount(k, vals){ var nf = vals.filter(Boolean).length, b = document.querySelector('[data-ftoggle="'+k+'-filters"]'); if (!b) return; b.textContent = nf ? 'Filters ('+nf+')' : 'Filters'; if (nf && !FOPENED[k]){ FOPENED[k] = 1; $(k+'-filters').hidden = false; b.setAttribute('aria-expanded','true'); } }
   function scopeShow(id){ var el = $(id); el.hidden = !SSET; el.innerHTML = SSET ? scopeHTML() : ''; }
   function refsFor(c, nt, why){
     return c[7].map(function(id){ return BYID[id]; }).filter(function(x){
@@ -844,7 +851,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
     var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
-    document.addEventListener('click', function(e){ if (e.target.closest('[data-scope-clear]')){ clearF(); apply(); } });
+    document.addEventListener('click', function(e){ if (e.target.closest('[data-scope-clear]')){ clearF(); apply(); } var tg = e.target.closest('[data-ftoggle]'); if (tg){ var fm = $(tg.dataset.ftoggle); fm.hidden = !fm.hidden; tg.setAttribute('aria-expanded', String(!fm.hidden)); } });
     var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); window.scrollTo({top:0}); };
     $('f-go').onclick = runQ;
     $('f-q').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); runQ(); } });
@@ -1612,6 +1619,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (!AM){ if ($('t-all').getAttribute('aria-selected')==='true') ainit(); syncURL(); return; }
     ASEQ++; AMATCH = []; ASCAN = 0; APAGE = 0;
     var f = aflt(); arecBanner(); scopeShow('a-scope');
+    fcount('a', [f.q, f.field, f.type, f.rsubj, f.from, f.to, f.why, f.norev, f.onlyrev, f.after, f.rct, f.self, f.journal, f.rjournal]);
     ATOTAL = afacetTotal(f);
     syncURL();
     afill(ASEQ, !!f.rec || !!f.sset);
@@ -1733,6 +1741,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     });
     syncURL();
     scopeShow('g-scope');
+    fcount('g', [q, k, $('g-journal').value.trim(), jin, nt, why, sj, $('g-from').selectedIndex>0, af, rc]);
     $('g-count').textContent = n(gview.length)+' review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
     grender();
   }
