@@ -59,7 +59,7 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .eyebrow.live{margin:0;font-size:11.5px;padding:4px 11px}
 .hero .searchlab{margin:26px 0 -18px;font-family:var(--display);font-size:18px;font-weight:600;color:#fff}
-.searching .hero .expand,.searching .hero .tagline,.searching .hero .intro,.searching .hero .sub,.searching .hero .searchlab,.searching #fresh,.searching .stats,.searching #quick{display:none}
+.searching .hero .expand,.searching .hero .tagline,.searching .hero .intro,.searching .hero .sub,.searching .hero .searchlab,.searching #fresh,.searching .stats{display:none}
 .searching .hero .under{justify-content:flex-end}
 .searching .hero .wrap{padding-top:22px;padding-bottom:22px}
 .searching .bigsearch{margin-top:0}
@@ -78,7 +78,13 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .gobtn:hover{filter:brightness(1.08)}
 .gobtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .under{max-width:760px;margin:12px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
-.chips.hq{margin:0;justify-content:flex-start;flex:1 1 0;min-width:260px}
+.chips.hq{max-width:760px;margin:12px auto 0;justify-content:flex-start}
+.chips.hq[hidden]{display:none}
+.qpbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#E6E8F5;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.qpbtn:hover,.qpbtn[aria-expanded="true"]{border-color:#fff;color:#fff}
+.qpbtn::after{content:" ▾"}
+.qpbtn[aria-expanded="true"]::after{content:" ▴"}
+.advlinks-spacer{flex:1 1 auto}
 .chips.hq .lab{color:#B9BFDD}
 .chips.hq .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#E6E8F5;padding:5px 12px;font-size:12.5px}
 .chips.hq .chip:hover{border-color:#fff;color:#fff}
@@ -398,9 +404,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <button type="button" class="gobtn" id="f-go">Search</button>
     </div>
     <div class="under">
-      <div class="chips hq" id="quick"><span class="lab">Quick picks</span></div>
+      <button type="button" class="qpbtn" id="qp-toggle" aria-expanded="false" aria-controls="quick">Quick picks</button>
+      <span class="advlinks-spacer"></span>
       <span class="advlinks"><a class="advlink" href="about.html#ab-tips">Search tips</a><button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Advanced search</button></span>
     </div>
+    <div class="chips hq" id="quick" hidden></div>
     <div class="fresh" id="fresh" aria-live="polite"><span>Loading the database (about 75,000 records)…</span></div>
     <div class="loadbar" id="loadbar"><i></i></div>
   </div>
@@ -823,6 +831,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('g-from').value = g0;
 
     var quick = [['Obstetrics/Gynecology','(HSC) Medicine - Obstetrics/Gynecology'],['Pediatrics','(HSC) Medicine - Pediatrics'],['Oncology','(HSC) Medicine - Oncology'],['Cardiology','(HSC) Medicine - Cardiovascular'],['Public health','(HSC) Public Health and Safety'],['All health sciences','g:HSC']];
+    $('qp-toggle').onclick = function(){ var open = $('quick').hidden; $('quick').hidden = !open; this.setAttribute('aria-expanded', String(open)); };
     quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
