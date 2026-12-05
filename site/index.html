@@ -772,7 +772,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var JAB = {};
   function jab(name){ var a = JAB[name]; return a ? '<span title="'+esc(name)+'">'+esc(a)+'</span>' : esc(name); }
   function loadJab(){ fetch((DATA.replace(/data\/$/, ''))+'jabbr.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){
-    JAB = d || {};
+    JAB = d || {}; JEXACT = null;
     // searches that use journal names must run again now that abbreviations are known
     if (/\[(ta|jour|journal)\]/i.test($('f-q').value)) apply(); else if (typeof render==='function' && view) render();
     if (gview) grender();
@@ -1559,12 +1559,19 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var ATYPE = {article:'Article', review:'Review', 'book-chapter':'Book chapter', book:'Book', editorial:'Editorial', letter:'Letter', preprint:'Preprint', dissertation:'Dissertation', 'conference-paper':'Conference paper', 'conference-abstract':'Conference abstract', 'book-review':'Book review', dataset:'Dataset', report:'Report', 'reference-entry':'Reference entry', 'peer-review':'Peer review', 'supplementary-materials':'Supplementary material', other:'Other'};
   function atype(t){ return ATYPE[t] || String(t||'').replace(/-/g,' '); }
   function aget(f){ return fetch(DATA + 'citing/' + f).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
-  // journal filter: the name contains the words typed, or the typed text is the journal's abbreviation
-  function jmatch(name, jn){
+  // journal filter, as in PubMed: when the text typed is exactly a journal's name or abbreviation, only that journal;
+  // otherwise every journal whose name or abbreviation contains the words typed
+  var JEXACT = null;
+  function jexact(jn){
+    if (!JEXACT){ JEXACT = {}; M.journals.forEach(function(j){ JEXACT[jnorm(j)] = 1; }); Object.keys(JAB).forEach(function(k){ JEXACT[jnorm(k)] = 1; JEXACT[jnorm(JAB[k])] = 1; }); }
+    return !!JEXACT[jn];
+  }
+  function jmatch(name, jn, exact){
     if (!name) return false;
-    var j = jnorm(name);
-    if (j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0) return true;
-    var a = JAB[name]; return !!a && (' '+jnorm(a)+' ').indexOf(' '+jn+' ') >= 0;
+    var j = jnorm(name), a = JAB[name], ja = a ? jnorm(a) : '';
+    if (j === jn || ja === jn) return true;
+    if (exact) return false;
+    return (' '+j+' ').indexOf(' '+jn+' ') >= 0 || (!!ja && (' '+ja+' ').indexOf(' '+jn+' ') >= 0);
   }
   function ameta(){ if (!AMLOAD) AMLOAD = aget('meta.json'); return AMLOAD; }
   function ainit(){
@@ -1599,10 +1606,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('a-rec-x')) $('a-rec-x').onclick = function(){ AREC = 0; aapply(); };
   }
   function aflt(){
-    return { q: $('a-q').value.trim().toLowerCase(), field: $('a-field').value, type: $('a-type').value, rsubj: $('a-rsubj').value,
+    var o = { q: $('a-q').value.trim().toLowerCase(), field: $('a-field').value, type: $('a-type').value, rsubj: $('a-rsubj').value,
       from: $('a-from').selectedIndex>0 ? $('a-from').value : '', to: $('a-to').selectedIndex>0 ? $('a-to').value : '', norev: $('a-norev').checked, onlyrev: $('a-onlyrev').checked,
       after: $('a-after').checked, rct: $('a-rct').checked, self: $('a-self').checked, why: $('a-why').value, rec: AREC,
       journal: jnorm($('a-journal').value), rjournal: jnorm($('a-rjournal').value) };
+    o.jx = !!o.journal && jexact(o.journal); o.rjx = !!o.rjournal && jexact(o.rjournal);
+    return o;
   }
   function aflagOk(fl, f){
     if (f.norev && (fl & ABIT.review)) return false;
@@ -1634,8 +1643,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (f.type !== '' && String(r[4]) !== f.type) return false;
     if (f.rec){ if (r[8].indexOf(f.rec) < 0) return false; }
     else if (!aflagOk(r[9], f)) return false;
-    if (f.journal && !jmatch(file.journals[r[3]], f.journal)) return false;
-    if (f.rjournal && !r[8].some(function(id){ var x = BYID[id]; return x && jmatch(M.journals[x[3]], f.rjournal); })) return false;
+    if (f.journal && !jmatch(file.journals[r[3]], f.journal, f.jx)) return false;
+    if (f.rjournal && !r[8].some(function(id){ var x = BYID[id]; return x && jmatch(M.journals[x[3]], f.rjournal, f.rjx); })) return false;
     if (f.rsubj && !r[8].some(function(id){ var x = BYID[id]; return x && subjMatch(x, f.rsubj); })) return false;
     if (f.q){ var h = (r[1]+' '+file.journals[r[3]]+' '+r[6]+' '+r[7]).toLowerCase(); if (h.indexOf(f.q.replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0) return false; }
     return true;
