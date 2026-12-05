@@ -285,33 +285,47 @@ def crossref_refs(doi):
 CR_DEADLINE = time.time() + CR_MINUTES * 60
 
 
+# marks[citing W][retracted W] = 1 if the citing work's reference list labels the paper as retracted, else 0.
+# Filled from the same Crossref lookup; pairs checked before this was added are filled in over a few nights.
+marks = load('marks.json', {})
+
+
 def check_one(item):
     w, v = item
     if time.time() > CR_DEADLINE:  # out of time: leave the rest for the next run
-        return w, None
+        return w, None, None
     refs = crossref_refs(v['doi'])
     if refs is None:
-        return w, None
-    out = {}
+        return w, None, None
+    out, mk = {}, {}
     for x in v['refs']:
         rec = w2rec.get(x)
         out[x] = refcheck.verdict(refs, rec['doi'], rec['title']) if rec else '?'
-    return w, out
+        mk[x] = 1 if rec and refcheck.marked(refs, rec['doi'], rec['title']) else 0
+    return w, out, mk
+
+
+def needs(w, v, store):
+    return any(x not in store.get(w, {}) for x in v['refs'])
 
 
 pending = [] if NOFETCH else [(w, v) for w, v in citers.items()
-                              if v.get('doi') and any(x not in checks.get(w, {}) for x in v['refs'])]
-pending.sort(key=lambda wv: wv[1].get('date') or '', reverse=True)  # newest reviews first
+                              if v.get('doi') and (needs(w, v, checks) or needs(w, v, marks))]
+# never-checked citations first, newest first; then the older pairs that still need their retraction mark
+pending.sort(key=lambda wv: (needs(wv[0], wv[1], checks), wv[1].get('date') or ''), reverse=True)
 pending = pending[:CR_BUDGET]
 print(f'reference check: {len(pending)} citing works (budget {CR_BUDGET})', flush=True)
 with ThreadPoolExecutor(3) as ex:  # Crossref allows a few parallel requests
-    for n, (w, out) in enumerate(ex.map(check_one, pending)):
+    for n, (w, out, mk) in enumerate(ex.map(check_one, pending)):
         if out is not None:
             checks.setdefault(w, {}).update(out)
+            marks.setdefault(w, {}).update(mk)
         if n % 1000 == 0:
             print(f'  refcheck {n}/{len(pending)}', flush=True)
-            save('refcheck.json', checks)
-save('refcheck.json', checks)
+            save('refcheck.json', checks); save('marks.json', marks)
+save('refcheck.json', checks); save('marks.json', marks)
+print('retraction marks: pairs marked', sum(1 for d in marks.values() for v in d.values() if v),
+      'citing works still to read for marks', sum(1 for w, v in citers.items() if v.get('doi') and needs(w, v, marks)), flush=True)
 left = sum(1 for w, v in citers.items() if v.get('doi') and any(x not in checks.get(w, {}) for x in v['refs']))
 print('reference check: citing works still to check', left, flush=True)
 bad_pairs = sum(1 for d in checks.values() for v in d.values() if v == 'bad')
@@ -391,12 +405,14 @@ for w, v in citers.items():
     rids = sorted({rid for x in good for rid in w2rid.get(x, [])})
     if not rids:
         continue
+    marked_rids = sorted({rid for x in good if marks.get(w, {}).get(x) for rid in w2rid.get(x, [])})
     items.append([w, v['t'], v['doi'], v['pmid'], v['date'], v['j'], k, rids,
-                  1 if (v.get('ret') or v['doi'].lower() in retracted_dois) else 0])
+                  1 if (v.get('ret') or v['doi'].lower() in retracted_dois) else 0, marked_rids])
 items.sort(key=lambda x: x[4], reverse=True)
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump({'built': today.isoformat(), 'mismatched_removed': dropped,
-               'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted'],
+               'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted',
+                          'marked_as_retracted'],
                'rct': rct, 'sr': sr_rids, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
 eoc_rids = {r['rid'] for r in recs if r['eoc']}
 print('citing works citing a retracted paper', sum(1 for it in items if any(x not in eoc_rids for x in it[7])),

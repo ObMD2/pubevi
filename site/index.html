@@ -491,7 +491,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Why the cited paper was retracted<select id="a-why"><option value="">Leave out versions withdrawn as out of date or replaced</option><option value="all">All reasons</option><option value="S">Only versions withdrawn as out of date or replaced</option></select></label>
       <label class="chk"><input type="checkbox" id="a-norev"> Hide reviews and guidelines</label>
       <label class="chk"><input type="checkbox" id="a-onlyrev"> Only reviews and guidelines</label>
-      <label class="chk"><input type="checkbox" id="a-after"> Published after the retraction</label>
+      <label class="chk"><input type="checkbox" id="a-after"> Cited after the retraction, not marked</label>
       <label class="chk"><input type="checkbox" id="a-rct"> Cites a retracted randomized trial</label>
       <label class="chk"><input type="checkbox" id="a-self"> Itself retracted</label>
       <button type="button" class="linkbtn" id="a-clear" style="justify-self:start">Clear all</button>
@@ -530,7 +530,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       </select></label>
       <label>Subject of the retracted paper<select id="g-subj"><option value="">All subjects</option></select></label>
       <label>Published from<select id="g-from"></select></label>
-      <label class="chk"><input type="checkbox" id="g-after"> <span id="g-after-l">Published after the retraction</span></label>
+      <label class="chk"><input type="checkbox" id="g-after"> <span id="g-after-l">Cited after the retraction, not marked</span></label>
       <label class="chk"><input type="checkbox" id="g-rct"> <span id="g-rct-l">Cites a retracted randomized trial</span></label>
       <button type="button" class="linkbtn" id="g-clear" style="justify-self:start">Clear all</button>
     </form>
@@ -650,7 +650,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement or set of recommendations. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
     <p>Narrative reviews are found separately: these are works that OpenAlex or PubMed classes as reviews but that are not meta-analyses, systematic reviews or guidelines. They appear under Type, "Narrative review", and are kept out of the headline counts, which cover evidence syntheses and guidelines only.</p>
     <p>Every retracted paper's page also shows how many works of any type cite it in OpenAlex, including original studies, case reports, letters and commentaries, with a link to the full list in OpenAlex. Those works are not checked or classified by PubEvi.</p>
-    <p>"Published after the retraction" means the review or guideline appeared after the cited paper was retracted, so the authors could have known. Reviews published before the retraction could not have known, but their conclusions may still need to be checked. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
+    <p>Each retracted paper a review or guideline cites is placed in one of three groups. <b>Marked as retracted</b>: the review's own reference list labels the paper as retracted, for example "RETRACTED:" or "This article has been retracted", as happens when a meta-analysis lists a retracted trial among the studies it excluded; this is correct practice and is not counted as a problem. <b>Cited after the retraction, not marked</b>: the review appeared after the paper was retracted and its reference list gives no sign of it, so the authors could have known. <b>Retracted later</b>: the paper was retracted after the review was published, so the authors could not have known, but the review's conclusions may still need to be checked. The mark is read from the reference list the publisher deposits with Crossref. A retracted study that a review excluded without labeling it in the reference list still appears as not marked, so open the review before drawing conclusions. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
     <p>Each citation is checked against the reference list the publisher deposited with Crossref. When a reference carries the retracted paper's DOI but its own title names a different paper, the link was made in error, and the citation is removed. When the publisher deposited no reference list, the citation is kept.</p>
     <p>The reason for each retraction comes from Retraction Watch and is grouped as: data or results not reliable (fabrication, falsification, paper mills, errors in data or analysis); duplication or plagiarism; ethics, peer review, authorship or other; and out of date or replaced. The last group covers older versions withdrawn when a review was updated, such as Cochrane reviews and retired society guidelines. Those versions say nothing about the integrity of the data, so they are left out of the counts unless you choose them.</p>
     <p>Reviews that cite a paper under an expression of concern are listed separately, under "Notice", and are never added to the retraction counts. A paper that was later retracted counts only as retracted. Retraction Watch does not aim to record every expression of concern, so this list is less complete than the list of retractions <a href="#ref-rwguide" class="cn">[7]</a>.</p>
@@ -1501,8 +1501,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     h += '<h3>Reviews and guidelines citing this paper ('+cb.length+')</h3>';
     if (cb.length){
       cb.slice().sort(function(a,b){ return a[4]<b[4]?1:-1; }).forEach(function(c){
-        var after = x[9] && c[4] > x[9];
-        h += '<div class="citer"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(after?'<span class="pill p-after">Published after the '+(isEoc(x)?'expression of concern':'retraction')+'</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'<br><b>'+esc(c[1])+'</b><p class="count">'+esc(c[5])+' · '+fd(c[4])+'</p>'+citerLinks(c)+'</div>';
+        var mk = isMarked(c, x), after = x[9] && c[4] > x[9] && !mk;
+        h += '<div class="citer"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(mk?MARKPILL:after?'<span class="pill p-after">Cited after the '+(isEoc(x)?'expression of concern':'retraction')+', not marked</span>':isLater(c, x)?LATERPILL:'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'<br><b>'+esc(c[1])+'</b><p class="count">'+esc(c[5])+' · '+fd(c[4])+'</p>'+citerLinks(c)+'</div>';
       });
     } else h += '<p class="count">None found in OpenAlex.</p>';
     $('dlg-b').innerHTML = h;
@@ -1560,12 +1560,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function dl(s, name){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'})); a.download=name; a.click(); }
 
   // ---------- citing reviews ----------
-  function isAfter(c, refs){ return refs.some(function(x){ return x[9] && c[4] > x[9]; }); }
-  function afterLabel(refs){ return refs.every(isEoc) ? 'Published after the expression of concern' : 'Published after a retraction'; }
+  // c[9]: retracted record ids that the review's own reference list labels as retracted (e.g. listed among excluded studies)
+  function isMarked(c, x){ return !!(c[9] && c[9].indexOf(x[0]) >= 0); }
+  function isLater(c, x){ return !!(x[9] && c[4] && c[4] < x[9]); }
+  function isAfter(c, refs){ return refs.some(function(x){ return x[9] && c[4] > x[9] && !isMarked(c, x); }); }
+  function afterLabel(refs){ return refs.every(isEoc) ? 'Published after the expression of concern, without marking it' : 'Cites a paper already retracted, without marking it'; }
+  var MARKPILL = '<span class="pill p-ok" title="The reference list labels this paper as retracted, for example among excluded studies">Marked as retracted</span>';
+  var LATERPILL = '<span class="pill p-cor" title="Retracted after this review was published; the authors could not have known">Retracted later</span>';
   // ALL PAPERS CITING A RETRACTED PAPER (data/citing/: meta.json plus files of rows, newest first, loaded as needed)
   // row: 0 OpenAlex number, 1 title, 2 date, 3 journal (index into the file's list), 4 type, 5 subject field, 6 doi, 7 pmid, 8 cited record ids, 9 flags
   var AM = null, AMLOAD = null, AFILES = [], AMATCH = [], ASCAN = 0, APAGE = 0, ABUSY = false, ASEQ = 0, ATOTAL = null, AOA = null, AINIT = false;
-  var ABIT = {after:1, review:2, rct:4, self:8, replaced:16};
+  var ABIT = {after:1, review:2, rct:4, self:8, replaced:16, marked:32};
   var ATYPE = {article:'Article', review:'Review', 'book-chapter':'Book chapter', book:'Book', editorial:'Editorial', letter:'Letter', preprint:'Preprint', dissertation:'Dissertation', 'conference-paper':'Conference paper', 'conference-abstract':'Conference abstract', 'book-review':'Book review', dataset:'Dataset', report:'Report', 'reference-entry':'Reference entry', 'peer-review':'Peer review', 'supplementary-materials':'Supplementary material', other:'Other'};
   function atype(t){ return ATYPE[t] || String(t||'').replace(/-/g,' '); }
   function aget(f){ return fetch(DATA + 'citing/' + f).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
@@ -1693,7 +1698,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var r = m[0], d = m[1], link = r[6] ? 'https://doi.org/'+encodeURI(r[6]) : 'https://openalex.org/W'+r[0];
     var cited = r[8].map(function(id){ return BYID[id]; }).filter(Boolean);
     var clist = '<ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+(rgroup(x)==='S'?', out of date or replaced':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul>';
-    var pills = (r[9] & ABIT.review ? '<span class="pill p-k">Review or guideline</span>' : '') + (r[9] & ABIT.after ? '<span class="pill p-after" title="Published after the paper it cites was retracted">After retraction</span>' : '') + (r[9] & ABIT.self ? '<span class="pill p-ret">Itself retracted</span>' : '');
+    var pills = (r[9] & ABIT.review ? '<span class="pill p-k">Review or guideline</span>' : '') + (r[9] & ABIT.after ? '<span class="pill p-after" title="Published after the paper it cites was retracted, without marking it as retracted">After retraction</span>' : '') + (r[9] & ABIT.marked ? '<span class="pill p-ok" title="Its reference list labels a cited paper as retracted">Marks retraction</span>' : '') + (r[9] & ABIT.self ? '<span class="pill p-ret">Itself retracted</span>' : '');
     return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+(pills?'<div class="dpills">'+pills+'</div>':'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+[jab(d.journals[r[3]]), esc(AM.types[r[4]] ? atype(AM.types[r[4]]) : ''), esc(AM.subject_fields[r[5]]||'')].filter(Boolean).join(' · ')+'</small>'+id1(r[6], r[7])+'<div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
       '<td class="hide-m">'+clist+'</td></tr>';
   }
@@ -1714,8 +1719,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('a-all')) $('a-all').onclick = function(){ afill(ASEQ, true); };
   }
   function acsv(){
-    var rows = [['openalex','title','journal','published','type','subject','doi','pmid','retracted_record_ids','review_or_guideline','published_after_retraction','cites_retracted_rct','itself_retracted']];
-    AMATCH.forEach(function(m){ var r = m[0]; rows.push(['W'+r[0], r[1], m[1].journals[r[3]], r[2], AM.types[r[4]]||'', AM.subject_fields[r[5]]||'', r[6], r[7], r[8].join(' '), r[9]&2?1:0, r[9]&1?1:0, r[9]&4?1:0, r[9]&8?1:0]); });
+    var rows = [['openalex','title','journal','published','type','subject','doi','pmid','retracted_record_ids','review_or_guideline','cited_after_retraction_not_marked','cites_retracted_rct','itself_retracted','marks_retraction']];
+    AMATCH.forEach(function(m){ var r = m[0]; rows.push(['W'+r[0], r[1], m[1].journals[r[3]], r[2], AM.types[r[4]]||'', AM.subject_fields[r[5]]||'', r[6], r[7], r[8].join(' '), r[9]&2?1:0, r[9]&1?1:0, r[9]&4?1:0, r[9]&8?1:0, r[9]&32?1:0]); });
     var txt = rows.map(function(r){ return r.map(function(c){ c = String(c==null?'':c); return /[",\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/csv'})); a.download = 'pubevi-citing-papers.csv'; a.click();
   }
@@ -1762,7 +1767,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         jin=$('g-jin').value, why=$('g-why').value, nt=$('g-notice').value;
     $('g-rct-l').textContent = nt==='eoc' ? 'Cites a randomized trial under an expression of concern' : nt==='both' ? 'Cites a retracted or questioned randomized trial' : 'Cites a retracted randomized trial';
     $('g-why-l').textContent = nt==='eoc' ? 'Reason recorded for the concern' : nt==='both' ? 'Reason recorded' : 'Why the paper was retracted';
-    $('g-after-l').textContent = nt==='eoc' ? 'Published after the expression of concern' : nt==='both' ? 'Published after the notice' : 'Published after the retraction';
+    $('g-after-l').textContent = nt==='eoc' ? 'Cited after the expression of concern, not marked' : nt==='both' ? 'Cited after the notice, not marked' : 'Cited after the retraction, not marked';
     $('g-col').textContent = nt==='eoc' ? 'Papers under an expression of concern it cites' : nt==='both' ? 'Retracted or questioned papers it cites' : 'Retracted papers it cites';
     GREFS = {};
     gview = C.rows.filter(function(c){
@@ -1790,17 +1795,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var s=gview.slice(gpage*PER,(gpage+1)*PER);
     $('g-rows').innerHTML = s.length ? s.map(function(c){
       var cited = (GREFS[c[0]] || []).slice().sort(function(a,b){ return isEoc(a)-isEoc(b); });
-      return '<tr><td class="nowrap">'+fd(c[4])+'<div class="dpills"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c, cited)?'<span class="pill p-after" title="'+esc(afterLabel(cited))+'">'+esc(afterLabel(cited).replace(/^published /i,''))+'</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td><td class="ttl"><span class="t2" title="'+esc(c[1])+'">'+esc(c[1])+'</span><small>'+jab(c[5])+'</small>'+id1(c[2], c[3])+'</td>'+
-        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">'+(isEoc(x)?'expression of concern ':'retracted ')+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span> '+(isEoc(x)?'<span class="pill rg p-eoc" title="Concern recorded: '+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">expression of concern</span>':'<span class="pill rg rg-'+rgroup(x)+'" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+RG_LABEL[rgroup(x)]+'</span>')+id1(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
+      return '<tr><td class="nowrap">'+fd(c[4])+'<div class="dpills"><span class="pill p-k">'+KIND[c[6]]+'</span>'+(isAfter(c, cited)?'<span class="pill p-after" title="'+esc(afterLabel(cited))+'">Cited after retraction</span>':'')+(c[8]?'<span class="pill p-ret">Itself retracted</span>':'')+'</div></td><td class="ttl"><span class="t2" title="'+esc(c[1])+'">'+esc(c[1])+'</span><small>'+jab(c[5])+'</small>'+id1(c[2], c[3])+'</td>'+
+        '<td><ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">'+(isEoc(x)?'expression of concern ':'retracted ')+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+'</span> '+(isMarked(c, x)?MARKPILL:isLater(c, x)?LATERPILL:'')+(isEoc(x)?'<span class="pill rg p-eoc" title="Concern recorded: '+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">expression of concern</span>':'<span class="pill rg rg-'+rgroup(x)+'" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+RG_LABEL[rgroup(x)]+'</span>')+id1(x[11], x[12])+'</li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul></td></tr>';
     }).join('') : '<tr><td colspan="3"><div class="empty">No reviews or guidelines match these filters.</div></td></tr>';
     pager('g-pager', gpage, pages, function(d){ gpage+=d; grender(); window.scrollTo({top:$('g-count').offsetTop-20}); });
   }
   function gClick(e){ var b=e.target.closest('[data-open]'); if (b){ open(BYID[b.dataset.open]); } }
   function gcsv(){
-    var cols=['published','type','title','journal','doi','pmid','openalex','after_notice','itself_retracted','cited_record_ids','cited_titles','notice_types','reason_groups'];
+    var cols=['published','type','title','journal','doi','pmid','openalex','cited_after_notice_not_marked','itself_retracted','cited_record_ids','cited_titles','notice_types','reason_groups','marked_as_retracted_record_ids','retracted_later_record_ids'];
     var out=[cols.join(',')].concat(gview.map(function(c){
       var refs = GREFS[c[0]] || [];
-      return [c[4], KIND[c[6]], c[1], c[5], c[2], c[3], c[0], isAfter(c, refs)?'yes':'', c[8]?'yes':'', refs.map(function(x){ return x[0]; }).join('; '), refs.map(function(x){ return x[1]; }).join(' | '), refs.map(function(x){ return isEoc(x)?'expression of concern':'retraction'; }).join(' | '), refs.map(function(x){ return RG_LABEL[rgroup(x)]; }).join(' | ')]
+      return [c[4], KIND[c[6]], c[1], c[5], c[2], c[3], c[0], isAfter(c, refs)?'yes':'', c[8]?'yes':'', refs.map(function(x){ return x[0]; }).join('; '), refs.map(function(x){ return x[1]; }).join(' | '), refs.map(function(x){ return isEoc(x)?'expression of concern':'retraction'; }).join(' | '), refs.map(function(x){ return RG_LABEL[rgroup(x)]; }).join(' | '), refs.filter(function(x){ return isMarked(c, x); }).map(function(x){ return x[0]; }).join('; '), refs.filter(function(x){ return isLater(c, x); }).map(function(x){ return x[0]; }).join('; ')]
         .map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
     }));
     dl(out.join('\n'), 'reviews-citing-retractions-'+(C.built||M.built)+'.csv');

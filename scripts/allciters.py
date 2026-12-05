@@ -284,6 +284,8 @@ print(f'searched tonight {searched}, OpenAlex calls {state["calls"]}, throttle w
 # ---------- 3. write the site files ----------
 contam = jload(CONTAM, {'rows': [], 'rct': []})
 review_set = {r[0] for r in contam.get('rows', [])}       # works shown in the reviews and guidelines tab
+# retracted record ids that a review's own reference list labels as retracted (read from Crossref for reviews only)
+marked = {r[0]: set(r[9]) for r in contam.get('rows', []) if len(r) > 9 and r[9]}
 rct_rids = set(contam.get('rct', []))
 rid_date = {r['rid']: r['rdate'] for r in recs}
 rid_S = {r['rid'] for r in recs if r['S']}
@@ -298,8 +300,11 @@ for s in shards:
         if not rids:
             continue
         flags = 0
-        if date and any(rid_date.get(r) and date > rid_date[r] for r in rids):
-            flags |= 1                                  # published after a paper it cites was retracted
+        mk = marked.get(w, set())
+        if date and any(rid_date.get(r) and date > rid_date[r] and r not in mk for r in rids):
+            flags |= 1                                  # published after a paper it cites was retracted, without marking it
+        if mk:
+            flags |= 32                                 # its reference list labels a cited paper as retracted
         if w in review_set:
             flags |= 2                                  # meta-analysis, systematic review, guideline or review
         if rct_rids.intersection(rids):
@@ -370,7 +375,8 @@ meta = {'built': today.isoformat(), 'total': len(rows),
         'total_publications': total_pubs,  # journal articles and reviews in every field (OpenAlex)
         'total_references': refs_total,  # their references that OpenAlex links to a work
         'fields': ['openalex', 'title', 'date', 'journal', 'type', 'field', 'doi', 'pmid', 'cites', 'flags'],
-        'flag_bits': {'after': 1, 'review': 2, 'rct': 4, 'itself_retracted': 8, 'only_out_of_date_or_replaced': 16},
+        'flag_bits': {'after': 1, 'review': 2, 'rct': 4, 'itself_retracted': 8, 'only_out_of_date_or_replaced': 16,
+                      'marks_retraction': 32},
         'subject_fields': fields, 'types': types, 'files': files,
         'facet': facet,  # "year,field,type,flags" -> count
         'progress': {'searched': sum(1 for w in allw if w in done), 'of': len(allw)},

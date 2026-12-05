@@ -72,3 +72,20 @@ def verdict(refs, rdoi, rtitle):
         if s is not None and s >= 0.7:
             return 'ok'
     return '?'
+
+
+MARK = re.compile(r'retract|withdrawn|expression of concern', re.I)
+
+
+def marked(refs, rdoi, rtitle):
+    """True if the citing work's own reference list labels the retracted paper as retracted
+    (for example "RETRACTED: ..." or "This article has been retracted"), so readers are told.
+    Typical when a meta-analysis lists a retracted trial among its excluded studies."""
+    if not refs or MARK.search(rtitle or ''):  # a title that itself says "retraction" proves nothing
+        return False
+    text = lambda r: (r.get('article-title') or '') + ' ' + (r.get('unstructured') or '')
+    # the reference that carries the paper's DOI decides; similar titles of other papers must not count
+    hits = [r for r in refs if rdoi and (r.get('DOI') or '').lower() == rdoi]
+    if not hits:  # no DOI in the reference list: a reference without a DOI whose text holds the whole title
+        hits = [r for r in refs if not r.get('DOI') and (contained(rtitle, text(r)) or 0) >= 0.9]
+    return any(MARK.search(text(r)) for r in hits)
