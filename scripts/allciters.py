@@ -368,5 +368,11 @@ meta = {'built': today.isoformat(), 'total': len(rows),
         'progress': {'searched': sum(1 for w in allw if w in done), 'of': len(allw)},
         'retracted_cited': len({rid for r in rows for rid in r[8]})}
 jsave(os.path.join(OUT, 'meta.json'), meta)
+# retracted record id -> number of papers citing it, for the "Cited by any publication" check on the search tab
+cited = {}
+for r in rows:
+    for rid in r[8]:
+        cited[rid] = cited.get(rid, 0) + 1
+jsave(os.path.join(OUT, 'cited.json'), {'complete': meta['progress']['searched'] >= meta['progress']['of'], 'counts': cited})
 print('all citing papers', len(rows), 'files', len(files), 'facet keys', len(facet),
       'progress', meta['progress'], flush=True)
