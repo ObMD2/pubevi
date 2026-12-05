@@ -227,6 +227,17 @@ dialog::backdrop{background:rgba(11,16,36,.55);backdrop-filter:blur(4px)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .links a{border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;background:var(--white)}
 .links a:hover{border-color:var(--violet);text-decoration:none}
+.others{margin:34px 0 0;padding:24px 0 0;border-top:2px solid var(--line)}
+.others h3{font-size:22px;letter-spacing:-.02em;margin:0 0 6px;color:var(--ink)}
+.others .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 10px;font-size:13.5px;font-weight:600}
+.others .links a{color:var(--violet)}
+.others ol{list-style:none;margin:0;padding:0}
+.others li{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0}
+.others li .t{font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.4}
+.others li .t a{color:inherit;text-decoration:none}
+.others li .t a:hover{color:var(--violet);text-decoration:underline}
+.others li small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.others .more-row{display:flex;justify-content:center;margin:12px 0 0}
 .citer{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
 .citer b{color:var(--ink)}
 .citer .count{margin:4px 0 0;font-size:13px}
@@ -354,6 +365,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       </table>
     </div>
     <div class="pager" id="pager"></div>
+    <div class="others" id="others" hidden></div>
   </section>
 
   <!-- CHECK REFERENCES -->
@@ -807,7 +819,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         people[key].n++;
         if (ORC && ORC[x[0]]){
           var last = lw[a][lw[a].length-1], first = lw[a][0].charAt(0);
-          ORC[x[0]].forEach(function(p){ if (!p[1]) return; var t = ntok(p[0]); if (t.length && t[t.length-1]===last && t[0].charAt(0)===first) people[key].orc[p[1]] = 1; });
+          ORC[x[0]].forEach(function(p){ if (!p[1]) return; var t = ntok(p[0]); if (t.length && t[t.length-1]===last && t[0].charAt(0)===first) people[key].orc[p[1]] = (people[key].orc[p[1]]||0) + 1; });
         }
       }
     });
@@ -822,8 +834,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
             o.slice(0,2).map(function(id){ return '<button type="button" class="orc" data-orcid="'+id+'" title="Find all records with ORCID '+id+'">ORCID</button>'; }).join('')+'</span>';
         }).join('')+(order.length>24?'<span class="count" style="margin:0">and '+(order.length-24)+' more; add a first name or initial to narrow</span>':'')+'</div>';
     }
+    PICK = {exact: exact, n: order.length, name: exact ? order[0] : '', orcids: exact ? Object.keys(people[order[0]].orc).sort(function(a,b){ return people[order[0]].orc[b]-people[order[0]].orc[a]; }) : []};
     if (exact){
-      var o1 = Object.keys(people[order[0]].orc);
+      var o1 = PICK.orcids;
       if (o1.length) h += '<div class="people"><span class="lab">Same person exactly:</span>'+o1.slice(0,3).map(function(id){ return '<button type="button" class="orc" data-orcid="'+id+'">Search by ORCID '+id+'</button>'; }).join('')+'</div>';
     }
     h += '<span class="count" style="margin:0">Names match whole words or initials. Different people can share a name; ORCID identifies one person exactly.</span>';
@@ -937,8 +950,111 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (au.length) who = peopleList(au);
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
     $('who').innerHTML = who;
+    if (!au.length) PICK = null;
+    othersUpdate(au, oc);
     syncURL();
     render();
+  }
+
+  // OTHER PAPERS BY THE SAME AUTHOR (live from OpenAlex, by ORCID only, so namesakes are left out)
+  var PICK = null, OTH = {key:'', orcid:'', name:'', list:[], count:0, page:0, busy:false, err:'', seq:0};
+  var OA = 'https://api.openalex.org/works';
+  function othersUpdate(au, oc){
+    var box = $('others');
+    if (oc){
+      var nm = '';
+      if (ORC && BYORCID && BYORCID[oc]){ (ORC[BYORCID[oc][0]]||[]).forEach(function(p){ if (p[1]===oc) nm = p[0]; }); }
+      return othersShow([oc], nm);
+    }
+    if (!au.length || !AUTHLOW){ box.hidden = true; OTH.key = ''; return; }
+    if (!PICK || !PICK.exact){
+      OTH.key = '';
+      if (PICK && PICK.n > 1){ box.hidden = false; box.innerHTML = '<p class="count" style="margin:0">Pick one name above to see that author\'s other papers.</p>'; }
+      else box.hidden = true;
+      return;
+    }
+    if (!ORC){ box.hidden = false; box.innerHTML = '<p class="count" style="margin:0">Looking up the ORCID for '+esc(PICK.name)+'…</p>'; loadOrc(); return; }
+    othersShow(PICK.orcids, PICK.name);
+  }
+  function othersShow(orcids, name){
+    var box = $('others');
+    box.hidden = false;
+    if (!orcids.length){
+      OTH.key = 'none:'+name;
+      box.innerHTML = '<h3>Other papers by '+esc(name)+'</h3>'+
+        '<p class="count">No ORCID is linked to the retracted papers above, so this author\'s other papers cannot be identified with certainty. A name search would mix in other people who share the name.</p>'+
+        '<div class="links"><a href="https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent('"'+name+'"[au]')+'" target="_blank" rel="noopener">Search PubMed by name (may include other people)</a></div>';
+      return;
+    }
+    var orcid = (OTH.orcid && orcids.indexOf(OTH.orcid) >= 0) ? OTH.orcid : orcids[0];
+    var key = orcids.join(',')+'|'+orcid+'|'+name;
+    if (OTH.key === key){ othersRender(orcids); return; }
+    OTH = {key:key, orcid:orcid, name:name, list:[], count:0, page:0, busy:false, err:'', seq:OTH.seq+1};
+    othersRender(orcids);
+    othersFetch(orcids);
+  }
+  function othersFetch(orcids){
+    var my = OTH.seq, pg = OTH.page + 1;
+    OTH.busy = true; OTH.err = ''; othersRender(orcids);
+    var url = OA+'?filter=author.orcid:'+OTH.orcid+',type:!retraction|erratum|paratext&sort=publication_date:desc&per-page=25&page='+pg+
+      '&select=id,doi,display_name,publication_year,primary_location,ids,type,is_retracted';
+    fetch(url).then(function(r){ if (r.status===429) throw new Error('limit'); if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(function(d){
+      if (my !== OTH.seq) return;
+      OTH.page = pg; OTH.count = d.meta.count; OTH.list = OTH.list.concat(d.results||[]); OTH.busy = false; othersRender(orcids);
+    }).catch(function(e){
+      if (my !== OTH.seq) return;
+      OTH.busy = false;
+      OTH.err = e.message==='limit' ? 'OpenAlex has reached its free daily limit for your connection. Please try again tomorrow, or use the PubMed link above.' : 'OpenAlex could not be reached. Please try again later, or use the PubMed link above.';
+      othersRender(orcids);
+    });
+  }
+  function bareDoi(d){ return String(d||'').toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,''); }
+  function barePmid(p){ return String(p||'').replace(/\D/g,''); }
+  var OATYPE = {article:'', review:'Review', editorial:'Editorial', letter:'Letter', 'book-chapter':'Book chapter', book:'Book', 'conference-abstract':'Conference abstract', 'conference-paper':'Conference paper', preprint:'Preprint', dissertation:'Dissertation', 'book-review':'Book review', dataset:'Dataset', other:''};
+  function othersRender(orcids){
+    var box = $('others'); if (!box || box.hidden) return;
+    // the retracted records listed above are not repeated here
+    var shownDoi = {}, shownPmid = {};
+    view.forEach(function(x){ if (x[11]) shownDoi[String(x[11]).toLowerCase()] = 1; if (x[12]) shownPmid[String(x[12])] = 1; });
+    var items = [];
+    OTH.list.forEach(function(w){
+      var d = bareDoi(w.doi), pm = barePmid(w.ids && w.ids.pmid);
+      if ((d && shownDoi[d]) || (pm && shownPmid[pm]))return;
+      var rw = (d && BYDOI[d]) || (pm && BYPMID[pm]) || null;
+      items.push([w, d, pm, rw]);
+    });
+    var nm = OTH.name || 'this author', oc = OTH.orcid;
+    var h = '<h3>Other papers by '+esc(nm)+'</h3>';
+    if (orcids.length > 1){
+      h += '<div class="people"><span class="lab">'+orcids.length+' people with this name have an ORCID on the retracted papers above. Showing:</span>'+
+        orcids.map(function(id){ return '<button type="button" class="chip" data-oth="'+id+'" aria-pressed="'+(id===oc)+'">ORCID '+id+'</button>'; }).join('')+'</div>';
+    }
+    h += '<p class="count">Identified by ORCID <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a>. Only works that OpenAlex has linked to this ORCID are listed, so papers by other people with the same name are left out. Papers OpenAlex has not linked to the ORCID will be missing.'+
+      (OTH.count ? ' OpenAlex links '+n(OTH.count)+' works to this ORCID (retraction notices and errata not counted); the retracted papers above are not repeated here. Newest first.' : '')+'</p>';
+    h += '<div class="links"><a href="https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(oc+'[auid]')+'&sort=date" target="_blank" rel="noopener">PubMed papers with this ORCID</a></div>';
+    if (items.length){
+      h += '<ol>'+items.map(function(it){
+        var w = it[0], src = w.primary_location && w.primary_location.source ? w.primary_location.source.display_name : '';
+        var ty = OATYPE.hasOwnProperty(w.type) ? OATYPE[w.type] : String(w.type||'').replace(/-/g,' ');
+        var link = it[1] ? 'https://doi.org/'+encodeURI(it[1]) : String(w.id||'');
+        var pill = '';
+        if (it[3]) pill = '<div style="margin-top:5px">'+naturePill(it[3][0][8])+'<span class="count" style="font-size:12.5px">in the Retraction Watch database</span></div>';
+        else if (w.is_retracted) pill = '<div style="margin-top:5px"><span class="pill p-ret">Marked retracted by OpenAlex</span></div>';
+        return '<li><div class="t"><a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(w.display_name||'Untitled')+'</a></div><small>'+
+          esc([src, w.publication_year, ty].filter(Boolean).join(' · '))+'</small>'+ids(it[1], it[2])+pill+'</li>';
+      }).join('')+'</ol>';
+    }
+    if (OTH.busy) h += '<p class="count">Loading from OpenAlex…</p>';
+    else if (OTH.err) h += '<p class="count">'+esc(OTH.err)+'</p>';
+    else if (!OTH.list.length && OTH.page) h += '<p class="count">OpenAlex lists no other works for this ORCID.</p>';
+    else if (OTH.list.length < OTH.count) h += '<div class="more-row"><button type="button" class="btn small" data-othmore="1">Show 25 more</button></div>';
+    else if (OTH.page && !items.length) h += '<p class="count">OpenAlex lists no other works for this ORCID besides the retracted papers above.</p>';
+    box.innerHTML = h;
+    box.onclick = function(e){
+      var b = e.target.closest('[data-oth]'); if (b){ OTH.orcid = b.dataset.oth; OTH.key = ''; othersShow(orcids, OTH.name); return; }
+      if (e.target.closest('[data-othmore]')) othersFetch(orcids);
+    };
   }
 
   function row(x){
