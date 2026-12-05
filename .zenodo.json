@@ -1,0 +1,13 @@
+{
+  "title": "PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them",
+  "upload_type": "software",
+  "description": "<p>PubEvi (https://pubevi.com) is an open website, rebuilt every night by this code, that joins four open sources: the Retraction Watch database distributed by Crossref, OpenAlex citations, publisher reference lists deposited with Crossref, and PubMed publication types. It lists every retracted paper in every field and every paper that cites one, tracks meta-analyses, systematic reviews and guidelines separately, and places each citation of a retracted paper in one of three groups: marked as retracted by the citing authors, cited after the retraction without marking it, or retracted after the citing paper appeared. Retraction data describe papers, not people: PubEvi assigns no misconduct labels and does not rank authors.</p>",
+  "creators": [
+    {"name": "Grünebaum, Amos", "affiliation": "Department of Ethics, Northwell Health, New Hyde Park, NY, USA"}
+  ],
+  "keywords": ["retraction", "research integrity", "meta-analysis", "clinical practice guidelines", "citation analysis", "open data"],
+  "license": "MIT",
+  "related_identifiers": [
+    {"identifier": "https://pubevi.com", "relation": "isDocumentedBy", "resource_type": "other"}
+  ]
+}
