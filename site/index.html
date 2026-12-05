@@ -1294,7 +1294,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       $('a-intro').innerHTML = n(m.total)+' papers cite at least one of '+n(m.retracted_cited)+' retracted papers in the Retraction Watch database. Retraction notices, errata and corrections are left out.'+
         (done ? ' Citations updated '+fd(m.built)+'.' : ' <b>This list is still being built:</b> '+n(pr.searched)+' of '+n(pr.of)+' retracted papers have been searched so far, and more are added every night.');
       aapply();
-    }).catch(function(){ $('a-intro').textContent = 'The list of citing papers is being built and is not available yet. Please check back tomorrow.'; $('a-count').textContent = ''; });
+    }).catch(function(){ $('a-intro').textContent = 'The list of citing papers is being built and is not available yet. Please check back in a few hours.'; $('a-count').textContent = ''; });
   }
   var APEND = null, AREC = 0;
   function showCiters(id){
