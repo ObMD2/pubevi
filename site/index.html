@@ -480,8 +480,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <p class="note warn">A citation shows that a paper refers to a retracted paper. It does not show how the paper was used: it may rely on it, discuss it or criticize it. Citations come from OpenAlex reference lists, which can be incomplete and occasionally attach a reference to the wrong paper.</p>
     <form class="filters" onsubmit="return false">
       <label>Search<input type="search" id="a-q" placeholder="Title, journal, DOI or PMID"></label>
+      <label>Journal of the citing paper<input type="search" id="a-journal" placeholder="Journal name"></label>
       <label>Subject of the citing paper<select id="a-field"><option value="">All subjects</option></select></label>
       <label>Type of citing paper<select id="a-type"><option value="">All types</option></select></label>
+      <label>Journal of the retracted paper<input type="search" id="a-rjournal" placeholder="Journal name"></label>
       <label>Subject of the retracted paper<select id="a-rsubj"><option value="">All subjects</option></select></label>
       <label>Published from<select id="a-from"></select></label>
       <label>Published to<select id="a-to"></select></label>
@@ -930,10 +932,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     ['g-q','g-journal','g-jin','g-notice','g-why','g-kind','g-subj','g-from','g-after','g-rct'].forEach(function(id){ $(id).addEventListener('input', function(){ gpage=0; gapply(); }); });
     $('g-clear').onclick=function(){ clearG(); gapply(); };
     $('g-csv').onclick=gcsv;
-    ['a-q','a-field','a-type','a-rsubj','a-why','a-from','a-to','a-norev','a-onlyrev','a-after','a-rct','a-self'].forEach(function(id){ var at; $(id).addEventListener('input', function(){
+    ['a-q','a-journal','a-rjournal','a-field','a-type','a-rsubj','a-why','a-from','a-to','a-norev','a-onlyrev','a-after','a-rct','a-self'].forEach(function(id){ var at; $(id).addEventListener('input', function(){
       if (id==='a-norev' && $('a-norev').checked) $('a-onlyrev').checked = false;
       if (id==='a-onlyrev' && $('a-onlyrev').checked) $('a-norev').checked = false;
-      clearTimeout(at); at = setTimeout(aapply, id==='a-q' ? 300 : 0); }); });
+      clearTimeout(at); at = setTimeout(aapply, /^a-(q|journal|rjournal)$/.test(id) ? 300 : 0); }); });
     $('a-clear').onclick = function(){ clearA(); aapply(); };
     $('a-csv').onclick = acsv;
     $('a-link').onclick = function(){ copyLink(this); };
@@ -1005,6 +1007,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (tb === 'all'){
       if (v('a-q')) p.set('aq', v('a-q'));
       if (AREC) p.set('cites', String(AREC));
+      if (v('a-journal')) p.set('ajournal', v('a-journal'));
+      if (v('a-rjournal')) p.set('arjournal', v('a-rjournal'));
       if (AM && $('a-field').value!=='') p.set('afield', AM.subject_fields[+$('a-field').value]);
       if (AM && $('a-type').value!=='') p.set('atype', AM.types[+$('a-type').value]);
       var rsj = $('a-rsubj').value; if (rsj) p.set('asubject', rsj.indexOf('g:')===0 ? 'group:'+rsj.slice(2) : subjLabel(M.subjects[+rsj]));
@@ -1043,6 +1047,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('sr')==='1') $('f-sr').checked = true;
     if ($('f-orcid').value) loadOrc();
     if (q.get('aq')) $('a-q').value = q.get('aq');
+    if (q.get('ajournal')) $('a-journal').value = q.get('ajournal');
+    if (q.get('arjournal')) $('a-rjournal').value = q.get('arjournal');
     if (q.get('cites') && BYID[q.get('cites')]) AREC = +q.get('cites');
     if (/^(all|S)$/.test(q.get('awhy')||'')) $('a-why').value = q.get('awhy');
     ['norev','onlyrev','after','rct','self'].forEach(function(k){ if (q.get('a'+k)==='1') $('a-'+k).checked = true; });
@@ -1538,6 +1544,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var ATYPE = {article:'Article', review:'Review', 'book-chapter':'Book chapter', book:'Book', editorial:'Editorial', letter:'Letter', preprint:'Preprint', dissertation:'Dissertation', 'conference-paper':'Conference paper', 'conference-abstract':'Conference abstract', 'book-review':'Book review', dataset:'Dataset', report:'Report', 'reference-entry':'Reference entry', 'peer-review':'Peer review', 'supplementary-materials':'Supplementary material', other:'Other'};
   function atype(t){ return ATYPE[t] || String(t||'').replace(/-/g,' '); }
   function aget(f){ return fetch(DATA + 'citing/' + f).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
+  // journal filter: the name contains the words typed, or the typed text is the journal's abbreviation
+  function jmatch(name, jn){
+    if (!name) return false;
+    var j = jnorm(name);
+    if (j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0) return true;
+    var a = JAB[name]; return !!a && (' '+jnorm(a)+' ').indexOf(' '+jn+' ') >= 0;
+  }
   function ameta(){ if (!AMLOAD) AMLOAD = aget('meta.json'); return AMLOAD; }
   function ainit(){
     if (AINIT) return; AINIT = true;
@@ -1573,7 +1586,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function aflt(){
     return { q: $('a-q').value.trim().toLowerCase(), field: $('a-field').value, type: $('a-type').value, rsubj: $('a-rsubj').value,
       from: $('a-from').selectedIndex>0 ? $('a-from').value : '', to: $('a-to').selectedIndex>0 ? $('a-to').value : '', norev: $('a-norev').checked, onlyrev: $('a-onlyrev').checked,
-      after: $('a-after').checked, rct: $('a-rct').checked, self: $('a-self').checked, why: $('a-why').value, rec: AREC };
+      after: $('a-after').checked, rct: $('a-rct').checked, self: $('a-self').checked, why: $('a-why').value, rec: AREC,
+      journal: jnorm($('a-journal').value), rjournal: jnorm($('a-rjournal').value) };
   }
   function aflagOk(fl, f){
     if (f.norev && (fl & ABIT.review)) return false;
@@ -1587,7 +1601,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
   function afacetTotal(f){
     // exact count from the precomputed table when only year, subject, type and the check boxes are used
-    if (f.q || f.rsubj || f.rec) return null;
+    if (f.q || f.rsubj || f.rec || f.journal || f.rjournal) return null;
     var t = 0;
     Object.keys(AM.facet).forEach(function(k){
       var p = k.split(','), y = p[0];
@@ -1605,6 +1619,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (f.type !== '' && String(r[4]) !== f.type) return false;
     if (f.rec){ if (r[8].indexOf(f.rec) < 0) return false; }
     else if (!aflagOk(r[9], f)) return false;
+    if (f.journal && !jmatch(file.journals[r[3]], f.journal)) return false;
+    if (f.rjournal && !r[8].some(function(id){ var x = BYID[id]; return x && jmatch(M.journals[x[3]], f.rjournal); })) return false;
     if (f.rsubj && !r[8].some(function(id){ var x = BYID[id]; return x && subjMatch(x, f.rsubj); })) return false;
     if (f.q){ var h = (r[1]+' '+file.journals[r[3]]+' '+r[6]+' '+r[7]).toLowerCase(); if (h.indexOf(f.q.replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0) return false; }
     return true;
@@ -1669,7 +1685,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var txt = rows.map(function(r){ return r.map(function(c){ c = String(c==null?'':c); return /[",\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/csv'})); a.download = 'pubevi-citing-papers.csv'; a.click();
   }
-  function clearA(){ AREC = 0; ['a-q','a-field','a-type','a-rsubj','a-why'].forEach(function(id){ $(id).value=''; }); if ($('a-from').options.length){ $('a-from').selectedIndex=0; $('a-to').selectedIndex=0; } ['a-norev','a-onlyrev','a-after','a-rct','a-self'].forEach(function(id){ $(id).checked=false; }); }
+  function clearA(){ AREC = 0; ['a-q','a-journal','a-rjournal','a-field','a-type','a-rsubj','a-why'].forEach(function(id){ $(id).value=''; }); if ($('a-from').options.length){ $('a-from').selectedIndex=0; $('a-to').selectedIndex=0; } ['a-norev','a-onlyrev','a-after','a-rct','a-self'].forEach(function(id){ $(id).checked=false; }); }
 
   // check one paper: fetch its reference list from OpenAlex and look for retracted papers in it
   function acheck(){
