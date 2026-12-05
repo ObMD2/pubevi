@@ -1120,6 +1120,20 @@ footer a{color:#DAD6FF;text-decoration:underline}
     orcid:'orcid', auid:'orcid'
   };
   var QCACHE = {s:null, q:null};
+  // a search word matches whole words, as in PubMed: "renzo" finds Renzo, not Lorenzo; "di" finds Di, not diabetes.
+  // A trailing * searches word beginnings (metformin*); DOIs and web addresses still match as written.
+  var WCH = /[a-z0-9\u00c0-\u024f]/;
+  function hasWord(h, w){
+    if (!w) return true;
+    if (/[\/:]/.test(w) || /^10\./.test(w)) return h.indexOf(w) >= 0;
+    var pre = w.charAt(w.length-1) === '*'; if (pre) w = w.slice(0, -1); if (!w) return true;
+    for (var p = h.indexOf(w); p >= 0; p = h.indexOf(w, p + 1)){
+      if (p > 0 && WCH.test(h.charAt(p-1))) continue;
+      if (!pre && p + w.length < h.length && WCH.test(h.charAt(p + w.length))) continue;
+      return true;
+    }
+    return false;
+  }
   function qIsAdvanced(s){ return /\[[a-z ]+\]|\b(AND|OR|NOT)\b|[()"]/.test(s); }
   function qParse(s){
     if (QCACHE.s === s) return QCACHE.q;
@@ -1146,7 +1160,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         return function(i, x){ var y = String(x[col]).slice(0,4); return y >= y0 && y <= y1; };
       }
       if (tag==='au'){ var at = ntok(t); return function(i){ var al = AUTHLOW && AUTHLOW[i]; if (!al) return false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], at)) return true; } return false; }; }
-      if (tag==='ti'){ return function(i, x){ return x[1].toLowerCase().indexOf(low) >= 0; }; }
+      if (tag==='ti'){ return function(i, x){ return hasWord(x[1].toLowerCase(), low); }; }
       if (tag==='ta'){ var jn = jnorm(t); return function(i, x){ var j = jnorm(M.journals[x[3]]), ja = JAB[M.journals[x[3]]]; if (ja && jnorm(ja) === jn) return true; return j === jn || (' '+j+' ').indexOf(' '+jn+' ') >= 0 || jinit(j) === jn.replace(/ /g,''); }; }
       if (tag==='ad'){ return function(i){ return !!(INST && INST[i] && INST[i].indexOf(low) >= 0); }; }
       if (tag==='pt'){
@@ -1160,7 +1174,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (tag==='pmid'){ return function(i, x){ return String(x[12]) === t; }; }
       if (tag==='orcid'){ var oc = normOrcid(t); return function(i, x){ return !!(oc && BYORCID && (BYORCID[oc]||[]).indexOf(x[0]) >= 0); }; }
       var w = low.replace(/^https?:\/\/(dx\.)?doi\.org\//,'');
-      return function(i){ return HAY[i].indexOf(w) >= 0; };
+      return function(i){ return hasWord(HAY[i], w); };
     }
     function primary(){
       var t = toks[pos];
@@ -1193,7 +1207,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var qraw = $('f-q').value.trim(), QP = qIsAdvanced(qraw) ? qParse(qraw) : null;
     // like PubMed: once a search or filter is in use, the introduction and headline numbers step aside and results sit right under the box
     document.body.classList.toggle('searching', !!qraw || activeFilters().length > 0);
-    var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
+    var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), qau = QP ? [] : ntok(qraw), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
         au=ntok($('f-author').value), ins=$('f-inst').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
         jq=$('f-journal').value.trim().toLowerCase(), jset=null,
@@ -1232,7 +1246,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (QP && !QP.fn(i, x)) continue;
       if (qs.length){
         var h = HAY[i], ok = true;
-        for (var k=0; k<qs.length; k++){ if (h.indexOf(qs[k].replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0){ ok=false; break; } }
+        for (var k=0; k<qs.length; k++){ if (!hasWord(h, qs[k].replace(/^https?:\/\/(dx\.)?doi\.org\//,''))){ ok=false; break; } }
+        // as in PubMed, a name written with initials (Mol BW, Di Renzo GC) also finds that author
+        if (!ok && qau.length > 1 && AUTHLOW && AUTHLOW[i]){ var al2 = AUTHLOW[i]; for (var a2=0; a2<al2.length; a2++){ if (nameMatch(al2[a2], qau)){ ok=true; break; } } }
         if (!ok) continue;
       }
       view.push(x);
