@@ -758,7 +758,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (C.sr) C.sr.forEach(function(id){ SRSET[id]=1; });
     else R.forEach(function(x){ if (x[7].some(function(k){ return M.types[k]==='Meta-Analysis'; }) || /meta-?analy|systematic review/i.test(x[1])) SRSET[x[0]]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
-    init(); loadJab();
+    init(); loadJab(); loadCany();
     get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
       // let the main search box find author names too, with or without accents (Grünebaum or Grunebaum)
       R.forEach(function(x, i){ var s = String(a[i]||''); if (s) HAY[i] += ' ' + s.toLowerCase() + ' ' + ntok(s).join(' '); });
@@ -1407,7 +1407,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
 
   function row(x){
     var subj = x[6].map(function(s){ return subjLabel(M.subjects[s]); });
-    var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + (CITEDBY[x[0]]?'<span class="pill p-eoc">Cited by '+CITEDBY[x[0]].length+' review'+(CITEDBY[x[0]].length>1?'s':'')+'</span>':'') + (CANY && CANY[x[0]] ? '<button type="button" class="pill p-k" data-citers="'+x[0]+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(CANY[x[0]])+' paper'+(CANY[x[0]]>1?'s':'')+'</button>' : '');
+    var nrev = CITEDBY[x[0]] ? CITEDBY[x[0]].length : 0, nany = CANY && !CANYMISS ? (CANY[x[0]]||0) : 0, cit = '';
+    // one label for citations: every citing paper once that list has loaded, otherwise the reviews and guidelines
+    if (nany && nany < nrev) nany = 0;   // the list of all citing papers is not complete for this paper yet
+    if (nany) cit = '<button type="button" class="pill p-eoc" data-citers="'+x[0]+'" title="See the papers citing it'+(nrev?' (including '+nrev+' review'+(nrev>1?'s':'')+' or guideline'+(nrev>1?'s':'')+')':'')+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(nany)+' paper'+(nany>1?'s':'')+'</button>';
+    else if (nrev) cit = '<span class="pill p-eoc">Cited by '+nrev+' review'+(nrev>1?'s':'')+'</span>';
+    var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + cit;
     return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</span></td></tr>';
   }
   function render(){
