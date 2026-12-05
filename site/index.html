@@ -1056,7 +1056,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       view.push(x);
     }
     $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
-    $('count').textContent = n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
+    $('count').textContent = n(view.length)+' record'+(view.length===1?'':'s')+' shown, newest retraction first'+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
     var who = '';
     if (au.length) who = peopleList(au);
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
@@ -1308,9 +1308,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       aapply();
     }).catch(function(){ $('a-intro').textContent = 'The list of citing papers is being built and is not available yet. Please check back in a few hours.'; $('a-count').textContent = ''; });
   }
-  var APEND = null, AREC = 0, CANY = null, CANYLOAD = false, CANYDONE = true;
+  var APEND = null, AREC = 0, CANY = null, CANYLOAD = false, CANYDONE = true, CANYMISS = false;
   function loadCany(){ if (CANY || CANYLOAD) return; CANYLOAD = true;
-    aget('cited.json').then(function(d){ CANY = d.counts || {}; CANYDONE = !!d.complete; apply(); }).catch(function(){ CANY = {}; CANYDONE = false; apply(); }); }
+    aget('cited.json').then(function(d){ CANY = d.counts || {}; CANYDONE = !!d.complete; apply(); }).catch(function(){ CANY = {}; CANYDONE = false; CANYMISS = true; apply(); }); }
   function showCiters(id){
     var x = BYID[id]; if (!x) return;
     if ($('dlg').open) $('dlg').close();
