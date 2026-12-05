@@ -39,6 +39,7 @@ jobs:
             git clone --depth 1 --branch deploy "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" prev
             cp -r prev/cache/. cache/ 2>/dev/null || true
             cp prev/data/index.json prev-index.json 2>/dev/null || true
+            cp prev/data/contam.json prev-contam.json 2>/dev/null || true
           fi
 
       - name: Download the Retraction Watch database (Crossref)
@@ -52,6 +53,16 @@ jobs:
       - name: Safety check (stop if the new file looks broken)
         run: python scripts/sanity.py site/data/index.json prev-index.json
 
+      - name: Find every paper citing a retracted paper
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          ALLCIT_CALLS: '6000'
+          ALLCIT_MINUTES: '90'
+        run: |
+          # runs before the reviews step, so the citing-papers collection gets OpenAlex's daily allowance first;
+          # last night's reviews list marks which citing papers are reviews
+          python scripts/allciters.py rw.csv cache prev-contam.json site/data/citing
+
       - name: Find reviews and guidelines citing retracted papers
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
@@ -60,13 +71,6 @@ jobs:
           REFCHECK_BUDGET: ${{ inputs.refcheck_budget || '8000' }}
           REFCHECK_MINUTES: '150'
         run: python scripts/contamination.py rw.csv cache site/data/contam.json ${{ (inputs.full || !hashFiles('cache/citers.json')) && '--full' || '' }}
-
-      - name: Find every paper citing a retracted paper
-        env:
-          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-          ALLCIT_CALLS: '6000'
-          ALLCIT_MINUTES: '90'
-        run: python scripts/allciters.py rw.csv cache site/data/contam.json site/data/citing
 
       - name: Journal abbreviations (NLM)
         continue-on-error: true
