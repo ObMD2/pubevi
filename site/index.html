@@ -413,6 +413,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label class="chk"><input type="checkbox" id="f-rct"> Randomized trials only</label>
       <label class="chk"><input type="checkbox" id="f-cited"> Cited by a review or guideline</label>
       <label class="chk"><input type="checkbox" id="f-anycited"> Cited by any publication</label>
+      <label class="chk"><input type="checkbox" id="f-sr"> Meta-analyses and systematic reviews only</label>
     </form>
   </div>
 
@@ -738,6 +739,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
       HAY[i] = (x[1]+' '+M.journals[x[3]]+' '+x[11]+' '+x[12]).toLowerCase();
     });
     C.rct.forEach(function(id){ RCT[id]=1; });
+    if (C.sr) C.sr.forEach(function(id){ SRSET[id]=1; });
+    else R.forEach(function(x){ if (x[7].some(function(k){ return M.types[k]==='Meta-Analysis'; }) || /meta-?analy|systematic review/i.test(x[1])) SRSET[x[0]]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
     init();
     get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
@@ -746,6 +749,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       apply(); }).catch(function(){});
   })
   .catch(function(e){ console.error(e); $('fresh').innerHTML='<span>The data could not be loaded. Please reload the page.</span>'; $('loadbar').remove(); });
+  var SRSET = {};
+  // a retracted meta-analysis or systematic review, leaving out older versions withdrawn only because an update replaced them
+  function isSR(x){ return !!SRSET[x[0]] && rgroup(x) !== 'S'; }
   var AUTHRAW = null, AUTHLIST = null, AUTHLOW = null, INST = null, INSTLOADING = false, ORC = null, BYORCID = null, ORCLOADING = false, MOREOPEN = {};
   function authors(x){ return AUTHLIST ? AUTHLIST[x[14]].join('; ') : ''; }
   function loadInst(){ if (INST || INSTLOADING) return; INSTLOADING = true; get('institutions.json').then(function(a){ INST = a.map(function(s){ return String(s||'').toLowerCase(); }); apply(); }).catch(function(){ INSTLOADING=false; }); }
@@ -788,6 +794,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-rct').checked) add('Randomized trials only', function(){ $('f-rct').checked=false; });
     if ($('f-cited').checked) add('Cited by a review or guideline', function(){ $('f-cited').checked=false; });
     if ($('f-anycited').checked) add('Cited by any publication', function(){ $('f-anycited').checked=false; });
+    if ($('f-sr').checked) add('Meta-analyses and systematic reviews', function(){ $('f-sr').checked=false; });
     return out;
   }
   var ACTIVE = [];
@@ -840,6 +847,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       '<li class="stat" id="stat-refs"><span class="n">'+n(2416436770)+'</span><span class="l">total references in those publications (references OpenAlex links to a paper)</span></li>' +
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
+      stat(ret.filter(isSR).length, 'meta-analyses and systematic reviews retracted overall', 'sr') +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
       stat(after, 'of them published after the paper they cite was retracted', 'after') +
       (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '') +
@@ -848,6 +856,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       var b=e.target.closest('button'); if(!b) return; var a=b.dataset.go;
       if (a==='all'){ clearF(); tab('t-search'); apply(); }
       if (a==='recent'){ clearF(); $('f-from').value=d30.slice(0,4); tab('t-search'); recentOnly=d30; apply(); }
+      if (a==='sr'){ clearF(); $('f-sr').checked=true; tab('t-search'); apply(); }
       if (a==='allcite'){ clearA(); tab('t-all'); aapply(); }
       if (a==='cite'){ clearG(); tab('t-cite'); gapply(); }
       if (a==='after'){ clearG(); $('g-after').checked=true; tab('t-cite'); gapply(); }
@@ -881,7 +890,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
-    var t; ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
+    var t; ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
     $('f-q').addEventListener('focus', function(){ if ($('t-search').getAttribute('aria-selected')!=='true') tab('t-search'); });
     $('f-clear').onclick=function(){ clearF(); apply(); };
     var bAdd = function(){
@@ -965,6 +974,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-rct').checked) p.set('rct', '1');
     if ($('f-cited').checked) p.set('cited', '1');
     if ($('f-anycited').checked) p.set('anycited', '1');
+    if ($('f-sr').checked) p.set('sr', '1');
     var tb = curTab(); if (tb !== 'search') p.set('view', tb);
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
     if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
@@ -1009,6 +1019,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('rct')==='1') $('f-rct').checked = true;
     if (q.get('cited')==='1') $('f-cited').checked = true;
     if (q.get('anycited')==='1') $('f-anycited').checked = true;
+    if (q.get('sr')==='1') $('f-sr').checked = true;
     if ($('f-orcid').value) loadOrc();
     if (q.get('aq')) $('a-q').value = q.get('aq');
     if (q.get('cites') && BYID[q.get('cites')]) AREC = +q.get('cites');
@@ -1121,7 +1132,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
 
   function stat(v,l,go){ return '<li class="stat"><span class="n">'+n(v)+'</span><span class="l">'+l+'</span>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</li>'; }
-  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; page=0; recentOnly=''; }
+  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all') ainit(); syncURL(); }
 
@@ -1231,7 +1242,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
-    var anyc = $('f-anycited').checked; if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
+    var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked; if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
     if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
     view = [];
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
@@ -1246,6 +1257,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (rct && !RCT[x[0]]) continue;
       if (cited && !CITEDBY[x[0]]) continue;
       if (anyc && !CANY[x[0]]) continue;
+      if (srOnly && !isSR(x)) continue;
       if (orcSet && !orcSet[x[0]]) continue;
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }

@@ -90,7 +90,8 @@ with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
         pm = (r['OriginalPaperPubMedID'] or '').strip()
         rec = {'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
                'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
-               'title': (r['Title'] or '').strip(), 'eoc': nat != 'Retraction'}
+               'title': (r['Title'] or '').strip(), 'eoc': nat != 'Retraction',
+               'atype': r.get('ArticleType') or ''}
         (eocs if rec['eoc'] else recs).append(rec)
 ret_doi = {r['doi'] for r in recs if r['doi']}
 ret_pmid = {r['pmid'] for r in recs if r['pmid']}
@@ -374,6 +375,12 @@ rid_info = {r['rid']: r for r in recs}
 rct = sorted(r['rid'] for r in recs if r['pmid'] and
              'Randomized Controlled Trial' in pubtypes.get(r['pmid'], []))
 retracted_dois = {r['doi'] for r in recs if r['doi'] and not r['eoc']}
+# retracted meta-analyses and systematic reviews: Retraction Watch article type, PubMed publication type or title
+SR_TITLE = re.compile(r'meta-?analy|systematic review', re.I)
+sr_rids = sorted(r['rid'] for r in recs if not r['eoc'] and (
+    'Meta-Analysis' in r['atype'] or SR_TITLE.search(r['title']) or
+    (r['pmid'] and {'Meta-Analysis', 'Systematic Review'} & set(pubtypes.get(r['pmid'], [])))))
+print('retracted meta-analyses and systematic reviews', len(sr_rids), flush=True)
 items, dropped = [], 0
 for w, v in citers.items():
     k = kind(v)
@@ -390,7 +397,7 @@ items.sort(key=lambda x: x[4], reverse=True)
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump({'built': today.isoformat(), 'mismatched_removed': dropped,
                'fields': ['openalex', 'title', 'doi', 'pmid', 'date', 'journal', 'kind', 'cites', 'itself_retracted'],
-               'rct': rct, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
+               'rct': rct, 'sr': sr_rids, 'rows': items}, f, ensure_ascii=False, separators=(',', ':'))
 eoc_rids = {r['rid'] for r in recs if r['eoc']}
 print('citing works citing a retracted paper', sum(1 for it in items if any(x not in eoc_rids for x in it[7])),
       'citing a paper under an expression of concern', sum(1 for it in items if any(x in eoc_rids for x in it[7])), flush=True)
