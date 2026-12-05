@@ -25,7 +25,9 @@ CR_MINUTES = float(os.environ.get('REFCHECK_MINUTES', '90'))  # stop checking af
 
 TITLE_TERMS = ['"meta-analysis"', '"meta-analyses"', 'metaanalysis', '"systematic review"',
                '"pooled analysis"', 'guideline', 'guidelines', '"consensus statement"',
-               '"practice bulletin"', '"committee opinion"', '"position statement"', 'recommendations']
+               '"practice bulletin"', '"committee opinion"', '"position statement"', 'recommendations',
+               '"consult series"', '"practice advisory"', '"clinical practice update"', '"clinical consensus"',
+               '"scientific impact paper"']
 TITLE_FILTER = 'title.search:' + ' OR '.join(TITLE_TERMS)
 REVIEW_FILTER = 'type:review'  # narrative reviews (and others OpenAlex classes as reviews)
 RV_BUDGET = int(os.environ.get('REVIEW_BACKFILL', '10000'))  # retracted works first searched for reviews per night
@@ -378,7 +380,8 @@ def kind(v):
     if 'Systematic Review' in pt or 'systematic review' in t:
         return 'SR'
     if pt & {'Practice Guideline', 'Guideline', 'Consensus Development Conference'} or \
-            re.search(r'guideline|consensus statement|practice bulletin|committee opinion|position statement|recommendations', t):
+            re.search(r'guideline|consensus statement|practice bulletin|committee opinion|position statement|recommendations|'
+                      r'consult series|practice advisory|clinical practice update|clinical consensus|scientific impact paper', t):
         return 'GL'
     if v.get('typ') == 'review' or 'Review' in pt:
         return 'RV'
