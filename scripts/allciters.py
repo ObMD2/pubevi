@@ -326,10 +326,41 @@ for n, start in enumerate(range(0, len(rows), PER_FILE)):
     jsave(os.path.join(OUT, name), {'journals': jl, 'rows': packed})
     files.append({'f': name, 'n': len(part), 'newest': part[0][2], 'oldest': part[-1][2]})
 
+
+
+def total_references(flt='type:article|review'):
+    """Sum of referenced_works_count over all journal articles and reviews (references OpenAlex links to a work).
+    OpenAlex returns at most 200 groups per query, so the counts are read in ranges narrow enough to be complete."""
+    total, papers, lo, width = 0, 0, 0, 200
+    for _ in range(400):
+        rest = oa({'filter': f'{flt},referenced_works_count:>{lo - 1}' if lo else flt, 'per_page': 1, 'select': 'id'})
+        if rest is None:
+            return None, None
+        if rest['meta']['count'] == 0:
+            return total, papers
+        hi = lo + width - 1
+        d = oa({'filter': f'{flt},referenced_works_count:{lo}-{hi}', 'group_by': 'referenced_works_count', 'per_page': 200})
+        if d is None:
+            return None, None
+        g = d.get('group_by', [])
+        if len(g) >= 200 and width > 1:
+            width //= 2
+            continue
+        total += sum(int(x['key']) * x['count'] for x in g if str(x['key']).isdigit())
+        papers += sum(x['count'] for x in g)
+        lo, width = hi + 1, width * 2
+    return None, None
+
+
+state['stop'] = ''   # these few calls are not part of the citation budget
 tp = None if NOFETCH else oa({'filter': 'type:article|review', 'per_page': 1, 'select': 'id'})
-total_pubs = (tp or {}).get('meta', {}).get('count') or jload(os.path.join(OUT, 'meta.json'), {}).get('total_publications')
+refs_total, refs_papers = (None, None) if NOFETCH else total_references()
+old_meta = jload(os.path.join(OUT, 'meta.json'), {})
+refs_total = refs_total or old_meta.get('total_references')
+total_pubs = (tp or {}).get('meta', {}).get('count') or old_meta.get('total_publications')
 meta = {'built': today.isoformat(), 'total': len(rows),
         'total_publications': total_pubs,  # journal articles and reviews in every field (OpenAlex)
+        'total_references': refs_total,  # their references that OpenAlex links to a work
         'fields': ['openalex', 'title', 'date', 'journal', 'type', 'field', 'doi', 'pmid', 'cites', 'flags'],
         'flag_bits': {'after': 1, 'review': 2, 'rct': 4, 'itself_retracted': 8, 'only_out_of_date_or_replaced': 16},
         'subject_fields': fields, 'types': types, 'files': files,
