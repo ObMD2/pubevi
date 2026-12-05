@@ -326,7 +326,10 @@ for n, start in enumerate(range(0, len(rows), PER_FILE)):
     jsave(os.path.join(OUT, name), {'journals': jl, 'rows': packed})
     files.append({'f': name, 'n': len(part), 'newest': part[0][2], 'oldest': part[-1][2]})
 
+tp = None if NOFETCH else oa({'filter': 'type:article|review', 'per_page': 1, 'select': 'id'})
+total_pubs = (tp or {}).get('meta', {}).get('count') or jload(os.path.join(OUT, 'meta.json'), {}).get('total_publications')
 meta = {'built': today.isoformat(), 'total': len(rows),
+        'total_publications': total_pubs,  # journal articles and reviews in every field (OpenAlex)
         'fields': ['openalex', 'title', 'date', 'journal', 'type', 'field', 'doi', 'pmid', 'cites', 'flags'],
         'flag_bits': {'after': 1, 'review': 2, 'rct': 4, 'itself_retracted': 8, 'only_out_of_date_or_replaced': 16},
         'subject_fields': fields, 'types': types, 'files': files,

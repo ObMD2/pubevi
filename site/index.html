@@ -72,7 +72,7 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .stats{position:relative;z-index:2;list-style:none;margin:-80px 0 22px;padding:8px 22px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .stat{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .stat:last-child{border-bottom:0}
-.stat .n{flex:0 0 92px;text-align:right;font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.stat .n{flex:0 0 128px;text-align:right;font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .stat .l{flex:1;color:var(--text)}
 .stat button{all:unset;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;white-space:nowrap}
 .stat button:hover{text-decoration:underline}
@@ -285,7 +285,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .bigsearch input{height:56px;font-size:16px}
   .stats{padding:4px 14px}
   .stat{gap:10px;font-size:13.5px}
-  .stat .n{flex-basis:70px;font-size:16px}
+  .stat .n{flex-basis:98px;font-size:15px}
   .filters{grid-template-columns:1fr 1fr}
   .filters .chk{grid-column:span 2}
   .filters .range{grid-column:span 2}
@@ -739,6 +739,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var eocN = C.rows.filter(function(c){ return c[6]!=='RV' && refsFor(c,'eoc','').length > 0; }).length;
     $('fresh').innerHTML = '<span>Database built <b>'+fd(M.built)+'</b></span><span>Newest retraction recorded <b>'+fd(latest)+'</b></span>'+(C.built?'<span>Citations checked <b>'+fd(C.built)+'</b></span>':'');
     $('stats').innerHTML =
+      '<li class="stat" id="stat-pubs"><span class="n">…</span><span class="l">total publications (journal articles and reviews in every field, OpenAlex)</span></li>' +
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
@@ -820,6 +821,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
     $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
 
+    var pubsRow = function(v){ if (v && $('stat-pubs')) $('stat-pubs').innerHTML = '<span class="n">'+n(v)+'</span><span class="l">total publications (journal articles and reviews in every field, OpenAlex)</span>'; };
+    var pubsLive = function(){ fetch('https://api.openalex.org/works?filter=type:article%7Creview&per_page=1&select=id').then(function(r){ return r.json(); }).then(function(d){ pubsRow(d.meta && d.meta.count); }).catch(function(){}); };
+    ameta().then(function(m){ if (m && m.total_publications) pubsRow(m.total_publications); else pubsLive(); }, pubsLive);
     ameta().then(function(m){ if (m && m.total) $('stat-all').outerHTML = stat(m.total, 'papers with one or more retracted papers in their references'+((m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : ''), 'allcite'); }).catch(function(){});
     $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
