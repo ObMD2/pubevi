@@ -1138,6 +1138,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       ['norev','onlyrev','after','rct'].forEach(function(k){ if ($('a-'+k).checked) p.set('a'+k, '1'); });
       if ($('a-self').value) p.set('aself', $('a-self').value);
     }
+    if (SPECOPEN){ p = new URLSearchParams(); p.set('chart', 'retractions-by-specialty'); }
     var qs = prettyURL(p, tb).toString();
     var hs = /^#ab-|^#ref-/.test(location.hash) && tb === 'about' ? location.hash : '';
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hs); } catch(e){}
@@ -1617,7 +1618,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
   // retractions by medical specialty, as a share of each specialty's publications (OpenAlex primary subfield in medicine,
   // articles and reviews, all years; retracted = in the Retraction Watch database or flagged retracted by OpenAlex). Counted December 6, 2026.
-  var SPEC = [["Anesthesiology and pain",542,497362],["Oncology",1813,1900656],["Hepatology",451,554586],["Complementary and alternative medicine",489,608408],["Critical care",291,364591],["Pharmacology",370,505613],["Reproductive medicine",369,507570],["Rheumatology",428,600162],["Orthopedics and sports medicine",600,850957],["Health informatics",59,90341],["Obstetrics and gynecology",424,655594],["Neurology",1002,1625773],["Nephrology",391,637572],["Rehabilitation",89,148765],["Surgery",1874,3340362],["Radiology and nuclear medicine",458,875792],["Cardiology",1225,2396464],["Endocrinology and diabetes",644,1327395],["Pulmonary medicine",615,1297725],["Physiology",337,732661],["Otorhinolaryngology (ENT)",151,333511],["Dermatology",306,706393],["Biochemistry (medical)",62,155567],["Urology",228,587720],["Immunology and allergy",72,189687],["Psychiatry",299,809876],["Hematology",401,1099574],["Ophthalmology",350,1013585],["Transplantation",33,100781],["Pediatrics and perinatology",292,907099],["Gastroenterology",250,780487],["Pathology",118,390724],["Microbiology (medical)",57,204907],["Infectious diseases",527,1919175],["Family practice",33,120198],["Epidemiology",293,1089613],["Emergency medicine",81,343782],["Geriatrics",54,238460],["Clinical genetics",38,177809],["Public health",635,3172497],["Internal medicine",46,318876],["Anatomy",4,129143]], SPECDATE = 'December 6, 2026';
+  var SPECOPEN = false, SPEC = [["Anesthesiology and pain",542,497362],["Oncology",1813,1900656],["Hepatology",451,554586],["Complementary and alternative medicine",489,608408],["Critical care",291,364591],["Pharmacology",370,505613],["Reproductive medicine",369,507570],["Rheumatology",428,600162],["Orthopedics and sports medicine",600,850957],["Health informatics",59,90341],["Obstetrics and gynecology",424,655594],["Neurology",1002,1625773],["Nephrology",391,637572],["Rehabilitation",89,148765],["Surgery",1874,3340362],["Radiology and nuclear medicine",458,875792],["Cardiology",1225,2396464],["Endocrinology and diabetes",644,1327395],["Pulmonary medicine",615,1297725],["Physiology",337,732661],["Otorhinolaryngology (ENT)",151,333511],["Dermatology",306,706393],["Biochemistry (medical)",62,155567],["Urology",228,587720],["Immunology and allergy",72,189687],["Psychiatry",299,809876],["Hematology",401,1099574],["Ophthalmology",350,1013585],["Transplantation",33,100781],["Pediatrics and perinatology",292,907099],["Gastroenterology",250,780487],["Pathology",118,390724],["Microbiology (medical)",57,204907],["Infectious diseases",527,1919175],["Family practice",33,120198],["Epidemiology",293,1089613],["Emergency medicine",81,343782],["Geriatrics",54,238460],["Clinical genetics",38,177809],["Public health",635,3172497],["Internal medicine",46,318876],["Anatomy",4,129143]], SPECDATE = 'December 6, 2026';
   function showSpec(){
     var max = SPEC.reduce(function(m, r){ return Math.max(m, r[1]/r[2]); }, 0), tr = 0, tt = 0;
     SPEC.forEach(function(r){ tr += r[1]; tt += r[2]; });
@@ -1631,10 +1632,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     '<p class="note">Specialty is the main subject OpenAlex gives each paper; articles and reviews, all years. A paper counts as retracted when it is in the Retraction Watch database or OpenAlex marks it retracted. Retraction Watch often gives one paper several subjects, so its subject counts, used in Search retractions, are higher than these. Counted '+SPECDATE+'.</p>';
     $('dlg').showModal();
     // the chart has its own address while it is open, so the address bar can be shared too
-    try { history.replaceState(null, '', location.pathname + '?chart=retractions-by-specialty'); } catch(e){}
+    SPECOPEN = true; syncURL();
     $('spec-link').onclick = function(){ var b = this, u = location.origin + location.pathname + '?chart=retractions-by-specialty';
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ b.textContent = 'Link copied'; }, function(){ b.textContent = u; }); };
-    $('dlg').addEventListener('close', function(){ syncURL(); }, {once:true});
+    $('dlg').addEventListener('close', function(){ SPECOPEN = false; syncURL(); }, {once:true});
   }
   function open(x){
     if (!x) return;
