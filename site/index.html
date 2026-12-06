@@ -1020,6 +1020,45 @@ footer a{color:#DAD6FF;text-decoration:underline}
   var ANAME = {aq:'search', ajournal:'citing_journal', arjournal:'retracted_journal', afield:'citing_subject', atype:'citing_type',
     asubject:'retracted_subject', awhy:'retraction_reason', afrom:'published_from', ato:'published_to', anorev:'hide_reviews',
     aonlyrev:'only_reviews', aafter:'published_after_retraction', arct:'cites_retracted_trial', aself:'itself_retracted', cites:'cites_retracted_paper'};
+  // the address uses these readable names and values; the short internal ones (and old links that use them) still work
+  var URLKEYS = {
+    search: {q:'search', type:'notice_type', from:'retracted_from', to:'retracted_to', rct:'randomized_trials_only', cited:'cited_by_review', anycited:'cited_by_any_paper', sr:'meta_analyses_only'},
+    cite: {cq:'search', cjournal:'journal', cjin:'journal_of', why:'reason_group', ckind:'review_type', cafter:'cited_after_retraction', crct:'cites_retracted_trial'},
+    all: ANAME
+  };
+  var URLGLOBAL = {id:'record', go:'task', check:'paper'};
+  var URLBOOL = {rct:1, cited:1, anycited:1, sr:1, anorev:1, aonlyrev:1, aafter:1, arct:1, aself:1, cafter:1, crct:1};
+  var URLVALS = {
+    why: {D:'data-unreliable', P:'duplication-or-plagiarism', O:'ethics-or-other', S:'out-of-date-only', all:'all'},
+    awhy: {S:'out-of-date-only', all:'all'},
+    notice: {eoc:'expressions-of-concern', both:'retractions-and-concerns'},
+    ckind: {MA:'meta-analysis', SR:'systematic-review', GL:'guideline', RV:'narrative-review', any:'all-including-narrative-reviews'},
+    cjin: {review:'review', retracted:'retracted-paper'},
+    go: {recent:'latest', after:'cited-after-retraction', eoc:'expressions-of-concern', paper:'check-one-paper', list:'check-reference-list', csearch:'search-reviews', cjournal:'citing-journal', facountry:'first-author-country', allcite:'papers-citing-retractions', cite:'reviews-and-guidelines', sr:'retracted-meta-analyses'}
+  };
+  function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+  function prettyURL(p, tb){
+    var keys = URLKEYS[tb] || {}, out = new URLSearchParams();
+    p.forEach(function(v, k){
+      var nv = URLBOOL[k] && v==='1' ? 'yes' : (URLVALS[k] && URLVALS[k][v]) ? URLVALS[k][v] : (k==='type' && v!=='all') ? slug(v) : v;
+      out.append(keys[k] || URLGLOBAL[k] || k, nv);
+    });
+    return out;
+  }
+  function plainURL(q){
+    var vw = q.get('view') || 'search', keys = URLKEYS[vw] || URLKEYS.search, back = {}, tmp = [];
+    Object.keys(keys).forEach(function(k){ back[keys[k]] = k; });
+    Object.keys(URLGLOBAL).forEach(function(k){ back[URLGLOBAL[k]] = k; });
+    q.forEach(function(v, k){ tmp.push([k, v]); });
+    tmp.forEach(function(e){ q.delete(e[0]); });
+    tmp.forEach(function(e){
+      var k = back[e[0]] || e[0], v = e[1];
+      if (URLBOOL[k] && v.toLowerCase()==='yes') v = '1';
+      else if (URLVALS[k]) Object.keys(URLVALS[k]).forEach(function(s){ if (URLVALS[k][s]===v) v = s; });
+      else if (k==='type' && M) M.natures.forEach(function(nt){ if (slug(nt)===v.toLowerCase()) v = nt; });
+      if (!q.has(k)) q.set(k, v);
+    });
+  }
   function curTab(){ var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? t.id.slice(2) : 'search'; }
   function syncURL(){
     if (!URLREADY) return;
@@ -1049,7 +1088,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
     }
     if (tb !== 'search') p.set('view', VIEWNAME[tb] || tb);
     if (tb === 'check' && v('a-check') && $('a-check-out').innerHTML) p.set('check', v('a-check'));
+    if (tb === 'cite' && $('g-q').value.trim()) p.set('cq', $('g-q').value.trim());
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
+    if (tb === 'cite' && $('g-after').checked) p.set('cafter', '1');
+    if (tb === 'cite' && $('g-rct').checked) p.set('crct', '1');
     if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
     if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
     if (tb === 'cite' && $('g-notice').value) p.set('notice', $('g-notice').value);
@@ -1067,14 +1109,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if ($('a-to').selectedIndex>0) p.set('ato', $('a-to').value);
       ['norev','onlyrev','after','rct','self'].forEach(function(k){ if ($('a-'+k).checked) p.set('a'+k, '1'); });
     }
-    if (tb === 'all') Object.keys(ANAME).forEach(function(k){ if (p.has(k)){ p.set(ANAME[k], p.get(k)); p.delete(k); } });
-    var qs = p.toString();
+    var qs = prettyURL(p, tb).toString();
     var hs = /^#ab-|^#ref-/.test(location.hash) && tb === 'about' ? location.hash : '';
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hs); } catch(e){}
   }
   function readURL(q){
     var vw = q.get('view'); if (vw) Object.keys(VIEWNAME).forEach(function(k){ if (VIEWNAME[k] === vw) q.set('view', k); });
-    if (q.get('view') === 'all') Object.keys(ANAME).forEach(function(k){ if (q.has(ANAME[k]) && !q.has(k)) q.set(k, q.get(ANAME[k])); });
+    plainURL(q);
     var setSel = function(id, list, val){ var i = list.findIndex(function(x){ return String(x).toLowerCase()===String(val).toLowerCase(); }); if (i>=0) $(id).value = String(i); };
     if (q.get('q')) $('f-q').value=q.get('q');
     if (q.get('author')) $('f-author').value=q.get('author');
@@ -1082,6 +1123,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('institution')) $('f-inst').value=q.get('institution');
     if (q.get('journal')) $('f-journal').value=q.get('journal');
     if (q.get('cjournal')) $('g-journal').value=q.get('cjournal');
+    if (q.get('cq')) $('g-q').value=q.get('cq');
+    if (q.get('cafter')==='1') $('g-after').checked = true;
+    if (q.get('crct')==='1') $('g-rct').checked = true;
     if (/^(review|retracted)$/.test(q.get('cjin')||'')) $('g-jin').value=q.get('cjin');
     if (/^(D|P|O|S|all)$/.test(q.get('why')||'')) $('g-why').value=q.get('why');
     if (/^(eoc|both)$/.test(q.get('notice')||'')) $('g-notice').value=q.get('notice');
