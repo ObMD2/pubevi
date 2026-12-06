@@ -227,20 +227,22 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .tabs button{flex:1 1 45%}
 }
 @media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
-.iw{max-width:980px;counter-reset:t}
-.iw h3{font-size:21px;margin:28px 0 4px}
-.iw .gsub{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero.iwhero .wrap{padding-bottom:64px}
+.iw{max-width:920px;margin:26px auto 0;text-align:left}
+.iw h3{color:#fff;font-size:19px;margin:28px 0 2px}
+.iw .gsub{color:#B9BFDD;font-size:14px;margin:0 0 10px}
 .ilist{display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;margin:0;padding:0}
-.ilist li{counter-increment:t}
-.ilist a{display:block;height:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 50px;position:relative;color:var(--text);text-decoration:none;background:var(--white);transition:border-color .15s,box-shadow .15s}
-.ilist a::before{content:counter(t);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:8px;background:var(--violet-soft);color:var(--violet);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-.ilist a:hover,.ilist a:focus-visible{border-color:var(--violet);box-shadow:0 6px 18px rgba(109,93,252,.12)}
-.ilist b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:2px}
-.ilist span{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
-.ilist small{display:block;margin-top:6px;font-size:12.5px;color:var(--violet);font-weight:600}
-.isearch{width:100%;box-sizing:border-box;height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:15px;margin:18px 0 0}
-.inone{color:var(--muted);font-size:14px;margin:12px 0 0}
-@media (max-width:760px){.ilist{grid-template-columns:1fr}}
+.ilist li[hidden]{display:none}
+.ilist a{display:flex;flex-direction:column;height:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;color:#fff;text-decoration:none;transition:background .15s,border-color .15s}
+.ilist a:hover,.ilist a:focus-visible{background:rgba(255,255,255,.14);border-color:var(--violet2);text-decoration:none}
+.ilist b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
+.ilist span{display:block;color:#B9BFDD;font-size:13px;line-height:1.35}
+.ilist small{display:none}
+.isearch{width:100%;box-sizing:border-box;height:52px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:0 22px;font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.97);box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.inone{color:#B9BFDD;font-size:14px;margin:12px 0 0;text-align:center}
+.inone a{color:#DAD6FF}
+@media (max-width:760px){.ilist a{padding:10px 12px}.ilist span{font-size:12.5px}.iw h3{font-size:18px}}
 </style>
 </head>
 <body>
@@ -264,13 +266,12 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </header>
 
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero iwhero"><div class="wrap">
   <p class="eyebrow">I want to…</p>
   <h1>What do you want to do?</h1>
   <p class="sub">27 things you can do with PubEvi. Each link opens the right page with the filters already set.</p>
-</div></section>
-<div class="wrap"><div class="about iw" style="margin:-70px auto 0;position:relative;z-index:2">
-  <label for="iw-q" class="sr">Filter this list</label><input type="search" id="iw-q" class="isearch" placeholder="Type a word to filter this list, for example journal, trial or guideline" autocomplete="off">
+<div class="iw">
+  <label for="iw-q" class="sr">Filter this list</label><input type="search" id="iw-q" class="isearch" placeholder="Filter: journal, trial, guideline…" autocomplete="off">
   <p class="inone" id="iw-none" hidden>Nothing matches. Try another word, or <a href="mailto:PublishedEvidence@gmail.com">tell us what you wanted to do</a>.</p>
   <section class="grp"><h3>Check</h3><p class="gsub">Is the evidence you rely on still standing?</p><ol class="ilist">
     <li><a href="./?view=check-references&amp;task=check-one-paper"><b>Check whether a paper cites retracted work</b><span>Enter a DOI, PMID or title. PubEvi opens its reference list and checks every reference.</span><small>Check one paper →</small></a></li>
@@ -307,7 +308,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <li><a href="about.html#ab-acc"><b>Know how accurate PubEvi is</b><span>What PubEvi can miss, and how to check a result.</span><small>Read →</small></a></li>
     <li><a href="evidence.html"><b>See where the data come from</b><span>Retraction Watch, OpenAlex and PubMed, and the published evidence.</span><small>Sources →</small></a></li>
   </ol></section>
-</div></div>
+</div>
+</div></section>
 </main>
 <footer>
   <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
