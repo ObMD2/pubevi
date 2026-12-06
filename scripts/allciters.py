@@ -54,6 +54,7 @@ def only_replaced(reason_field):
     return any(RG_S.search(r) for r in rs)
 
 
+RELABEL = re.compile(r'\s*(retracted( article)?\s*[:.\-]|\[retracted\])', re.I)
 NOTICE = re.compile(r'\s*(retracted|retraction|notice of retraction|expression of concern|correction|erratum|'
                     r'corrigendum|withdrawn|withdrawal)\b', re.I)
 
@@ -289,12 +290,21 @@ marked = {r[0]: set(r[9]) for r in contam.get('rows', []) if len(r) > 9 and r[9]
 rct_rids = set(contam.get('rct', []))
 rid_date = {r['rid']: r['rdate'] for r in recs}
 rid_S = {r['rid'] for r in recs if r['S']}
+# a citing paper is itself retracted when OpenAlex says so, or when the Retraction Watch database lists it as retracted
+# (by OpenAlex id, DOI or PMID); OpenAlex's own flag is missing for many retracted papers
+ret_doi = {r['doi'] for r in recs if not r['eoc'] and r['doi']}
+ret_pmid = {r['pmid'] for r in recs if not r['eoc'] and r['pmid']}
 
 rows = []
 for s in shards:
     for w, v in s.items():
         t, date, j, typ, field, doi, pmid, refs, isret = v
-        if NOTICE.match(t):
+        selfret = bool(isret) or w in retracted or (doi and doi.lower() in ret_doi) or (pmid and pmid in ret_pmid)
+        # "RETRACTED: title" is how publishers relabel the retracted article itself: keep it, marked as retracted.
+        # Other titles that start like a notice (Retraction:, Erratum, Correction…) are the notices and are left out.
+        if RELABEL.match(t):
+            selfret = True
+        elif NOTICE.match(t) and not selfret:
             continue
         rids = sorted({rid for x in refs if x in w2rid for rid in w2rid[x]})
         if not rids:
@@ -309,7 +319,7 @@ for s in shards:
             flags |= 2                                  # meta-analysis, systematic review, guideline or review
         if rct_rids.intersection(rids):
             flags |= 4                                  # cites a retracted randomized trial
-        if isret:
+        if selfret:
             flags |= 8                                  # itself retracted
         if all(r in rid_S for r in rids):
             flags |= 16                                 # every retracted paper it cites was only withdrawn as out of date or replaced
