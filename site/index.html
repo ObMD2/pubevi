@@ -319,7 +319,7 @@ table:has(#a-rows){border-spacing:0 10px}
 .tasks{max-width:920px;margin:26px auto 0;text-align:left}
 .tasks-h{color:#fff;font-weight:600;font-size:15px;margin:0 0 10px;text-align:center}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.task{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;transition:background .15s,border-color .15s}
+.task{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;transition:background .15s,border-color .15s}
 .task:hover,.task:focus-visible{background:rgba(255,255,255,.14);border-color:var(--violet2)}
 .task:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
 .task b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
@@ -1859,7 +1859,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var cls = {ret:'hit', eoc:'eoc', cor:'cor', oa:'oaf', ok:''};
     var item = function(r){
       var pill = r.st==='ok' ? '<span class="pill p-ok">No notice found</span>' : r.st==='oa' ? '<span class="pill p-ret" title="OpenAlex marks this paper retracted, but it is not in the Retraction Watch database. Check the journal\'s page.">OpenAlex: retracted</span>' : r.found.map(function(x){ return naturePill(x[8]); }).join('');
-      var title = r.missing ? '<span class="count">OpenAlex has no details for this reference ('+esc(r.w)+')</span>' : (r.doi ? '<a href="https://doi.org/'+encodeURI(r.doi)+'" target="_blank" rel="noopener">'+esc(r.t||'Untitled')+'</a>' : esc(r.t||'Untitled'));
+      var title = r.missing ? '<span class="count">OpenAlex has no details for this reference ('+esc(r.w)+')</span>' : '<a href="'+(r.doi ? 'https://doi.org/'+encodeURI(r.doi) : r.pmid ? 'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(r.pmid)+'/' : 'https://openalex.org/'+encodeURIComponent(r.w))+'" target="_blank" rel="noopener">'+esc(r.t||'Untitled')+'</a>';
       var m = r.found.map(function(x){ var before = r.pdate && x[9] && r.pdate > x[9]; return '<button type="button" data-open="'+x[0]+'">'+esc(M.natures[x[8]])+' notice '+(x[9]?fd(x[9]):'')+'</button>'+(before?' <span class="count">(issued before this paper was published)</span>':'')+(RCT[x[0]]?' <span class="count">randomized trial</span>':''); }).join('<br>');
       return '<div class="ref '+cls[r.st]+'">'+pill+'<div><span class="num">'+r.k+'.</span><span class="t">'+title+'</span></div>'+
         '<div class="src">'+esc([r.j, r.y].filter(Boolean).join(' · '))+(r.doi||r.pmid?' '+id1(r.doi, r.pmid):'')+'</div>'+(m?'<div class="m">'+m+'</div>':'')+'</div>';
