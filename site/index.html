@@ -803,7 +803,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if ($('f-reason').value!=='') add('Reason: '+$('f-reason').options[$('f-reason').selectedIndex].text.replace(/\s*\(\d[\d,]*\)$/,''), function(){ $('f-reason').value=''; });
     if ($('f-nature').value!==String(RET)) add('Notice type: '+$('f-nature').options[$('f-nature').selectedIndex].text, function(){ $('f-nature').value=String(RET); });
     if ($('f-country').value!=='') add('Country: '+$('f-country').options[$('f-country').selectedIndex].text, function(){ $('f-country').value=''; });
-    if ($('f-from').selectedIndex>0 || $('f-to').selectedIndex>0) add('Retracted '+$('f-from').value+' to '+$('f-to').value, function(){ $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; });
+    if (!recentOnly && ($('f-from').selectedIndex>0 || $('f-to').selectedIndex>0)) add('Retracted '+$('f-from').value+' to '+$('f-to').value, function(){ $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; });
     if (recentOnly) add('Last 30 days', function(){ recentOnly=''; $('f-from').selectedIndex=0; });
     if ($('f-rct').checked) add('Randomized trials only', function(){ $('f-rct').checked=false; });
     if ($('f-cited').checked) add('Cited by a review or guideline', function(){ $('f-cited').checked=false; });
