@@ -1039,7 +1039,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   // the address uses these readable names and values; the short internal ones (and old links that use them) still work
   var URLKEYS = {
     search: {q:'search', type:'notice_type', from:'retracted_from', to:'retracted_to', rct:'randomized_trials_only', cited:'cited_by_review', anycited:'cited_by_any_paper', sr:'meta_analyses_only'},
-    cite: {cq:'search', cjournal:'journal', cjin:'journal_of', why:'reason_group', ckind:'review_type', cafter:'cited_after_retraction', crct:'cites_retracted_trial'},
+    cite: {cq:'search', cjournal:'journal', cjin:'journal_of', why:'reason_group', ckind:'review_type', cafter:'cited_after_retraction', crct:'cites_retracted_trial', csubject:'retracted_subject'},
     all: ANAME
   };
   var URLGLOBAL = {id:'record', go:'task', check:'paper'};
@@ -1108,6 +1108,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (tb === 'cite' && $('g-q').value.trim()) p.set('cq', $('g-q').value.trim());
     if (tb === 'cite' && $('g-journal').value.trim()) p.set('cjournal', $('g-journal').value.trim());
     if (tb === 'cite' && $('g-after').checked) p.set('cafter', '1');
+    if (tb === 'cite' && $('g-subj').value){ var gs = $('g-subj').value; p.set('csubject', gs.indexOf('g:')===0 ? 'group:'+gs.slice(2) : subjLabel(M.subjects[+gs])); }
     if (tb === 'cite' && $('g-rct').checked) p.set('crct', '1');
     if (tb === 'cite' && $('g-jin').value) p.set('cjin', $('g-jin').value);
     if (tb === 'cite' && $('g-why').value) p.set('why', $('g-why').value);
@@ -1142,6 +1143,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('journal')) $('f-journal').value=q.get('journal');
     if (q.get('cjournal')) $('g-journal').value=q.get('cjournal');
     if (q.get('cq')) $('g-q').value=q.get('cq');
+    var gsj = q.get('csubject');
+    if (gsj){ if (/^group:/i.test(gsj)) $('g-subj').value = 'g:'+gsj.slice(6).toUpperCase(); else { var gi=M.subjects.findIndex(function(x){ return subjLabel(x).toLowerCase()===gsj.toLowerCase(); }); if(gi>=0) $('g-subj').value=String(gi); } }
     if (q.get('cafter')==='1') $('g-after').checked = true;
     if (q.get('crct')==='1') $('g-rct').checked = true;
     if (/^(review|retracted)$/.test(q.get('cjin')||'')) $('g-jin').value=q.get('cjin');
