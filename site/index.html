@@ -998,7 +998,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
     readURL(q);
-    ADVOPEN = activeFilters().length > 0 && !/^(all|cite|check|trends|about)$/.test(q.get('view')||'') && !(activeFilters().length===1 && $('f-subj').value);
+    ADVOPEN = activeFilters().length > 0 && !/^(all|cite|check|trends|about)$/.test(q.get('view')||'') && !(activeFilters().length===1 && ($('f-subj').value || recentOnly));
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
     if (q.get('check')) tab('t-check');   // older links put the one-paper check under the citing-papers view
     if (q.get('view')==='about' && /^#(ab|ref)-[a-z]+$/.test(location.hash)){ var tgt = document.getElementById(location.hash.slice(1)); if (tgt) setTimeout(function(){ tgt.scrollIntoView(); }, 50); }
@@ -1036,8 +1036,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
       var rs = $('f-reason').value; if (rs!=='') p.set('reason', M.reasons[+rs]);
       var nt = $('f-nature').value; if (nt!==String(RET)) p.set('type', nt==='' ? 'all' : M.natures[+nt]);
       var co = $('f-country').value; if (co!=='') p.set('country', M.countries[+co]);
-      if ($('f-from').selectedIndex>0) p.set('from', $('f-from').value);
-      if ($('f-to').selectedIndex>0) p.set('to', $('f-to').value);
+      if (recentOnly) p.set('retracted', 'last-30-days');
+      else {
+        if ($('f-from').selectedIndex>0) p.set('from', $('f-from').value);
+        if ($('f-to').selectedIndex>0) p.set('to', $('f-to').value);
+      }
       if ($('f-rct').checked) p.set('rct', '1');
       if ($('f-cited').checked) p.set('cited', '1');
       if ($('f-anycited').checked) p.set('anycited', '1');
@@ -1090,6 +1093,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (q.get('country')) setSel('f-country', M.countries, q.get('country'));
     if (q.get('from')) $('f-from').value = q.get('from');
     if (q.get('to')) $('f-to').value = q.get('to');
+    if (q.get('retracted')==='last-30-days'){ recentOnly = new Date(Date.now()-30*864e5).toISOString().slice(0,10); $('f-from').value = recentOnly.slice(0,4); }
     if (q.get('rct')==='1') $('f-rct').checked = true;
     if (q.get('cited')==='1') $('f-cited').checked = true;
     if (q.get('anycited')==='1') $('f-anycited').checked = true;

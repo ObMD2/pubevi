@@ -9,3 +9,10 @@
   to = "/404"
   status = 404
   force = true
+
+# one address only: the Netlify subdomain forwards to pubevi.com, keeping the path and the search
+[[redirects]]
+  from = "https://pubevi.netlify.app/*"
+  to = "https://pubevi.com/:splat"
+  status = 301
+  force = true
