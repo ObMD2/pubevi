@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://pubevi.com/about.html">
+<meta name="theme-color" content="#0B1024">
+<meta property="og:site_name" content="PubEvi.com">
+<meta property="og:title" content="PubEvi · Is the evidence still standing?">
+<meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and the meta-analyses and guidelines that still cite retracted work.">
+<title>About · PubEvi</title>
+<meta name="description" content="Search every retracted paper in every field, updated daily from the Retraction Watch database. Check a reference list for retracted papers and see which meta-analyses and guidelines cite retracted work.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B7CFF'/%3E%3Cstop offset='1' stop-color='%23FF5C5C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z' fill='url(%23g)'/%3E%3Cpath d='M10.8 15.8l3.8 3.8 6.6-7.2' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5FA; --ink:#0B1024; --ink2:#1A2140; --text:#141A33; --muted:#5D6685; --line:#E4E7F1; --line2:#D3D8E8; --white:#fff;
+  --violet:#6D5DFC; --violet2:#8B7CFF; --violet-soft:#EEECFF; --coral:#FF5C5C; --coral-soft:#FFECEC; --amber:#F5A524; --amber-soft:#FFF5E0;
+  --mint:#12B886; --mint-soft:#E3F8F0; --sky:#38BDF8;
+  --display:'Space Grotesk', 'Inter', system-ui, sans-serif; --sans:'Inter', system-ui, -apple-system, sans-serif;
+  --r:18px; --shadow:0 1px 2px rgba(11,16,36,.04), 0 8px 28px rgba(11,16,36,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--violet);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid var(--violet2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.025em}
+
+/* header */
+.aiwarn{background:#FFF5E0;color:#5C3B00;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px;border-bottom:1px solid #F3DDAE}
+.aiwarn a{color:#5C3B00;font-weight:700;text-decoration:underline}
+.top{position:sticky;top:0;z-index:40;background:rgba(11,16,36,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand:hover{color:#fff;text-decoration:none}
+.brand .mark{width:30px;height:30px;display:block;flex:0 0 auto}
+.brand-name .tld{color:#B4A9FF;font-weight:600}
+.tagline{margin:14px 0 0;font-family:var(--display);font-size:clamp(20px,2.4vw,26px);font-weight:500;color:#fff;letter-spacing:-.01em}
+.brand-name{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:2px;font-size:13.5px;font-weight:500}
+.nav a{color:#C3C8E6;padding:8px 14px;border-radius:999px}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(109,93,252,.55),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,92,92,.30),transparent 60%),linear-gradient(180deg,#0B1024 0%,#121A3A 100%);color:#fff;margin-top:-55px;padding-top:55px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;padding-top:64px;padding-bottom:120px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#DAD6FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(18,184,134,.25);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(18,184,134,0)}}
+.hero h1{margin:0;font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;letter-spacing:-.04em}
+.hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:18px auto 0;font-size:18px;color:#B9BFDD;max-width:720px}
+.bigsearch{position:relative;max-width:760px;margin:34px auto 0}
+.bigsearch svg{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:#8A90B5}
+.bigsearch input{width:100%;height:64px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.97);padding:0 24px 0 58px;font:inherit;font-size:17px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bigsearch input::placeholder{color:#8A90B5}
+.fresh{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fresh span{font-size:12.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;color:#B9BFDD}
+.fresh b{color:#fff;font-weight:600}
+.loadbar{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:16px auto 0;max-width:360px}
+.loadbar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--violet2),var(--coral));animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+
+/* stats float over hero edge */
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:-80px 0 22px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--violet-soft)}
+.stat:nth-child(2)::after{background:var(--mint-soft)}
+.stat:nth-child(3)::after{background:var(--amber-soft)}
+.stat:nth-child(4)::after{background:var(--coral-soft)}
+.stat .n{position:relative;z-index:1;font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink);line-height:1.05;letter-spacing:-.03em}
+.stat .l{position:relative;z-index:1;font-size:13.5px;color:var(--muted);margin-top:6px}
+.stat button{all:unset;position:relative;z-index:1;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;margin-top:10px;display:inline-flex;gap:4px}
+.stat button::after{content:"→"}
+.stat button:hover{text-decoration:underline}
+
+/* filter panel */
+#searchbox{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:22px 22px 14px;box-shadow:var(--shadow);margin:0 0 18px}
+#searchbox[hidden]{display:none}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.panel-h h2{margin:0;font-size:18px}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:end;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.filters input[type=search],.filters select{width:100%;height:44px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--text);background:#FAFBFE;transition:border-color .15s,box-shadow .15s}
+.filters input[type=search]:focus,.filters select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft);background:#fff}
+.filters .chk{flex-direction:row;align-items:center;gap:10px;height:44px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0;font-weight:500;background:#FAFBFE;border:1px solid var(--line2);border-radius:12px;padding:0 14px;cursor:pointer}
+.filters .chk input{accent-color:var(--violet);width:16px;height:16px}
+.filters .actions{display:flex;gap:8px;grid-column:span 2}
+.filters .actions .btn{flex:1;white-space:nowrap}
+.filters .chk{white-space:nowrap}
+.btn{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--white);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--violet);color:var(--violet)}
+.btn.primary{background:linear-gradient(135deg,var(--violet),#8E5CF7);color:#fff;border:0;box-shadow:0 8px 20px rgba(109,93,252,.35)}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn[disabled]{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px;align-items:center}
+.chips .lab{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.chip{border:1px solid var(--line2);background:var(--white);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--violet);color:var(--violet)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:var(--white);border:1px solid var(--line);border-radius:16px;margin:0 0 22px;box-shadow:var(--shadow)}
+.tabs button{flex:1 1 auto;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.tabs button:hover{color:var(--ink);background:var(--bg)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.panel[hidden]{display:none}
+.panel h2{font-size:28px;letter-spacing:-.03em}
+.count{font-size:14px;color:var(--muted);margin:4px 0 12px}
+
+/* results as cards */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 18px;white-space:nowrap}
+td{padding:4px 18px;vertical-align:top}
+#rows tr,#g-rows tr{background:var(--white)}
+#rows tr td,#g-rows tr td{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#rows tr td:first-child,#g-rows tr td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}
+#rows tr td:last-child,#g-rows tr td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}
+#rows,#g-rows{border-spacing:0 10px}
+table:has(#rows),table:has(#g-rows){border-spacing:0 10px}
+tbody tr[data-id]{cursor:pointer;transition:transform .12s, box-shadow .12s}
+tbody tr[data-id]:hover td{background:#FBFAFF;border-color:#D9D4FF}
+td.ttl{font-weight:600;color:var(--ink);font-size:15px;line-height:1.4}
+td.ttl small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:4px}
+td.nowrap{white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink2)}
+td.sm{font-size:13px;color:var(--muted)}
+.auth{font-size:13px;line-height:1.5;min-width:190px;max-width:300px}
+.auth button{all:unset;cursor:pointer;color:var(--violet);font-weight:500}
+.auth button:hover{text-decoration:underline}
+.auth .more{color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:8px;padding:4px 8px;white-space:nowrap;margin:0 4px 4px 0}
+.p-ret{background:var(--coral-soft);color:#D63A3A}
+.p-eoc{background:var(--amber-soft);color:#A16207}
+.p-cor{background:#EEF0F6;color:var(--muted)}
+.p-rein{background:var(--mint-soft);color:#0B7A59}
+.p-ok{background:var(--mint-soft);color:#0B7A59}
+.p-k{background:var(--violet-soft);color:#5546E0}
+.p-after{background:var(--coral);color:#fff}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:20px 0}
+.empty{padding:36px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--white)}
+.who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
+.who b{color:var(--ink);font-family:var(--display);font-size:18px}
+
+/* reference checker */
+textarea{width:100%;min-height:240px;border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;font:inherit;font-size:14px;line-height:1.55;color:var(--text);resize:vertical;background:var(--white);box-shadow:var(--shadow)}
+textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft)}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px;align-items:center}
+.ref{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:14px}
+.ref.hit{border-left-color:var(--coral);background:#FFFBFB}
+.ref.eoc{border-left-color:var(--amber)}
+.ref .src{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-word}
+.ref .m{margin-top:6px}
+.ref .m button{all:unset;cursor:pointer;color:var(--violet);font-weight:600}
+.ref .m button:hover{text-decoration:underline}
+
+/* trends */
+.chartbox{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 10px;margin:0 0 22px;box-shadow:var(--shadow)}
+.chartbox h3{margin:0 0 2px;font-size:22px}
+.chartbox .cap{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartbox .bar{fill:url(#barg)}
+.axis text{font-size:11px;fill:var(--muted);font-family:var(--sans)}
+.grid line{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:7px 11px;border-radius:10px;z-index:60;display:none;max-width:260px}
+details.tbl{margin:6px 0 8px;font-size:14px}
+details.tbl summary{cursor:pointer;color:var(--violet);font-weight:600}
+details.tbl table{font-size:13px;max-width:420px}
+details.tbl td,details.tbl th{padding:4px 8px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.mini{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.mini h3{margin:0 0 10px;font-size:18px}
+.mini .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mini .r:last-child{border-bottom:0}
+.mini .r b{font-family:var(--display)}
+
+/* dialog */
+dialog{border:0;border-radius:24px;padding:0;max-width:820px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(11,16,36,.35);color:var(--text)}
+dialog::backdrop{background:rgba(11,16,36,.55);backdrop-filter:blur(4px)}
+.dlg-h{padding:24px 26px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:1}
+.dlg-h h2{margin:0 44px 6px 0;font-size:24px;line-height:1.25}
+.dlg-h .co{color:var(--muted);font-size:14.5px}
+.dlg-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--white);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.dlg-x:hover{background:var(--bg)}
+.dlg-b{padding:18px 26px 26px}
+.dlg-b h3{font-size:18px;margin:22px 0 8px}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;font-size:14.5px;margin-top:10px}
+.kv dt{color:var(--muted);font-size:13px;font-weight:600}
+.kv dd{margin:0;word-break:break-word}
+.note{font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:12px 14px;margin:10px 0}
+.note.warn{background:var(--amber-soft);color:#8A5300}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;background:var(--white)}
+.links a:hover{border-color:var(--violet);text-decoration:none}
+.citer{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
+.citer b{color:var(--ink)}
+.citer .count{margin:4px 0 0;font-size:13px}
+ul.cited{margin:0;padding-left:18px;font-size:13.5px}
+ul.cited li{margin:4px 0}
+ul.cited button{all:unset;cursor:pointer;color:var(--violet)}
+ul.cited button:hover{text-decoration:underline}
+
+.about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
+.about h3{font-size:21px;margin:26px 0 8px}
+
+footer{margin-top:64px;background:var(--ink);color:#B9BFDD;font-size:13px}
+footer .fine{padding-top:28px;padding-bottom:32px}
+footer a{color:#DAD6FF;text-decoration:underline}
+
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .hero .wrap{padding-top:40px;padding-bottom:100px}
+  .hero .sub{font-size:16px}
+  .bigsearch input{height:56px;font-size:16px}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .chk{grid-column:span 2}
+  .hide-m{display:none}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:6px}
+  .auth{min-width:140px}
+  td{padding-left:12px;padding-right:12px}
+  .tabs button{flex:1 1 45%}
+}
+@media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
+.about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
+.about h3{font-size:21px;margin:26px 0 8px}
+.about .about-h{font-size:30px;margin:22px 0 6px}
+.about .lead{font-size:17px;color:var(--ink2)}
+.about h4{font-size:17px;margin:20px 0 6px}
+.about .toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:14px}
+.about .cn{font-size:12px;vertical-align:super;text-decoration:none;font-weight:600}
+.about .steps li,.about .refs li{margin:0 0 8px}
+.about .defs dt{font-weight:700;margin-top:10px}
+.about .defs dd{margin:2px 0 0 0}
+.about .refs{font-size:14px}
+.about .refs li:target{background:var(--amber-soft)}
+.about h3,.about li[id]{scroll-margin-top:84px}
+</style>
+</head>
+<body>
+<div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="about.html#ab-acc">How accurate is PubEvi?</a></div>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="PubEvi.com, home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">PubEvi<span class="tld">.com</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="./">Search</a>
+      <a href="./?view=check-references">Check references</a>
+      <a href="i-want-to.html">I want to…</a>
+      <a href="evidence.html">Sources</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap"><section class="about" style="margin:28px auto 40px">
+    <h2 class="about-h">About PubEvi</h2>
+    <p class="lead"><b>PubEvi</b> stands for <b>Published Evidence</b>: it shows whether the published evidence that reviews and guidelines rely on is still standing.</p>
+    <p class="lead">PubEvi shows which published papers have been retracted or placed under an expression of concern, and which papers still cite them: every citing paper, with meta-analyses, systematic reviews and guidelines tracked separately. This page explains what these notices are, how journals issue them, why they matter for the evidence clinicians use, and where PubEvi's data come from.</p>
+    <nav class="toc" aria-label="On this page"><a href="#ab-ret">What a retraction is</a><a href="#ab-eoc">What an expression of concern is</a><a href="#ab-how">How a retraction is issued</a><a href="#ab-other">Other notices</a><a href="#ab-why">Why it matters for reviews and guidelines</a><a href="#ab-tips">Search tips</a><a href="#ab-acc">How accurate is PubEvi?</a><a href="#ab-data">How PubEvi works</a><a href="#ab-who">Who made PubEvi</a><a href="#ab-src">Sources</a></nav>
+
+    <h3 id="ab-ret">What a retraction is</h3>
+    <p>A retraction is the formal withdrawal of a published article by the journal that published it. The Committee on Publication Ethics (COPE) describes it as a way of correcting the scientific literature: it tells readers that an article's data or content are so flawed that its findings and conclusions cannot be relied on <a href="#ref-cope" class="cn">[1]</a>. The flaw may come from honest error or from misconduct. COPE states that the purpose is to correct the record and protect its integrity, not to punish the authors <a href="#ref-cope" class="cn">[1]</a>.</p>
+    <p>A retraction does not by itself mean misconduct. The National Library of Medicine, which runs PubMed, does not distinguish retractions for honest error from those for misconduct or plagiarism <a href="#ref-nlm" class="cn">[2]</a>. Misconduct is the most frequently reported reason for retraction. A systematic review and meta-analysis estimated that misconduct accounted for 60% of retractions across 17 studies, compared with 17% attributed to error <a href="#ref-hwang" class="cn">[3]</a>. A 2026 analysis of 131 high-impact medical journals similarly found that 66.8% of retractions with available reason data were attributed to misconduct <a href="#ref-sebo" class="cn">[4]</a>.</p>
+    <p>In plain terms, research misconduct means one of three things: <b>fabrication</b>, making up data or results; <b>falsification</b>, changing or leaving out data, or manipulating materials, equipment or methods, so that the research no longer shows what really happened; and <b>plagiarism</b>, using another person's ideas, results or words without giving them credit. Honest mistakes and honest differences of opinion are not misconduct <a href="#ref-ori" class="cn">[5]</a>.</p>
+    <p>Many retractions have nothing to do with misconduct. In the same meta-analysis, honest error accounted for 17% of retractions and problems in the publishing process for 9% <a href="#ref-hwang" class="cn">[3]</a>. The most common reasons that are not misconduct, as Retraction Watch records them <a href="#ref-rwreasons" class="cn">[6]</a>:</p>
+    <ul>
+      <li><b>Honest error.</b> A mistake in the data, the calculations, the methods or the conclusions, without any intention to mislead.</li>
+      <li><b>Results that cannot be repeated.</b> When the same experiment was done again with the same materials and methods, it did not give the same results.</li>
+      <li><b>Journal or publisher error.</b> The mistake was the journal's, for example publishing the same article twice.</li>
+      <li><b>Out of date or replaced.</b> An older version of a review or guideline is withdrawn when the journal publishes an updated one.</li>
+      <li><b>Legal or copyright reasons.</b> A dispute over permission to use material, or a legal threat.</li>
+      <li><b>Moved to another journal.</b> The article was withdrawn so it could be published elsewhere.</li>
+    </ul>
+
+    <h3 id="ab-eoc">What an expression of concern is</h3>
+    <p>An expression of concern is a notice an editor publishes when there are serious questions about an article but no final decision yet. COPE advises it when the editor lacks enough reliable information to decide, cannot obtain that information, or expects the decision to be delayed <a href="#ref-cope" class="cn">[1]</a>. The International Committee of Medical Journal Editors (ICMJE) describes it as the step an editor may take when misconduct has been alleged or the conduct or integrity of the work is in question, while an investigation is under way <a href="#ref-icmje" class="cn">[7]</a>.</p>
+    <p>An expression of concern is not a retraction. It is a warning that the article should be read with caution. The investigation may end in a retraction <a href="#ref-nlm" class="cn">[2]</a>, or the concern may be lifted; Retraction Watch records that outcome with the reason "EOC Lifted" <a href="#ref-rwchanges" class="cn">[8]</a>.</p>
+
+    <h3 id="ab-how">How a retraction is issued</h3>
+    <ol class="steps">
+      <li><b>Concerns are raised.</b> Readers, reviewers, co-authors, institutions or the journal itself may question an article.</li>
+      <li><b>The journal looks into it.</b> What happens next depends on the problem.
+        <ul>
+          <li><i>Suspected misconduct.</i> The ICMJE advises the editor to seek the outcome of the institution's investigation <a href="#ref-icmje" class="cn">[7]</a>. While the question is open, the editor may publish an expression of concern <a href="#ref-cope" class="cn">[1]</a>.</li>
+          <li><i>Honest error.</i> A small error is fixed with a correction. An error serious enough to invalidate the results and conclusions may require retraction. When the error was unintentional and the underlying science still holds, the journal can retract the paper and republish a corrected version <a href="#ref-icmjecorr" class="cn">[9]</a>.</li>
+          <li><i>Other problems.</i> A mistake by the journal itself, an older version replaced by an update, a legal or copyright dispute, or missing ethics approval can also lead to retraction <a href="#ref-rwreasons" class="cn">[6]</a>.</li>
+        </ul>
+      </li>
+      <li><b>The editor decides.</b> Under COPE guidance the final decision rests with the editor, reflecting editorial independence. The publisher may support the investigation and co-sign the notice. An editor with a conflict of interest should not make the decision <a href="#ref-cope" class="cn">[1]</a>.</li>
+      <li><b>A retraction notice is published.</b> The ICMJE requires the notice to be prominently labelled, to state why the article is retracted, to cite the article in full, and to include the original title in its heading. It must appear in the table of contents so that it is indexed, and cannot be published only as a letter to the editor <a href="#ref-icmje" class="cn">[7]</a>.</li>
+      <li><b>The article stays available, marked as retracted.</b> The retracted article is not deleted. It stays public and is marked as retracted in its abstract, full text and PDF. Online, the notice and the article link to each other <a href="#ref-icmje" class="cn">[7]</a>.</li>
+      <li><b>Databases record the link.</b> In PubMed, the retracted article is labelled "Retracted Publication" and carries a "Retraction in:" link to the notice; the notice carries a "Retraction of:" link back <a href="#ref-nlm" class="cn">[2]</a>. An expression of concern is linked the same way, with "Expression of concern in:" and "Expression of concern for:" <a href="#ref-nlm" class="cn">[2]</a>.</li>
+    </ol>
+    <p>Ideally the authors write the retraction themselves. If they will not or cannot, another responsible person or the editor may issue it <a href="#ref-icmje" class="cn">[7]</a>.</p>
+
+    <h4>Who investigates: the institution or the journal?</h4>
+    <p>The <b>institution</b> is the university, hospital or research center where the authors did the work. It is responsible for the conduct of its researchers and for any formal misconduct investigation <a href="#ref-copeinst" class="cn">[10]</a>. The <b>journal</b> is responsible for its editors, for protecting the published record and for the reliability of what it publishes <a href="#ref-copeinst" class="cn">[10]</a>. Journals do not run formal misconduct investigations: they have no legal power to obtain the raw data and no access to laboratory notebooks or equipment logs. They can still assess an article themselves, and they can retract it on their own: a journal is responsible for correcting or retracting any article that gives a misleading account <a href="#ref-clue" class="cn">[11]</a>, and the final decision rests with the editor <a href="#ref-cope" class="cn">[1]</a>. While a question is still open, the journal can warn readers with an expression of concern <a href="#ref-clue" class="cn">[11]</a>. Retracting an article is a decision about the article. Whether a person committed misconduct is for the institution to determine <a href="#ref-clue" class="cn">[11]</a>.</p>
+    <p>Every journal should have a written, public process for handling allegations, before and after publication, including allegations from whistleblowers <a href="#ref-copecore" class="cn">[12]</a>. For a published article with suspected fabricated data, COPE sets out these steps <a href="#ref-copefab" class="cn">[13]</a>:</p>
+    <ol>
+      <li>Thank the person who raised the concern and explain how the journal will look into it.</li>
+      <li>Write to the author, usually the corresponding author, explaining the concern without making a direct accusation. If there is no reply, try to reach all the other authors.</li>
+      <li>If the explanation is satisfactory, apologize to the author and publish a correction if an honest error was found.</li>
+      <li>If it is not, tell all the authors that the journal will contact their institution, then ask the institution to investigate.</li>
+      <li>If the institution does not reply, or its reply is unsatisfactory, publish an expression of concern and, if appropriate, contact a regulatory body.</li>
+      <li>When the investigation ends, retract the article if the authors are found responsible, or apologize to them if they are cleared, and tell the person who raised the concern what happened.</li>
+    </ol>
+    <p>Institutions, in turn, should have a research integrity officer, tell journals about proven misconduct that affects work they published, and answer journals' questions. Journals should be ready to publish corrections or retractions when an institution sends its findings <a href="#ref-copeinst" class="cn">[10]</a>.</p>
+
+    <h3 id="ab-other">Other notices</h3>
+    <dl class="defs">
+      <dt>Correction (erratum, corrigendum)</dt><dd>Fixes an error in an article that otherwise stands. PubMed indexes corrections, addenda and partial retractions together as "Published Erratum" <a href="#ref-nlm" class="cn">[2]</a>. PubEvi does not include corrections.</dd>
+      <dt>Retract and replace</dt><dd>The flawed version is retracted and a corrected version is published in its place. Retraction Watch records this as a reason for the retraction. PubEvi groups it with "out of date or replaced".</dd>
+      <dt>Withdrawn as out of date</dt><dd>An older version taken down when it was superseded, for example a Cochrane review replaced by an update or a retired society guideline. It says nothing about the integrity of the data. PubEvi leaves these out of its counts unless you choose them.</dd>
+      <dt>Reinstatement</dt><dd>Retraction Watch uses this notice type when a replacement article keeps the same DOI as the original, so that the replacement is not wrongly tagged as retracted <a href="#ref-rwchanges" class="cn">[8]</a>.</dd>
+    </dl>
+
+    <h3 id="ab-why">Why it matters for reviews and guidelines</h3>
+    <p>A retracted trial does not disappear from the evidence. Meta-analyses that pooled it keep their numbers, and guidelines built on those meta-analyses keep their recommendations, until someone checks. The VITALITY study, published in The BMJ in 2025, identified 1,330 retracted randomized trials and 847 systematic reviews that had pooled them, and re-ran 3,902 of their meta-analyses without the retracted trials <a href="#ref-vitality" class="cn">[14]</a>. Removing the retracted trials:</p>
+    <ul>
+      <li>reversed the direction of the pooled effect in 8.4% of meta-analyses,</li>
+      <li>changed its statistical significance in 16.0%,</li>
+      <li>changed the size of the effect by more than half in 15.7%.</li>
+    </ul>
+    <p>The fewer studies a meta-analysis included, the larger the effect of removing a retracted trial. Evidence from 68 systematic reviews with conclusions distorted by retracted trials had been used in 157 guideline documents <a href="#ref-vitality" class="cn">[14]</a>. PubEvi exists to make that kind of contamination visible.</p>
+    <p class="note">A citation shows only that a review refers to a retracted paper. It does not show whether the paper was pooled, discussed or excluded. Open the review to check.</p>
+
+    <h3 id="ab-tips">Search tips</h3>
+    <p>The big search box works like PubMed. Type words, then press Enter or click Search, and PubEvi finds records with all of them as whole words in the title, authors, journal, DOI or PMID: "renzo" finds Renzo but not Lorenzo. Add * to search word beginnings (progest* finds progesterone and progestin). A name written with initials, such as Di Renzo GC, also finds that author. To be more precise, add a field tag in square brackets after a term, and combine terms with AND, OR and NOT (in capitals). Brackets group terms, and quotation marks keep words together. "Advanced search" has a builder that writes these for you.</p>
+    <table class="tips"><thead><tr><th>Tag</th><th>Searches</th><th>Example</th></tr></thead><tbody>
+      <tr><td>[au]</td><td>Author (full name, surname or initials)</td><td><code>Mol BW[au]</code></td></tr>
+      <tr><td>[ti]</td><td>Title</td><td><code>preeclampsia[ti]</code></td></tr>
+      <tr><td>[ta]</td><td>Journal name or abbreviation</td><td><code>Lancet[ta]</code></td></tr>
+      <tr><td>[ad]</td><td>Institution</td><td><code>"University of Perugia"[ad]</code></td></tr>
+      <tr><td>[orcid]</td><td>ORCID iD (from OpenAlex)</td><td><code>0000-0003-4467-240X[orcid]</code></td></tr>
+      <tr><td>[sb]</td><td>Subject (Retraction Watch)</td><td><code>obstetrics[sb]</code></td></tr>
+      <tr><td>[rs]</td><td>Reason for retraction (Retraction Watch wording)</td><td><code>paper mill[rs]</code></td></tr>
+      <tr><td>[pt]</td><td>Article type; "randomized" finds randomized trials</td><td><code>randomized[pt]</code></td></tr>
+      <tr><td>[pl]</td><td>Country of any author</td><td><code>Italy[pl]</code></td></tr>
+      <tr><td>[fa]</td><td>Country of the first author</td><td><code>Italy[fa]</code></td></tr>
+      <tr><td>[dp]</td><td>Year published, or a range</td><td><code>2015:2020[dp]</code></td></tr>
+      <tr><td>[rd]</td><td>Year retracted, or a range</td><td><code>2024[rd]</code></td></tr>
+      <tr><td>[doi], [pmid]</td><td>A single paper</td><td><code>25973950[pmid]</code></td></tr>
+    </tbody></table>
+    <p>Examples: <a href="./?q=Mol%5Bau%5D%20AND%20randomized%5Bpt%5D">Mol[au] AND randomized[pt]</a> · <a href="./?q=%28obstetrics%5Bsb%5D%20OR%20pediatrics%5Bsb%5D%29%20AND%202020%3A2026%5Brd%5D">(obstetrics[sb] OR pediatrics[sb]) AND 2020:2026[rd]</a> · <a href="./?q=paper%20mill%5Brs%5D%20NOT%20China%5Bpl%5D">paper mill[rs] NOT China[pl]</a></p>
+
+    <h3 id="ab-acc">How accurate is PubEvi?</h3>
+    <p>PubEvi is built automatically every night from public databases. No person checks each record, so it can be wrong in both directions: it can miss a retracted paper, and it can show a link that is not real. These are the known sources of error:</p>
+    <ul>
+      <li><b>Notices not yet recorded.</b> PubEvi knows only what the Retraction Watch database holds. A new notice can take time to appear, and Retraction Watch does not aim to record every expression of concern <a href="#ref-rwguide" class="cn">[15]</a>.</li>
+      <li><b>Papers that cannot be matched.</b> To find citing reviews, each retracted paper must be found in OpenAlex by its DOI or PubMed ID. Papers without either are not searched.</li>
+      <li><b>Missing or wrong citation links.</b> OpenAlex does not capture every citation, and some of its links point to the wrong paper. PubEvi checks each link against the reference list the publisher deposited with Crossref and removes links where the reference clearly names a different paper. When the publisher deposited no reference list, the link cannot be checked and is kept.</li>
+      <li><b>Wrong DOIs in reference lists.</b> This is a known problem across the scholarly literature, not one PubEvi creates. Authors and publishers sometimes give a reference the wrong DOI, and databases sometimes attach one DOI to more than one paper <a href="#ref-franceschini" class="cn">[16]</a>. One analysis of open Crossref data found more than 1.2 million citations pointing to DOIs that do not exist <a href="#ref-cioffi" class="cn">[17]</a>. A wrong DOI can link a review to a retracted paper it never cited, or hide a citation it did make. In one case PubEvi found, a meta-analysis on aspirin was linked to a retracted paper on horse genetics because its reference carried that paper's DOI. PubEvi removes such links when the reference title shows a different paper, but cannot catch a wrong DOI when no title is available to compare. The reference checker also trusts the DOIs you paste, so check any surprising match against the title.</li>
+      <li><b>Review type.</b> Meta-analyses, systematic reviews and guidelines are recognized from their titles and PubMed publication types. Some are misclassified or missed.</li>
+      <li><b>How a paper was used.</b> A citation shows only that a review refers to a retracted paper, not whether it was pooled, discussed or excluded.</li>
+      <li><b>Reason groups.</b> The reasons come from Retraction Watch. The four groups shown on each paper are PubEvi's own grouping of those reasons.</li>
+    </ul>
+    <p>Before you act on anything here, such as writing to a journal, changing a recommendation or citing a finding, open the retraction or concern notice and the review itself.</p>
+    <p>Found an error? Please tell us at <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>.</p>
+
+    <h3 id="ab-data">How PubEvi works</h3>
+    <h4>Where the data come from</h4>
+    <p>PubEvi combines four open sources. None of them is affiliated with PubEvi.</p>
+    <ul class="steps">
+      <li><b>Retraction Watch database: which papers are retracted.</b> Every retraction and expression of concern comes from this database, which Crossref acquired and opened to everyone in 2023 <a href="#ref-crossref" class="cn">[18]</a>. Retraction Watch staff find, check and annotate each notice, including the reasons. Crossref updates the file every working day, and PubEvi reads it every night. The database also holds corrections and reinstatements; the search shows retractions unless you choose another notice type.</li>
+      <li><b>OpenAlex: who cites them.</b> OpenAlex is an open catalog of nearly 300 million scholarly works and the citations between them, run by the nonprofit OurResearch and free to reuse (CC0) <a href="#ref-openalex" class="cn">[19]</a>. PubEvi finds each retracted paper in OpenAlex by its DOI or PubMed ID, then asks OpenAlex for every work whose reference list includes it. OpenAlex also supplies the citing works' titles, journals, dates and types, the ORCID iDs of authors, and the total number of journal articles and references shown on the home page.</li>
+      <li><b>Where the papers themselves are.</b> The number of publications on the home page, more than 179 million journal articles and reviews in every field, is the count held by OpenAlex. PubEvi does not copy or store those papers. Each night it asks OpenAlex for the current count and keeps only the papers that cite a retracted paper. Everything else stays in OpenAlex, where anyone can search it at <a href="https://openalex.org" target="_blank" rel="noopener">openalex.org</a>.</li>
+      <li><b>Crossref reference lists: checking each citation.</b> For reviews and guidelines, PubEvi reads the reference list the publisher deposited with Crossref. It removes a citation when the reference clearly names a different paper, and it notes when the reference list labels the paper as retracted.</li>
+      <li><b>PubMed: what kind of paper it is.</b> PubMed publication types identify randomized trials among the retracted papers and meta-analyses, systematic reviews and guidelines among the citing works <a href="#ref-nlm" class="cn">[2]</a>.</li>
+    </ul>
+    <h4>Open code and nightly updates</h4>
+    <p>GitHub is a website where software is stored and shared. It keeps every version of a program, records who changed what and when, and can run programs automatically on a schedule. PubEvi uses it in three ways: it holds the code that builds the site, it runs the nightly update that gathers new retractions and citations, and it keeps a public record of every update and every change, so the process can be checked rather than taken on trust.</p>
+    <p>All of PubEvi's code is public on GitHub at <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">github.com/ObMD2/pubevi</a>, so anyone can see exactly how the data are collected, checked and shown. An automatic job runs there every night at 04:23 UTC: it downloads the Retraction Watch file, looks up citations in OpenAlex, checks reference lists with Crossref and publication types in PubMed, and then publishes the updated site. Each night's run and its log are listed under <a href="https://github.com/ObMD2/pubevi/actions" target="_blank" rel="noopener">Actions</a>, and every change to the code is listed under <a href="https://github.com/ObMD2/pubevi/commits/main" target="_blank" rel="noopener">Commits</a>. If the new Retraction Watch file looks broken, the job stops and the site keeps the previous day's data.</p>
+    <h4>How to cite PubEvi</h4>
+    <p>Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Zenodo. 2026. <a href="https://doi.org/10.5281/zenodo.24869648" target="_blank" rel="noopener">doi:10.5281/zenodo.24869648</a>. This DOI always points to the latest archived version of PubEvi's code; each release also has its own DOI on Zenodo. The code is open under the MIT license.</p>
+    <h4>Reasons</h4>
+    <p>The reasons shown are the ones Retraction Watch recorded for each notice, in its own words. This tool does not assign its own labels and does not rank authors. A retraction does not by itself mean misconduct: papers are also retracted for honest error, publisher mistakes and duplicate publication. Read the retraction notice before drawing conclusions about any paper or author.</p>
+    <h4>Authors, ORCID and institutions</h4>
+    <p>Author names and institutions are those recorded by Retraction Watch. Clicking an author's name finds every record with that name, which can include different people who share it. ORCID iDs are not in the Retraction Watch file; they come from OpenAlex, which links a paper's authors to their ORCID records. An ORCID search finds only the retracted papers that OpenAlex has linked to that ORCID, so it can miss some.</p>
+    <h4>Links you can share</h4>
+    <p>Every search is saved in the page address, as in PubMed. Copy the address, or use "Copy link to this search," and anyone who opens it sees the same search. For example, <a href="./?author=Mol&amp;subject=Medicine%20-%20Obstetrics%2FGynecology">./?author=Mol&amp;subject=Medicine - Obstetrics/Gynecology</a>. The address can hold q (title, journal, DOI or PMID), author, orcid, institution, journal, subject, reason, type, country, from, to, rct=1, cited=1 and view.</p>
+    <h4>Reviews and guidelines that cite retracted papers</h4>
+    <p>For every retracted paper that OpenAlex can identify, the tool searches OpenAlex for citing works whose titles mark them as a meta-analysis, systematic review, guideline, consensus statement, practice bulletin, committee opinion, position statement, set of recommendations, consult series, practice advisory, clinical practice update, clinical consensus or scientific impact paper. When the citing work is in PubMed, its PubMed publication type is used to classify it. Each retracted paper's citation list is refreshed at least once a week.</p>
+    <p>Narrative reviews are found separately: these are works that OpenAlex or PubMed classes as reviews but that are not meta-analyses, systematic reviews or guidelines. They appear under Type, "Narrative review", and are kept out of the headline counts, which cover evidence syntheses and guidelines only.</p>
+    <p>Every retracted paper's page also shows how many works of any type cite it in OpenAlex, including original studies, case reports, letters and commentaries, with a link to the full list in OpenAlex. Those works are not checked or classified by PubEvi.</p>
+    <p>Each retracted paper a review or guideline cites is placed in one of three groups. <b>Marked as retracted</b>: the review's own reference list labels the paper as retracted, for example "RETRACTED:" or "This article has been retracted", as happens when a meta-analysis lists a retracted trial among the studies it excluded; this is correct practice and is not counted as a problem. <b>Cited after the retraction, not marked</b>: the review appeared after the paper was retracted and its reference list gives no sign of it, so the authors could have known. <b>Retracted later</b>: the paper was retracted after the review was published, so the authors could not have known, but the review's conclusions may still need to be checked. The mark is read from the reference list the publisher deposits with Crossref. A retracted study that a review excluded without labeling it in the reference list still appears as not marked, so open the review before drawing conclusions. OpenAlex does not capture every citation, so a missing entry does not prove that a review is free of retracted work.</p>
+    <p>Each citation is checked against the reference list the publisher deposited with Crossref. When a reference carries the retracted paper's DOI but its own title names a different paper, the link was made in error, and the citation is removed. When the publisher deposited no reference list, the citation is kept.</p>
+    <p>The reason for each retraction comes from Retraction Watch and is grouped as: data or results not reliable (fabrication, falsification, paper mills, errors in data or analysis); duplication or plagiarism; ethics, peer review, authorship or other; and out of date or replaced. The last group covers older versions withdrawn when a review was updated, such as Cochrane reviews and retired society guidelines. Those versions say nothing about the integrity of the data, so they are left out of the counts unless you choose them.</p>
+    <p>Reviews that cite a paper under an expression of concern are listed separately, under "Notice", and are never added to the retraction counts. A paper that was later retracted counts only as retracted. Retraction Watch does not aim to record every expression of concern, so this list is less complete than the list of retractions <a href="#ref-rwguide" class="cn">[15]</a>.</p>
+    <h4>All papers that cite retracted papers</h4>
+    <p>The tab "All papers citing them" lists every paper whose reference list in OpenAlex includes a retracted paper, not only reviews and guidelines: original research, case reports, letters, book chapters and the rest. Retraction notices, errata and corrections are left out. Papers under an expression of concern are not part of this list. The list is collected over several nights and then refreshed about once a month, so a citation made in the last few weeks may not be in it yet. Unlike the reviews and guidelines, these citations are not checked against the publisher's reference list, so a wrong DOI in a reference can occasionally link a paper to a retracted paper it never cited. "Check one paper" looks up a single paper's reference list in OpenAlex at the moment you ask.</p>
+    <h4>Randomized trials</h4>
+    <p>A retracted paper is marked as a randomized trial when PubMed gives it the publication type "Randomized Controlled Trial." Papers not in PubMed cannot be marked.</p>
+    <h4>Reference check</h4>
+    <p>The checker finds DOIs and PMIDs in each line and matches them to the database. For lines without either, it looks for the exact title of a retracted paper inside the line. Titles that differ in wording will be missed, so a DOI or PMID gives the most reliable result. A reference that is not found is not in the Retraction Watch database; it may still have a notice that Retraction Watch has not yet recorded.</p>
+    <h4>Limits</h4>
+    <p>PubEvi is for education and research reference only. It is never medical or legal advice. Read the notice itself before drawing conclusions about any paper or author. More sources are on the <a href="evidence.html">sources page</a>.</p>
+
+    <h3 id="ab-who">Who made PubEvi</h3>
+    <p>PubEvi was created by Amos Grünebaum, MD, Professor of Obstetrics and Gynecology and Maternal-Fetal Medicine at the Zucker School of Medicine at Hofstra/Northwell and Senior Ethics Consultant at Northwell Health. In more than 50 years of practice he has delivered over 10,000 babies, and he was the first obstetrician to publish on large language models in medicine <a href="#ref-grunebaum" class="cn">[20]</a>. He built PubEvi so that clinicians, editors and reviewers can check in seconds whether the evidence they rely on is still standing. PubEvi is free and its data are open.</p>
+    <p><b>Contact:</b> <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Please write to report an error, such as a wrong citation link or a missing retraction, or with questions and suggestions.</p>
+
+    <h3 id="ab-src">Sources</h3>
+    <ol class="refs">
+      <li id="ref-cope">Committee on Publication Ethics. Retraction guidelines, version 3. September 2025. <a href="https://publicationethics.org/guidance/guideline/retraction-guidelines" rel="noopener">publicationethics.org</a></li>
+      <li id="ref-nlm">National Library of Medicine. Errata, retractions, and other linked citations in PubMed. Reviewed February 2026. <a href="https://www.nlm.nih.gov/bsd/policy/errata.html" rel="noopener">nlm.nih.gov</a></li>
+      <li id="ref-hwang">Hwang SY, Yon DK, Lee SW, et al. Causes for retraction in the biomedical literature: a systematic review of studies of retraction notices. J Korean Med Sci. 2023;38(41):e333. <a href="https://doi.org/10.3346/jkms.2023.38.e333" rel="noopener">doi:10.3346/jkms.2023.38.e333</a></li>
+      <li id="ref-sebo">Sebo P. Retracted publications in medical journals: a cross-sectional, cross-disciplinary analysis. Swiss Med Wkly. 2026;156:4685. <a href="https://doi.org/10.57187/4685" rel="noopener">doi:10.57187/4685</a></li>
+      <li id="ref-ori">Office of Research Integrity, US Department of Health and Human Services. Definition of research misconduct (42 CFR Part 93). <a href="https://ori.hhs.gov/definition-research-misconduct" rel="noopener">ori.hhs.gov/definition-research-misconduct</a>. Accessed December 2026.</li>
+      <li id="ref-rwreasons">Retraction Watch Database user guide, Appendix B: reasons. New York: The Center for Scientific Integrity. <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons" rel="noopener">retractionwatch.com</a>. Accessed December 2026.</li>
+      <li id="ref-icmje">International Committee of Medical Journal Editors. Recommendations: Scientific misconduct, expressions of concern, and retraction. <a href="https://www.icmje.org/recommendations/browse/publishing-and-editorial-issues/scientific-misconduct-expressions-of-concern-and-retraction.html" rel="noopener">icmje.org</a></li>
+      <li id="ref-rwchanges">Retraction Watch Database user guide, Appendix D: changes. <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-d-changes/" rel="noopener">retractionwatch.com</a></li>
+      <li id="ref-icmjecorr">International Committee of Medical Journal Editors. Recommendations: Corrections, retractions, republications and version control. <a href="https://www.icmje.org/recommendations/browse/publishing-and-editorial-issues/corrections-and-version-control.html" rel="noopener">icmje.org</a>. Accessed December 2026.</li>
+      <li id="ref-copeinst">Wager E, Kleinert S; Committee on Publication Ethics (COPE). Cooperation between research institutions and journals on research integrity cases: guidance from the Committee on Publication Ethics (COPE). Maturitas. 2012;72(2):165-9. <a href="https://doi.org/10.1016/j.maturitas.2012.03.011" rel="noopener">doi:10.1016/j.maturitas.2012.03.011</a></li>
+      <li id="ref-clue">Wager E, Kleinert S; CLUE Working Group. Cooperation &amp; Liaison between Universities &amp; Editors (CLUE): recommendations on best practice. Res Integr Peer Rev. 2021;6(1):6. <a href="https://doi.org/10.1186/s41073-021-00109-3" rel="noopener">doi:10.1186/s41073-021-00109-3</a></li>
+      <li id="ref-copecore">Committee on Publication Ethics. Core practices: allegations of misconduct. <a href="https://publicationethics.org/core-practices" rel="noopener">publicationethics.org/core-practices</a>. Accessed December 2026.</li>
+      <li id="ref-copefab">COPE Council. COPE flowcharts and infographics: fabricated data in a published article. Version 1, April 2023. <a href="https://doi.org/10.24318/cope.2019.2.4" rel="noopener">doi:10.24318/cope.2019.2.4</a></li>
+      <li id="ref-vitality">Xu C, Fan S, Tian Y, et al. Investigating the impact of trial retractions on the healthcare evidence ecosystem (VITALITY Study I): retrospective cohort study. BMJ. 2025;389:e082068. <a href="https://doi.org/10.1136/bmj-2024-082068" rel="noopener">doi:10.1136/bmj-2024-082068</a></li>
+      <li id="ref-rwguide">The Retraction Watch Database [Internet]. New York: The Center for Scientific Integrity. 2018. ISSN 2692-4579. User guide. <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" rel="noopener">retractionwatch.com</a></li>
+      <li id="ref-franceschini">Franceschini F, Maisano D, Mastrogiacomo L. Errors in DOI indexing by bibliometric databases. Scientometrics. 2015;102(3):2181-6. <a href="https://doi.org/10.1007/s11192-014-1503-4" rel="noopener">doi:10.1007/s11192-014-1503-4</a></li>
+      <li id="ref-cioffi">Cioffi A, Coppini S, Massari A, et al. Identifying and correcting invalid citations due to DOI errors in Crossref data. Scientometrics. 2022;127(6):3593-612. <a href="https://doi.org/10.1007/s11192-022-04367-w" rel="noopener">doi:10.1007/s11192-022-04367-w</a></li>
+      <li id="ref-crossref">Hendricks G, Lammey R, Ofiesh L, Bilder G, Pentz E. News: Crossref and Retraction Watch. Crossref blog. 12 September 2023. <a href="https://doi.org/10.13003/c23rw1d9" rel="noopener">doi:10.13003/c23rw1d9</a></li>
+      <li id="ref-openalex">Priem J, Piwowar H, Orr R. OpenAlex: a fully-open index of scholarly works, authors, venues, institutions, and concepts. arXiv. 2022. <a href="https://doi.org/10.48550/arXiv.2205.01833" rel="noopener">doi:10.48550/arXiv.2205.01833</a></li>
+      <li id="ref-grunebaum">Grünebaum A, Chervenak J, Pollet SL, Katz A, Chervenak FA. The exciting potential for ChatGPT in obstetrics and gynecology. Am J Obstet Gynecol. 2023;228(6):696-705. <a href="https://doi.org/10.1016/j.ajog.2023.03.009" rel="noopener">doi:10.1016/j.ajog.2023.03.009</a></li>
+    </ol>
+</section></div>
+</main>
+<footer>
+  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
+</footer>
+
+</body>
+</html>
