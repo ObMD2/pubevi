@@ -339,6 +339,9 @@ table:has(#a-rows){border-spacing:0 10px}
 .pick button:hover{border-color:var(--violet)}
 .pick button small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .empty .btn{margin-top:10px}
+.factions{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin-top:4px}
+.factions .btn{min-width:140px}
+.count b.big{font-size:17px;color:var(--ink)}
 #a-check-out .citer{background:#FBFAFF}
 #a-more{display:flex;justify-content:center;margin:8px 0 0}
 .others{margin:34px 0 0;padding:24px 0 0;border-top:2px solid var(--line)}
@@ -580,7 +583,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label class="chk"><input type="checkbox" id="a-after"> Cited after the retraction, not marked</label>
       <label class="chk"><input type="checkbox" id="a-rct"> Cites a retracted randomized trial</label>
 
-      <button type="button" class="linkbtn" id="a-clear" style="justify-self:start">Clear all</button>
+      <div class="factions"><button type="button" class="btn primary" id="a-go">Filter</button><button type="button" class="linkbtn" id="a-clear">Clear all</button></div>
     </form>
     <div id="a-rec"></div>
     <div class="listwrap">
@@ -619,7 +622,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <label>Published from<select id="g-from"></select></label>
       <label class="chk"><input type="checkbox" id="g-after"> <span id="g-after-l">Cited after the retraction, not marked</span></label>
       <label class="chk"><input type="checkbox" id="g-rct"> <span id="g-rct-l">Cites a retracted randomized trial</span></label>
-      <button type="button" class="linkbtn" id="g-clear" style="justify-self:start">Clear all</button>
+      <div class="factions"><button type="button" class="btn primary" id="g-go">Filter</button><button type="button" class="linkbtn" id="g-clear">Clear all</button></div>
     </form>
     <div class="listwrap">
       <table>
@@ -967,6 +970,9 @@ footer a{color:#DAD6FF;text-decoration:underline}
       if (id==='a-onlyrev' && $('a-onlyrev').checked) $('a-norev').checked = false;
       clearTimeout(at); at = setTimeout(aapply, /^a-(q|journal|rjournal)$/.test(id) ? 300 : 0); }); });
     $('a-clear').onclick = function(){ clearA(); aapply(); };
+    // Filter: apply now, go through the whole list so the count is exact, and bring the count into view
+    $('a-go').onclick = function(){ aapply(true); window.scrollTo({top:$('a-count').getBoundingClientRect().top + window.scrollY - 90, behavior:'smooth'}); };
+    $('g-go').onclick = function(){ gpage = 0; gapply(); window.scrollTo({top:$('g-count').getBoundingClientRect().top + window.scrollY - 90, behavior:'smooth'}); };
     $('a-csv').onclick = acsv;
     $('a-link').onclick = function(){ copyLink(this); };
     $('a-rows').addEventListener('click', gClick);
@@ -1760,7 +1766,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     return true;
   }
   function aselfSplit(m){
-    var o = {not:0, self:0};
+    if (m._split) return m._split;
+    var o = m._split = {not:0, self:0};
     Object.keys(m.facet||{}).forEach(function(k){ var fl = +k.split(',')[3]; if (fl & ABIT.replaced) return; if (fl & ABIT.self) o.self += m.facet[k]; else o.not += m.facet[k]; });
     return o;
   }
@@ -1791,14 +1798,15 @@ footer a{color:#DAD6FF;text-decoration:underline}
     if (f.q){ var h = (r[1]+' '+file.journals[r[3]]+' '+r[6]+' '+r[7]).toLowerCase(); if (h.indexOf(f.q.replace(/^https?:\/\/(dx\.)?doi\.org\//,''))<0) return false; }
     return true;
   }
-  function aapply(){
+  function aactive(f){ return !!(f.q || f.field!=='' || f.type!=='' || f.rsubj || f.from || f.to || f.why!=='' || f.norev || f.onlyrev || f.after || f.rct || f.self!=='' || f.journal || f.rjournal || f.rec || f.sset); }
+  function aapply(full){
     if (!AM){ if ($('t-all').getAttribute('aria-selected')==='true') ainit(); syncURL(); return; }
     ASEQ++; AMATCH = []; ASCAN = 0; APAGE = 0;
     var f = aflt(); arecBanner(); scopeShow('a-scope');
     fcount('a', [f.q, f.field, f.type, f.rsubj, f.from, f.to, f.why, f.norev, f.onlyrev, f.after, f.rct, f.self, f.journal, f.rjournal]);
     ATOTAL = afacetTotal(f);
     syncURL();
-    afill(ASEQ, !!f.rec || !!f.sset);
+    afill(ASEQ, !!full || !!f.rec || !!f.sset);
   }
   function afileInRange(fi, f){
     var x = AM.files[fi];
@@ -1833,17 +1841,22 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function arender(){
     var known = ATOTAL !== null || ASCAN >= AM.files.length, total = ATOTAL !== null ? ATOTAL : AMATCH.length;
     var s = AMATCH.slice(APAGE*APER, (APAGE+1)*APER);
-    if (known) $('a-count').textContent = n(total)+' citing paper'+(total===1?'':'s')+' shown, newest first';
+    var fa = aactive(aflt()), base = aselfSplit(AM).not;
+    if (known) $('a-count').innerHTML = fa
+      ? '<b class="big">'+n(total)+'</b> paper'+(total===1?'':'s')+' match'+(total===1?'es':'')+' these filters'+(total<=base?' (of '+n(base)+' citing papers)':'')+', newest first'
+      : n(total)+' citing paper'+(total===1?'':'s')+', newest first';
     else {
       var last = AM.files[Math.max(0, ASCAN-1)];
-      $('a-count').textContent = n(AMATCH.length)+' found so far, newest first (searched papers published back to '+(last && last.oldest ? last.oldest.slice(0,4) : '')+')'+(ABUSY?'…':'');
+      $('a-count').innerHTML = ABUSY
+        ? 'Counting… <b class="big">'+n(AMATCH.length)+'</b> found so far (searched papers published back to '+(last && last.oldest ? last.oldest.slice(0,4) : '')+')'
+        : '<b class="big">'+n(AMATCH.length)+'</b> found so far in papers published back to '+(last && last.oldest ? last.oldest.slice(0,4) : '')+'. Press <b>Filter</b> or the button below for the exact count.';
     }
     $('a-rows').innerHTML = s.length ? s.map(arow).join('') : '<tr><td colspan="3"><div class="empty">'+(ABUSY?'Loading…':'No citing papers match these filters.')+'</div></td></tr>';
     var pages = known ? Math.max(1, Math.ceil(total/APER)) : 0;
     var hasNext = known ? APAGE < pages-1 : true;
     $('a-pager').innerHTML = (APAGE>0 || hasNext) ? '<button class="btn" data-d="-1"'+(APAGE===0?' disabled':'')+'>Previous</button><span class="count" style="margin:0">Page '+(APAGE+1)+(known?' of '+n(pages):'')+'</span><button class="btn" data-d="1"'+(!hasNext||ABUSY?' disabled':'')+'>Next</button>' : '';
     $('a-pager').onclick = function(e){ var b=e.target.closest('button[data-d]'); if(!b||b.disabled) return; APAGE += +b.dataset.d; window.scrollTo({top:$('a-count').offsetTop-20}); afill(ASEQ); arender(); };
-    $('a-more').innerHTML = (!known && !ABUSY) ? '<button type="button" class="btn small" id="a-all">Search the whole list (loads more data)</button>' : '';
+    $('a-more').innerHTML = (!known && !ABUSY) ? '<button type="button" class="btn small" id="a-all">Count all matches (searches the whole list)</button>' : '';
     if ($('a-all')) $('a-all').onclick = function(){ afill(ASEQ, true); };
   }
   function acsv(){
@@ -1978,7 +1991,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     syncURL();
     scopeShow('g-scope');
     fcount('g', [q, k, $('g-journal').value.trim(), jin, nt, why, sj, $('g-from').selectedIndex>0, af, rc]);
-    $('g-count').textContent = n(gview.length)+' review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
+    $('g-count').innerHTML = '<b class="big">'+n(gview.length)+'</b> review'+(gview.length===1?'':'s')+' and guideline'+(gview.length===1?'':'s')+' shown, newest first';
     grender();
   }
   function grender(){
