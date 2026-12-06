@@ -339,6 +339,13 @@ table:has(#a-rows){border-spacing:0 10px}
 .pick button:hover{border-color:var(--violet)}
 .pick button small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .empty .btn{margin-top:10px}
+.spec{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:5px 12px;align-items:center;font-size:13.5px;margin-top:12px}
+.spec .nm{text-align:right;color:var(--ink)}
+.spec .bw{display:flex;align-items:center;gap:8px;min-width:0}
+.spec .bar{height:14px;background:#B4B2A9;border-radius:0 4px 4px 0;flex:none}
+.spec .v{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.spec .me .bar{background:var(--violet)}
+.spec .me.nm,.spec .me .v{color:var(--violet);font-weight:700}
 .factions{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin-top:4px}
 .factions .btn{min-width:140px}
 .count b.big{font-size:17px;color:var(--ink)}
@@ -870,6 +877,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
       stat(ret.filter(isSR).length, 'meta-analyses and systematic reviews retracted overall', 'sr') +
+      '<li class="stat"><span class="n">'+SPEC.length+'</span><span class="l">medical specialties: retractions as a % of each specialty\'s publications</span><button type="button" data-go="spec">Show</button></li>' +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
       stat(after, 'of them published after the paper they cite was retracted', 'after') +
       (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '') +
@@ -887,6 +895,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       else if (a==='allcite'){ clearA(); tab('t-all'); aapply(); to($('t-all')); }
       else if (a==='allself'){ clearA(); $('a-self').value = 'only'; tab('t-all'); aapply(); to($('t-all')); }
       else if (a==='rct'){ clearF(); $('f-rct').checked = true; tab('t-search'); apply(); to($('t-search')); }
+      else if (a==='spec'){ showSpec(); }
       else if (a==='trends'){ tab('t-trends'); trends(); to($('t-trends')); }
       else if (a==='cite'){ clearG(); tab('t-cite'); gapply(); to($('t-cite')); }
       else if (a==='after'){ clearG(); $('g-after').checked=true; tab('t-cite'); gapply(); to($('t-cite')); }
@@ -1604,6 +1613,21 @@ footer a{color:#DAD6FF;text-decoration:underline}
       el.innerHTML = n(e[1])+' work'+(e[1]===1?'':'s')+' of any type in OpenAlex (original studies, case reports, letters, reviews and others)'+
         (e[1] ? (x[8]===RET ? btn : '<br>')+' <a href="https://openalex.org/works?filter=cites:'+encodeURIComponent(e[0])+'" target="_blank" rel="noopener" style="font-size:13px">or on OpenAlex</a>' : '');
     });
+  }
+  // retractions by medical specialty, as a share of each specialty's publications (OpenAlex primary subfield in medicine,
+  // articles and reviews, all years; retracted = in the Retraction Watch database or flagged retracted by OpenAlex). Counted December 6, 2026.
+  var SPEC = [["Anesthesiology and pain",542,497362],["Oncology",1813,1900656],["Hepatology",451,554586],["Complementary and alternative medicine",489,608408],["Critical care",291,364591],["Pharmacology",370,505613],["Reproductive medicine",369,507570],["Rheumatology",428,600162],["Orthopedics and sports medicine",600,850957],["Health informatics",59,90341],["Obstetrics and gynecology",424,655594],["Neurology",1002,1625773],["Nephrology",391,637572],["Rehabilitation",89,148765],["Surgery",1874,3340362],["Radiology and nuclear medicine",458,875792],["Cardiology",1225,2396464],["Endocrinology and diabetes",644,1327395],["Pulmonary medicine",615,1297725],["Physiology",337,732661],["Otorhinolaryngology (ENT)",151,333511],["Dermatology",306,706393],["Biochemistry (medical)",62,155567],["Urology",228,587720],["Immunology and allergy",72,189687],["Psychiatry",299,809876],["Hematology",401,1099574],["Ophthalmology",350,1013585],["Transplantation",33,100781],["Pediatrics and perinatology",292,907099],["Gastroenterology",250,780487],["Pathology",118,390724],["Microbiology (medical)",57,204907],["Infectious diseases",527,1919175],["Family practice",33,120198],["Epidemiology",293,1089613],["Emergency medicine",81,343782],["Geriatrics",54,238460],["Clinical genetics",38,177809],["Public health",635,3172497],["Internal medicine",46,318876],["Anatomy",4,129143]], SPECDATE = 'December 6, 2026';
+  function showSpec(){
+    var max = SPEC.reduce(function(m, r){ return Math.max(m, r[1]/r[2]); }, 0), tr = 0, tt = 0;
+    SPEC.forEach(function(r){ tr += r[1]; tt += r[2]; });
+    $('dlg-title').textContent = 'Retractions by medical specialty';
+    $('dlg-co').textContent = 'Retracted papers as a % of all publications in each of '+SPEC.length+' medical specialties. All together: '+(100*tr/tt).toFixed(3)+'% ('+n(tr)+' of '+n(tt)+').';
+    $('dlg-b').innerHTML = '<div class="spec">'+SPEC.map(function(r){
+      var p = r[1]/r[2], me = r[0]==='Obstetrics and gynecology' ? ' me' : '';
+      return '<span class="nm'+me+'">'+esc(r[0])+'</span><span class="bw'+me+'"><span class="bar" style="width:'+(70*p/max).toFixed(1)+'%"></span><span class="v">'+(100*p).toFixed(3)+'% ('+n(r[1])+' of '+n(r[2])+')</span></span>';
+    }).join('')+'</div>'+
+    '<p class="note">Specialty is the main subject OpenAlex gives each paper; articles and reviews, all years. A paper counts as retracted when it is in the Retraction Watch database or OpenAlex marks it retracted. Retraction Watch often gives one paper several subjects, so its subject counts, used in Search retractions, are higher than these. Counted '+SPECDATE+'.</p>';
+    $('dlg').showModal();
   }
   function open(x){
     if (!x) return;
