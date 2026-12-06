@@ -1032,6 +1032,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     apply(); gapply(); trends();
     if (q.get('id') && BYID[q.get('id')]) open(BYID[q.get('id')]);
     if (/^[a-z]+$/.test(q.get('go')||'')) goAct(q.get('go'));
+    if (q.get('chart')==='retractions-by-specialty') showSpec();
     if (goPend){ goAct(goPend); goPend = ''; }
   }
   var recentOnly = '', URLREADY = false, goPend = '', goAct = function(a){ goPend = a; };   // a task clicked before the data has loaded runs once it has
@@ -1626,8 +1627,14 @@ footer a{color:#DAD6FF;text-decoration:underline}
       var p = r[1]/r[2], me = r[0]==='Obstetrics and gynecology' ? ' me' : '';
       return '<span class="nm'+me+'">'+esc(r[0])+'</span><span class="bw'+me+'"><span class="bar" style="width:'+(70*p/max).toFixed(1)+'%"></span><span class="v">'+(100*p).toFixed(3)+'% ('+n(r[1])+' of '+n(r[2])+')</span></span>';
     }).join('')+'</div>'+
+    '<div class="links"><button type="button" class="btn small" id="spec-link">Copy link to this chart</button><a href="retractions-by-specialty.png" download="Retractions by medical specialty.png">Download image (PNG)</a></div>'+
     '<p class="note">Specialty is the main subject OpenAlex gives each paper; articles and reviews, all years. A paper counts as retracted when it is in the Retraction Watch database or OpenAlex marks it retracted. Retraction Watch often gives one paper several subjects, so its subject counts, used in Search retractions, are higher than these. Counted '+SPECDATE+'.</p>';
     $('dlg').showModal();
+    // the chart has its own address while it is open, so the address bar can be shared too
+    try { history.replaceState(null, '', location.pathname + '?chart=retractions-by-specialty'); } catch(e){}
+    $('spec-link').onclick = function(){ var b = this, u = location.origin + location.pathname + '?chart=retractions-by-specialty';
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ b.textContent = 'Link copied'; }, function(){ b.textContent = u; }); };
+    $('dlg').addEventListener('close', function(){ syncURL(); }, {once:true});
   }
   function open(x){
     if (!x) return;
