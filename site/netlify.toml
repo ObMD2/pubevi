@@ -17,6 +17,13 @@
   status = 200
   force = true
 
+# PubEvi in numbers, at its own address (same page, shown in numbers mode)
+[[redirects]]
+  from = "/numbers"
+  to = "/index.html"
+  status = 200
+  force = true
+
 # one address only: the Netlify subdomain forwards to pubevi.com, keeping the path and the search
 [[redirects]]
   from = "https://pubevi.netlify.app/*"

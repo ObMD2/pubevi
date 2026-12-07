@@ -476,10 +476,28 @@ body{background:#fff}
 @media (max-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:8px 6px;font-size:13px;white-space:normal}}
 @media print{.hero{border:0}}
+
+/* key numbers line (home) and the numbers page */
+#stats,.numshead,.numsback{display:none}
+.trust{flex-wrap:wrap;gap:4px 8px;max-width:900px;margin-left:auto;margin-right:auto}
+.trust .kn{all:unset;cursor:pointer;color:var(--muted);font-size:13.5px}
+.trust .kn b{color:var(--ink);font-weight:700}
+.trust .kn:hover{color:var(--violet)}
+.trust .kn:hover b{color:var(--violet)}
+.trust .kn:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
+.trust .dot{color:#A9B0C8}
+.trust .knall{font-weight:600;font-size:13.5px}
+body.nums .hero,body.nums .tabs,body.nums .panel,body.nums #searchbox,body.nums #one,body.nums .scope,body.nums .active{display:none!important}
+body.nums #stats{display:block;margin:12px 0 18px}
+body.nums .numshead{display:block;padding-top:40px}
+body.nums .numshead h1{margin:0;font-size:clamp(30px,4vw,42px)}
+body.nums .numshead .sub{color:var(--muted);margin:8px 0 0;font-size:16px}
+body.nums .numsback{display:block;margin:0 0 48px;font-size:14.5px}
 </style>
 </head>
 <body>
-<script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }</script>
+<script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }
+if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums'); var b2 = document.createElement('base'); b2.href = '/'; document.head.appendChild(b2); }</script>
 
 
 <header class="top">
@@ -515,7 +533,7 @@ body{background:#fff}
       <span class="advlinks"><a class="advlink" href="about.html#ab-tips">Search tips</a><button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Advanced search</button></span>
     </div>
     <div class="chips hq" id="quick" hidden></div>
-    <p class="trust"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every retraction in the Retraction Watch database, all fields, updated daily · free</p>
+    <p class="trust" id="keynums"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every retraction in the Retraction Watch database, all fields, updated daily · free</p>
     <nav class="tasks" aria-label="What do you want to do?">
       <div class="tgrid">
         <button type="button" class="task" data-task="paper" title="Does it cite retracted work? Enter a DOI, PMID or title">Check a paper</button>
@@ -537,7 +555,12 @@ body{background:#fff}
 </section>
 
 <div class="wrap">
+  <div class="numshead" id="numshead">
+    <h1>PubEvi in numbers</h1>
+    <p class="sub">Updated every night from the Retraction Watch database and OpenAlex. Every number links to the papers behind it. <span id="nums-date"></span></p>
+  </div>
   <ul class="stats" id="stats"></ul>
+  <p class="numsback" id="numsback"><a href="./">← Back to PubEvi search</a> · <a href="evidence.html">Where the data come from</a></p>
 
   <div class="tabs" role="tablist" aria-label="Views">
     <button role="tab" aria-selected="true" aria-controls="p-search" id="t-search">Search retractions</button>
@@ -743,7 +766,8 @@ body{background:#fff}
 (function(){
   'use strict';
   var SOLO = /^\/check-references\/?$/.test(location.pathname);
-  var p = SOLO ? '/' : location.pathname;
+  var NUMS = /^\/numbers\/?$/.test(location.pathname);
+  var p = (SOLO || NUMS) ? '/' : location.pathname;
   if (!p.endsWith('/')) p = /\.[a-z]+$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
   var DATA = p + 'data/';
   var $ = function(id){ return document.getElementById(id); };
@@ -945,8 +969,14 @@ body{background:#fff}
       (eocN ? stat(eocN, 'reviews and guidelines that cite a paper under an expression of concern, counted separately', 'eoc') : '') +
       '<li class="stat" id="stat-all"><span class="n">…</span><span class="l">papers with one or more retracted papers in their references (being counted, ready in a few hours)</span></li>';
     $('stats').addEventListener('click', function(e){
-      var b=e.target.closest('button'); if(!b) return; goAct(b.dataset.go);
+      var b=e.target.closest('button'); if(!b) return; if (NUMS){ location.href = '/?go=' + b.dataset.go; return; } goAct(b.dataset.go);
     });
+    if ($('nums-date')) $('nums-date').innerHTML = 'Database built <b>'+fd(M.built)+'</b>.';
+    var kn = function(v, l, go){ return '<button type="button" class="kn" data-go="'+go+'"><b>'+n(v)+'</b> '+l+'</button>'; };
+    $('keynums').innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      kn(ret.length, 'retracted papers', 'all') + '<span class="dot">·</span>' + kn(recent, 'in the last 30 days', 'recent') + '<span class="dot">·</span>' +
+      kn(shown.length, 'reviews and guidelines cite one', 'cite') + '<span class="dot" id="kn-all-dot" hidden>·</span><span id="kn-all"></span><span class="dot">·</span><a class="knall" href="numbers">All numbers →</a>';
+    $('keynums').addEventListener('click', function(e){ var b=e.target.closest('.kn'); if(b) goAct(b.dataset.go); });
     // one entry point for the stats Show buttons, the task cards on the home page and the ?go= links on the I want to… page
     goAct = function(a){
       var to = function(el, focus){ setTimeout(function(){ var y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({top:Math.max(0,y), behavior:'smooth'}); if (focus) try { focus.focus({preventScroll:true}); } catch(e){} }, 30); };
@@ -1080,6 +1110,7 @@ body{background:#fff}
       if (m && m.total_references && $('stat-refs')) $('stat-refs').querySelector('.n').textContent = n(m.total_references); }, pubsLive);
     ameta().then(function(m){ if (!m || !m.total) return;
       var sp = aselfSplit(m), grow = (m.progress||{}).searched < (m.progress||{}).of ? ' (count still growing)' : '';
+      $('kn-all').innerHTML = '<button type="button" class="kn" data-go="allcite"><b>'+n(sp.not)+'</b> papers cite one</button>'; $('kn-all-dot').hidden = false;
       $('stat-all').outerHTML = stat(sp.not, 'papers, not themselves retracted, with one or more retracted papers in their references'+grow, 'allcite') +
         stat(sp.self, 'papers that are themselves retracted and also cite a retracted paper'+grow, 'allself'); }).catch(function(){});
     $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
@@ -1087,6 +1118,10 @@ body{background:#fff}
     readURL(q);
     ADVOPEN = activeFilters().length > 0 && !/^(all|cite|check|trends|about)$/.test(q.get('view')||'') && !(activeFilters().length===1 && ($('f-subj').value || recentOnly));
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
+    if (NUMS){
+      document.title = 'PubEvi in numbers';
+      var cl2 = document.querySelector('link[rel="canonical"]'); if (cl2) cl2.href = 'https://pubevi.com/numbers';
+    }
     if (SOLO){
       tab('t-check');
       document.title = 'Check a reference list · PubEvi';
