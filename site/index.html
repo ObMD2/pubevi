@@ -332,6 +332,13 @@ table:has(#a-rows){border-spacing:0 10px}
 .ref .num{display:inline-block;min-width:26px;color:var(--muted);font-weight:700;font-size:12.5px}
 .ref.cor{border-left-color:#9AA3C0}
 .ref.oaf{border-left-color:var(--coral)}
+/* /check-references: the reference-list checker by itself */
+body.solo .nav, body.solo .eyebrow.live, body.solo .hero, body.solo #stats, body.solo .tabs, body.solo #one, body.solo .panel:not(#p-check){display:none!important}
+body.solo #p-check{display:block!important}
+body.solo main > .wrap{padding-top:28px}
+body.solo #list{font-size:30px!important;margin:0 0 6px!important}
+body.solo .solo-home{display:inline-block!important}
+.solo-home{display:none;margin-left:16px;color:#C9C3FF;font-weight:600;font-size:14px}
 .ref.vnone{border-left-color:var(--coral)}
 .ref.vdiff{border-left-color:var(--amber)}
 .ref.vgrey{border-left-color:#9AA3C0}
@@ -429,6 +436,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </style>
 </head>
 <body>
+<script>if (/^\/check-references\/?$/.test(location.pathname)) document.body.classList.add('solo');</script>
 <div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="about.html#ab-acc">How accurate is PubEvi?</a></div>
 
 
@@ -437,7 +445,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <div class="brandrow"><a class="brand" href="./" aria-label="PubEvi.com, home">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">PubEvi<span class="tld">.com</span></span>
-    </a><span class="eyebrow live">Live · updated every day · free</span></div>
+    </a><span class="eyebrow live">Live · updated every day · free</span><a class="solo-home" href="./">PubEvi home</a></div>
     <nav class="nav" aria-label="Main">
       <a href="./">Search</a>
       <a href="./?view=check-references">Check references</a>
@@ -566,6 +574,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </div>
     <h2 style="font-size:26px;margin:26px 0 4px" id="list">Or check a reference list</h2>
     <p class="count">Paste a reference list, a bibliography or a list of DOIs and PMIDs, one reference per line. Use this for a manuscript before you submit it, or when a paper is not in OpenAlex. PubEvi checks each reference for retractions and other notices and, unless you untick the box, that the paper exists and its details are right.</p>
+    <p class="note warn" id="c-caution" style="margin:6px 0 14px"><b>Automated check: it can make mistakes.</b> Verify every result in PubMed or on the journal's site, including references marked <i>Verified</i>, before you rely on them, change them or delete them. You remain responsible for every reference you submit.</p>
     <label for="refs" class="count" style="display:block;font-weight:600">References</label>
     <textarea id="refs" placeholder="1. Smith J, Jones K. Title of the paper. Journal. 2019;12:34-56. doi:10.1000/xyz123&#10;2. PMID: 12345678&#10;3. 10.1016/j.ajog.2020.01.001"></textarea>
     <label class="count" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0"><input type="checkbox" id="c-exist" checked style="margin-top:3px"> <span>Also check that each reference exists and its details are right (PubMed, Crossref, OpenAlex). Your browser sends each reference directly to these databases; PubEvi has no server and keeps nothing. Untick to keep the check entirely in your browser.</span></label>
@@ -693,7 +702,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
 <script>
 (function(){
   'use strict';
-  var p = location.pathname;
+  var SOLO = /^\/check-references\/?$/.test(location.pathname);
+  var p = SOLO ? '/' : location.pathname;
   if (!p.endsWith('/')) p = /\.[a-z]+$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
   var DATA = p + 'data/';
   var $ = function(id){ return document.getElementById(id); };
@@ -913,7 +923,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       else if (a==='after'){ clearG(); $('g-after').checked=true; tab('t-cite'); gapply(); to($('t-cite')); }
       else if (a==='eoc'){ clearG(); $('g-notice').value='eoc'; tab('t-cite'); gapply(); to($('t-cite')); }
       else if (a==='paper'){ tab('t-check'); to($('t-check'), $('a-check')); }
-      else if (a==='list'){ tab('t-check'); to($('list'), $('refs')); }
+      else if (a==='list'){ if (!SOLO){ location.href = 'check-references'; return; } tab('t-check'); $('refs').focus(); }
       else if (a==='search'){ tab('t-search'); window.scrollTo({top:0, behavior:'smooth'}); setTimeout(function(){ $('f-q').focus(); }, 30); }
       else if (a==='author') adv('f-author');
       else if (a==='orcid') adv('f-orcid');
@@ -1037,6 +1047,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
     readURL(q);
     ADVOPEN = activeFilters().length > 0 && !/^(all|cite|check|trends|about)$/.test(q.get('view')||'') && !(activeFilters().length===1 && ($('f-subj').value || recentOnly));
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
+    if (SOLO){
+      tab('t-check');
+      document.title = 'Check a reference list · PubEvi';
+      var cl = document.querySelector('link[rel="canonical"]'); if (cl) cl.href = 'https://pubevi.com/check-references';
+      $('list').textContent = 'Check a reference list';
+      setTimeout(function(){ try { $('refs').focus(); } catch(e){} }, 50);
+    }
     if (q.get('check')) tab('t-check');   // older links put the one-paper check under the citing-papers view
     if (q.get('view')==='about' && /^#(ab|ref)-[a-z]+$/.test(location.hash)){ var tgt = document.getElementById(location.hash.slice(1)); if (tgt) setTimeout(function(){ tgt.scrollIntoView(); }, 50); }
     showAdv();
@@ -1100,7 +1117,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   }
   function curTab(){ var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? t.id.slice(2) : 'search'; }
   function syncURL(){
-    if (!URLREADY) return;
+    if (!URLREADY || SOLO) return;
     var p = new URLSearchParams();
     var v = function(id){ return $(id).value.trim(); };
     var tb = curTab();
@@ -2069,6 +2086,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     R.forEach(function(x){ var t=norm(x[1]); if (t.length>=35) TITLES.push([t, x]); });
   }
   var CHK = null;
+  var CAUTION = '<b>Automated check: it can make mistakes.</b> Verify every result in PubMed or on the journal\'s site, including references marked <i>Verified</i>, before you rely on them, change them or delete them. A reference marked <i>Not found</i> or <i>Discrepancy</i> may still be correct, and one marked <i>Verified</i> may still be wrong. You remain responsible for every reference you submit. <a href="about.html#ab-acc">How accurate is PubEvi?</a>';
   function rwsum(){ var el = $('c-rwsum'); if (el && CHK) el.innerHTML = '<div class="stats" style="margin:8px 0 14px">'+stat(CHK.n,'references checked')+stat(CHK.hits,'retracted')+stat(CHK.eoc,'with an expression of concern')+stat(CHK.other,'with a correction or other notice')+'</div>'; }
   function checkRefs(){
     var txt = $('refs').value;
@@ -2100,7 +2118,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
         '</div>');
     });
     CHK = {n:lines.length, hits:hits, eoc:eoc, other:other};
-    $('c-sum').innerHTML = (vex ? '<p class="note warn" style="margin:8px 0 12px"><b>Automated check: it can be wrong.</b> A reference marked <i>Not found</i> or <i>Discrepancy</i> may still be correct. Before you change or delete a reference, look it up in PubMed or on the journal\'s site. <a href="about.html#ab-acc">How accurate is PubEvi?</a></p>' : '')+'<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
+    $('c-sum').innerHTML = '<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
     rwsum();
     var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No retraction notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
     $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No retraction notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
