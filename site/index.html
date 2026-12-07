@@ -5,7 +5,7 @@
 <script>if (/[?&]view=about\b/.test(location.search)) location.replace('about.html' + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://pubevi.com/">
-<meta name="theme-color" content="#0B1024">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="PubEvi.com">
 <meta property="og:title" content="PubEvi · Is the evidence still standing?">
 <meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and every paper that still cites retracted work, from original studies to meta-analyses and guidelines.">
@@ -428,11 +428,55 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .task{padding:7px 12px;font-size:13.5px}
 }
 @media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
+
+/* ===== light home (Dec 2026) ===== */
+body{background:#fff}
+.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.brand,.brand:hover,.brand-name{color:var(--ink)}
+.brand-name .tld{color:var(--violet)}
+.nav a{color:#3A4466}
+.nav a:hover{background:var(--bg);color:var(--ink)}
+.hero{background:#fff;color:var(--text);margin-top:0;padding-top:0;border-bottom:1px solid var(--line)}
+.hero::before{display:none}
+.hero .wrap{padding-top:56px;padding-bottom:44px}
+.hero-brand{display:inline-flex;align-items:center;gap:14px;margin:0;font-family:var(--display);font-size:clamp(40px,5.2vw,58px);font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1}
+.hero-brand .hmark{width:.95em;height:.95em}
+.hero h1.hero-brand span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.tagline{margin:10px 0 0;font-size:clamp(17px,2vw,21px);font-weight:500;color:var(--muted)}
+.hero .searchlab{display:none}
+.bigsearch{margin-top:34px}
+.bigsearch input{height:58px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;box-shadow:0 2px 10px rgba(11,16,36,.06)}
+.bigsearch input:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 4px var(--violet-soft)}
+.gobtn{height:44px;right:7px;border-radius:9px;background:var(--ink);box-shadow:none}
+.gobtn:hover{filter:none;background:#232B52}
+.gobtn:focus-visible{outline-color:var(--violet2)}
+.qpbtn{background:#fff;border-color:var(--line2);color:var(--ink2)}
+.qpbtn:hover,.qpbtn[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)}
+.advlink{color:var(--ink2)}
+.advlink:hover{color:var(--violet)}
+.chips.hq .chip{background:#fff;border-color:var(--line2);color:var(--ink2)}
+.chips.hq .chip:hover{border-color:var(--ink);color:var(--ink)}
+.chips.hq .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.trust{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;font-size:13.5px;color:var(--muted)}
+.trust svg{width:15px;height:15px;color:var(--mint)}
+.tasks{margin-top:24px}
+.task{color:var(--ink2);background:#fff;border:1px solid var(--line2);border-left:3px solid var(--violet);border-radius:6px;padding:8px 16px;font-size:14px}
+.task:hover,.task:focus-visible{background:var(--violet-soft);border-color:var(--violet)}
+.tasks-more{color:var(--violet);margin-top:16px}
+.hero .intro{color:var(--text);margin-top:40px;font-size:15.5px;max-width:700px}
+.hero .sub{color:var(--muted);font-size:15.5px}
+.fresh span{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.fresh b{color:var(--ink)}
+.loadbar{background:var(--line)}
+.stats{margin:28px 0 22px;box-shadow:none}
+.searching .hero .wrap{padding-top:24px;padding-bottom:24px}
+.searching .hero .hero-brand,.searching .trust{display:none}
+@media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:7px 12px;font-size:13.5px}}
+@media print{.hero{border:0}}
 </style>
 </head>
 <body>
 <script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }</script>
-<div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="about.html#ab-acc">How accurate is PubEvi?</a></div>
 
 
 <header class="top">
@@ -440,7 +484,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     <div class="brandrow"><a class="brand" href="./" aria-label="PubEvi.com, home">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">PubEvi<span class="tld">.com</span></span>
-    </a><span class="eyebrow live">Live · updated every day · free</span><a class="solo-home" href="./">PubEvi home</a></div>
+    </a><a class="solo-home" href="./">PubEvi home</a></div>
     <nav class="nav" aria-label="Main">
       <a href="./">Search</a>
       <a href="./?view=check-references">Check references</a>
@@ -454,9 +498,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
 <main>
 <section class="hero">
   <div class="wrap">
-    <h1 class="expand" aria-label="PubEvi: Published Evidence"><b>Pub</b>lished <b>Evi</b>dence</h1>
+    <h1 class="hero-brand" aria-label="PubEvi"><svg class="hmark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk2)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PubEvi</span></h1>
     <p class="tagline">Is the evidence still standing?</p>
-    <p class="searchlab" aria-hidden="true">Search retractions</p>
     <div class="bigsearch">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <label for="f-q" class="sr">Search retractions</label>
@@ -469,17 +512,13 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <span class="advlinks"><a class="advlink" href="about.html#ab-tips">Search tips</a><button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Advanced search</button></span>
     </div>
     <div class="chips hq" id="quick" hidden></div>
+    <p class="trust"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every retraction in the Retraction Watch database, all fields, updated daily · free</p>
     <nav class="tasks" aria-label="What do you want to do?">
       <div class="tgrid">
         <button type="button" class="task" data-task="paper" title="Does it cite retracted work? Enter a DOI, PMID or title">Check a paper</button>
         <button type="button" class="task" data-task="list" title="Paste a manuscript's references before you submit">Check references</button>
         <button type="button" class="task" data-task="author" title="Every retraction by a name or ORCID">Author</button>
         <button type="button" class="task" data-task="journal" title="Every retraction in one journal">Journal</button>
-        <button type="button" class="task" data-task="recent" title="Everything retracted in the last 30 days">Latest</button>
-        <button type="button" class="task" data-task="rct" title="Randomized trials that were retracted">Retracted trials</button>
-        <button type="button" class="task" data-task="cite" title="Meta-analyses and guidelines that cite retracted papers">Reviews citing retractions</button>
-        <button type="button" class="task" data-task="allcite" title="Papers, not themselves retracted, with a retracted paper in their references">Papers citing retractions</button>
-        <button type="button" class="task" data-task="trends" title="Retractions per year, reasons, journals and countries">Trends</button>
       </div>
       <a class="tasks-more" href="i-want-to.html">More: all 27 things you can do with PubEvi →</a>
     </nav>
