@@ -1,7 +1,7 @@
 # PubEvi
 
 A standalone site: every retracted paper in every field (Retraction Watch database via Crossref),
-a reference-list checker, and a tracker of meta-analyses, systematic reviews and guidelines that cite retracted papers
+a reference-list checker (retraction notices, plus live checks in PubMed, Crossref and OpenAlex that each reference exists and its details are right), and a tracker of meta-analyses, systematic reviews and guidelines that cite retracted papers
 (OpenAlex citations, PubMed publication types).
 
 ## How it updates
