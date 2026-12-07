@@ -436,7 +436,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
 </style>
 </head>
 <body>
-<script>if (/^\/check-references\/?$/.test(location.pathname)) document.body.classList.add('solo');</script>
+<script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }</script>
 <div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="about.html#ab-acc">How accurate is PubEvi?</a></div>
 
 
