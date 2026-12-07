@@ -12,12 +12,6 @@
 
 # the reference-list checker by itself, at its own address (same page, shown in solo mode)
 [[redirects]]
-  from = "/check-references/"
-  to = "/check-references"
-  status = 301
-  force = true
-
-[[redirects]]
   from = "/check-references"
   to = "/index.html"
   status = 200
