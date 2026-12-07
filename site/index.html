@@ -459,7 +459,9 @@ body{background:#fff}
 .chips.hq .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .trust{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;font-size:13.5px;color:var(--muted)}
 .trust svg{width:15px;height:15px;color:var(--mint)}
-.tasks{margin-top:24px}
+.tasks{margin-top:24px;max-width:880px}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.task{text-align:center;padding:8px 8px;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .task{color:var(--ink2);background:#fff;border:1px solid var(--line2);border-left:3px solid var(--violet);border-radius:6px;padding:8px 16px;font-size:14px}
 .task:hover,.task:focus-visible{background:var(--violet-soft);border-color:var(--violet)}
 .tasks-more{color:var(--violet);margin-top:16px}
@@ -471,7 +473,8 @@ body{background:#fff}
 .stats{margin:28px 0 22px;box-shadow:none}
 .searching .hero .wrap{padding-top:24px;padding-bottom:24px}
 .searching .hero .hero-brand,.searching .trust{display:none}
-@media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:7px 12px;font-size:13.5px}}
+@media (max-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:8px 6px;font-size:13px;white-space:normal}}
 @media print{.hero{border:0}}
 </style>
 </head>
@@ -519,6 +522,10 @@ body{background:#fff}
         <button type="button" class="task" data-task="list" title="Paste a manuscript's references before you submit">Check references</button>
         <button type="button" class="task" data-task="author" title="Every retraction by a name or ORCID">Author</button>
         <button type="button" class="task" data-task="journal" title="Every retraction in one journal">Journal</button>
+        <button type="button" class="task" data-task="recent" title="Everything retracted in the last 30 days">Latest retractions</button>
+        <button type="button" class="task" data-task="rct" title="Randomized trials that were retracted">Retracted trials</button>
+        <button type="button" class="task" data-task="cite" title="Meta-analyses and guidelines that cite retracted papers">Reviews citing retractions</button>
+        <button type="button" class="task" data-task="allcite" title="Papers, not themselves retracted, with a retracted paper in their references">Papers citing retractions</button>
       </div>
       <a class="tasks-more" href="i-want-to.html">More: all 27 things you can do with PubEvi →</a>
     </nav>

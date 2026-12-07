@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://pubevi.com/evidence.html">
-<meta name="theme-color" content="#0B1024">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="PubEvi.com">
 <meta property="og:title" content="PubEvi · Is the evidence still standing?">
 <meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and the meta-analyses and guidelines that still cite retracted work.">
@@ -227,10 +227,25 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .tabs button{flex:1 1 45%}
 }
 @media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
+
+/* ===== light design (Dec 2026) ===== */
+body{background:#fff}
+.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.brand,.brand:hover,.brand-name{color:var(--ink)}
+.brand-name .tld{color:var(--violet)}
+.nav a{color:#3A4466}
+.nav a:hover{background:var(--bg);color:var(--ink)}
+.hero{background:#fff;color:var(--text);margin-top:0;padding-top:0;border-bottom:1px solid var(--line)}
+.hero::before{display:none}
+.hero .wrap{padding-top:52px;padding-bottom:44px}
+.hero h1{color:var(--ink);font-size:clamp(34px,4.6vw,52px)}
+.hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.hero .sub{color:var(--muted);font-size:17px}
+.hero .eyebrow{color:var(--violet);background:var(--violet-soft);border-color:#D9D4FF}
+.hero .eyebrow::before{display:none}
 </style>
 </head>
 <body>
-<div class="aiwarn" role="note">PubEvi is automated and can make mistakes. Check the original notice and the paper before acting on anything you find here. <a href="about.html#ab-acc">How accurate is PubEvi?</a></div>
 
 
 <header class="top">
@@ -256,7 +271,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <p class="sub">The data behind PubEvi, and the published research on why retracted trials in reviews and guidelines matter.</p>
   <p style="margin-top:18px"><a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="./">Back to PubEvi</a></p>
 </div></section>
-<div class="wrap"><div class="about" style="margin:-70px auto 0;position:relative;z-index:2">
+<div class="wrap"><div class="about" style="margin:32px auto 0;position:relative;z-index:2">
   <h3>Why retracted papers in reviews and guidelines matter</h3>
   <p>In a 2025 BMJ cohort study of 1,330 retracted randomized trials, 847 systematic reviews had pooled at least one of them. When the retracted trials were removed and the meta-analyses rerun, the pooled effect changed direction in 8.4% and statistical significance in 16.0%. Reviews whose conclusions were distorted by retracted trials had been used in 157 guideline documents (reference 4).</p>
   <p>An earlier study followed 12 trial reports later retracted for misconduct. They had been cited in 68 systematic reviews, meta-analyses, narrative reviews, guidelines and trials. The authors judged that removing the retracted reports would likely change the findings of 13 guidelines or reviews, and only one citing publication had been reassessed two years after the misconduct was known (reference 5).</p>
