@@ -332,6 +332,17 @@ table:has(#a-rows){border-spacing:0 10px}
 .ref .num{display:inline-block;min-width:26px;color:var(--muted);font-weight:700;font-size:12.5px}
 .ref.cor{border-left-color:#9AA3C0}
 .ref.oaf{border-left-color:var(--coral)}
+.ref.vnone{border-left-color:var(--coral)}
+.ref.vdiff{border-left-color:var(--amber)}
+.ref.vgrey{border-left-color:#9AA3C0}
+.p-vok{background:var(--mint-soft);color:#0B7A59}
+.p-vdiff{background:var(--amber-soft);color:#A16207}
+.p-vnone{background:var(--coral);color:#fff}
+.p-wait{background:#EEF0F6;color:var(--muted)}
+.ref .vf{font-size:13px;color:var(--ink)}
+.ref .vf a{color:var(--violet)}
+.ref .vd{margin:2px 0 4px;padding-left:18px}
+.ref .vd li{margin:1px 0}
 .ref .t{font-weight:600;color:var(--ink)}
 .ref .t a{color:inherit}
 .pick{display:flex;flex-direction:column;gap:6px;margin:8px 0}
@@ -554,9 +565,10 @@ footer a{color:#DAD6FF;text-decoration:underline}
       <div id="a-check-out" aria-live="polite"></div>
     </div>
     <h2 style="font-size:26px;margin:26px 0 4px" id="list">Or check a reference list</h2>
-    <p class="count">Paste a reference list, a bibliography or a list of DOIs and PMIDs, one reference per line. Use this for a manuscript before you submit it, or when a paper is not in OpenAlex. The check runs in your browser; nothing you paste is sent anywhere.</p>
+    <p class="count">Paste a reference list, a bibliography or a list of DOIs and PMIDs, one reference per line. Use this for a manuscript before you submit it, or when a paper is not in OpenAlex. PubEvi checks each reference for retractions and other notices and, unless you untick the box, that the paper exists and its details are right.</p>
     <label for="refs" class="count" style="display:block;font-weight:600">References</label>
     <textarea id="refs" placeholder="1. Smith J, Jones K. Title of the paper. Journal. 2019;12:34-56. doi:10.1000/xyz123&#10;2. PMID: 12345678&#10;3. 10.1016/j.ajog.2020.01.001"></textarea>
+    <label class="count" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0"><input type="checkbox" id="c-exist" checked style="margin-top:3px"> <span>Also check that each reference exists and its details are right (PubMed, Crossref, OpenAlex). Your browser sends each reference directly to these databases; PubEvi has no server and keeps nothing. Untick to keep the check entirely in your browser.</span></label>
     <div class="row-actions">
       <button type="button" class="btn primary" id="c-run">Check references</button>
       <button type="button" class="btn" id="c-clear">Clear</button>
@@ -937,11 +949,11 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('f-nature').value = String(RET);
     var cc = {}; R.forEach(function(x){ x[5].forEach(function(k){ cc[k]=(cc[k]||0)+1; }); });
     Object.keys(cc).sort(function(a,b){ return M.countries[a]<M.countries[b]?-1:1; }).forEach(function(k){ if (M.countries[k] && M.countries[k]!=='Unknown') $('f-country').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.countries[k])+'</option>'); });
-    var ys = R.map(function(x){ return +x[9].slice(0,4); }).filter(Boolean), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+    var ys = R.map(function(x){ return +x[9].slice(0,4); }).filter(Boolean), y0=ys.reduce(function(a,b){ return b<a?b:a; }, Infinity), y1=ys.reduce(function(a,b){ return b>a?b:a; }, -Infinity);
     for (var y=y0; y<=y1; y++){ $('f-from').insertAdjacentHTML('beforeend','<option>'+y+'</option>'); $('f-to').insertAdjacentHTML('afterbegin','<option>'+y+'</option>'); }
     $('f-from').value=y0; $('f-to').value=y1;
     var gy = C.rows.map(function(c){ return +String(c[4]).slice(0,4); }).filter(Boolean);
-    var g0 = gy.length ? Math.min.apply(null, gy) : y0;
+    var g0 = gy.length ? gy.reduce(function(a,b){ return b<a?b:a; }, Infinity) : y0;
     for (var z=g0; z<=y1; z++) $('g-from').insertAdjacentHTML('beforeend','<option>'+z+'</option>');
     $('g-from').value = g0;
 
@@ -1009,7 +1021,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     $('dlg-x').onclick=function(){ $('dlg').close(); };
     $('dlg').addEventListener('click', function(e){ if(e.target===$('dlg')) $('dlg').close(); });
     $('c-run').onclick=checkRefs;
-    $('c-clear').onclick=function(){ $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
+    $('c-clear').onclick=function(){ ++VSEQ; $('refs').value=''; $('c-out').innerHTML=''; $('c-sum').innerHTML=''; };
     $('c-file').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(s){ $('refs').value=s; checkRefs(); }); };
 
     var pubsRow = function(v){ if (v && $('stat-pubs')) $('stat-pubs').innerHTML = '<span class="n">'+n(v)+'</span><span class="l">total publications (journal articles and reviews in every field, OpenAlex)</span>'; };
@@ -2056,12 +2068,14 @@ footer a{color:#DAD6FF;text-decoration:underline}
     TITLES = [];
     R.forEach(function(x){ var t=norm(x[1]); if (t.length>=35) TITLES.push([t, x]); });
   }
+  var CHK = null;
+  function rwsum(){ var el = $('c-rwsum'); if (el && CHK) el.innerHTML = '<div class="stats" style="margin:8px 0 14px">'+stat(CHK.n,'references checked')+stat(CHK.hits,'retracted')+stat(CHK.eoc,'with an expression of concern')+stat(CHK.other,'with a correction or other notice')+'</div>'; }
   function checkRefs(){
     var txt = $('refs').value;
     if (!txt.trim()){ $('c-sum').innerHTML='<p class="count">Paste at least one reference.</p>'; return; }
     if (!TITLES) buildTitles();
-    var lines = splitRefs(txt), out = [], hits = 0, eoc = 0, other = 0;
-    lines.forEach(function(line){
+    var lines = splitRefs(txt), out = [], hits = 0, eoc = 0, other = 0, rwl = [], vex = $('c-exist') && $('c-exist').checked;
+    lines.forEach(function(line, li){
       var found = [], how = '';
       var dois = (line.match(/10\.\d{4,9}\/[^\s"<>,;]+/gi)||[]).map(function(d){ return d.replace(/[.)\]]+$/,'').toLowerCase(); });
       dois.forEach(function(d){ (BYDOI[d]||[]).forEach(function(x){ found.push(x); }); });
@@ -2078,27 +2092,334 @@ footer a{color:#DAD6FF;text-decoration:underline}
       var kinds = found.map(function(x){ return M.natures[x[8]]; });
       var cls = kinds.indexOf('Retraction')>=0 ? 'hit' : kinds.indexOf('Expression of concern')>=0 ? 'eoc' : '';
       if (cls==='hit') hits++; else if (cls==='eoc') eoc++; else if (found.length) other++;
-      out.push('<div class="ref '+cls+'">'+(found.length ? found.map(function(x){ return naturePill(x[8]); }).join('') : '<span class="pill p-ok">No notice found</span>')+
+      rwl.push(found.length ? kinds.join('; ') : '');
+      out.push('<div class="ref '+cls+'" id="cr-'+li+'"><span class="num">'+(li+1)+'.</span>'+(found.length ? found.map(function(x){ return naturePill(x[8]); }).join('') : '<span class="pill p-ok">No notice found</span>')+(vex ? vpill('wait').replace('<span ', '<span id="cv-'+li+'" ') : '')+
         '<div class="src">'+esc(line.length>400?line.slice(0,397)+'…':line)+'</div>'+
         (found.length ? '<div class="m">'+found.map(function(x){ return 'Matched by '+how+': <button type="button" data-open="'+x[0]+'">'+esc(x[1])+'</button> ('+esc(M.natures[x[8]].toLowerCase())+' '+(x[9]?fd(x[9]):'')+')'; }).join('<br>')+'</div>' : '')+
+        (vex ? '<div class="m vf" id="cvd-'+li+'"></div>' : '')+
         '</div>');
     });
-    $('c-sum').innerHTML = '<div class="stats" style="margin:8px 0 14px">'+stat(lines.length,'references checked')+stat(hits,'retracted')+stat(eoc,'with an expression of concern')+stat(other,'with a correction or other notice')+'</div>';
+    CHK = {n:lines.length, hits:hits, eoc:eoc, other:other};
+    $('c-sum').innerHTML = '<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
+    rwsum();
     var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
-    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>';
+    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
     $('c-sum').scrollIntoView({behavior:'smooth', block:'start'});
+    if (vex) verifyAll(lines, rwl); else ++VSEQ;
   }
+
+  // ---------- does each reference exist? Live lookups from the browser: PubMed (PMIDs), Crossref, OpenAlex ----------
+  var MAILQ = 'mailto=PublishedEvidence@gmail.com', VSEQ = 0, VRES = [], PMC = {};
+  var VSTOP = {the:1,and:1,for:1,with:1,from:1,into:1,its:1,are:1,was:1,were:1,that:1,this:1,than:1,among:1,after:1,before:1,between:1,during:1,within:1,without:1,versus:1,vs:1,based:1};
+  function vwords(s){ return norm(s).split(' ').filter(function(w){ return w && (w.length > 2 || /^\d+$/.test(w)) && !VSTOP[w]; }); }
+  function overlap(title, line){
+    var tw = vwords(title); if (!tw.length) return 0;
+    var ls = {}; vwords(line).forEach(function(w){ ls[w] = 1; });
+    var k = 0; tw.forEach(function(w){ if (ls[w]) k++; });
+    return k / tw.length;
+  }
+  function throttle(max, gap){
+    var q = [], run = 0, last = 0, timer = null;
+    function next(){
+      if (run >= max || !q.length) return;
+      var wait = last + gap - Date.now();
+      if (wait > 0){ if (!timer) timer = setTimeout(function(){ timer = null; next(); }, wait); return; }
+      var j = q.shift(); run++; last = Date.now();
+      Promise.resolve().then(j.f).then(j.ok, j.no).then(function(){ run--; next(); });
+      next();
+    }
+    return function(f){ return new Promise(function(ok, no){ q.push({f:f, ok:ok, no:no}); next(); }); };
+  }
+  var T_CR = throttle(3, 360), T_NC = throttle(1, 400), T_OA = throttle(4, 120);
+  function jget(url, t, tries){
+    tries = tries || 0;
+    return t(function(){ return fetch(url).catch(function(e){ return {status:-1, ok:false, err:e}; }); }).then(function(r){
+      if (r.status === -1){ if (tries < 2) return new Promise(function(ok){ setTimeout(ok, 2000 * (tries + 1)); }).then(function(){ return jget(url, t, tries + 1); }); throw r.err; }
+      if (r.status === 404) return null;
+      if ((r.status === 429 || r.status >= 500) && tries < 2) return new Promise(function(ok){ setTimeout(ok, 1500 * (tries + 1)); }).then(function(){ return jget(url, t, tries + 1); });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  var CRSEL = 'select=DOI,title,author,issued,published-print,published-online,container-title,short-container-title,volume,page,article-number,type';
+  function fromCR(m){
+    if (!m) return null;
+    var ys = [];
+    ['issued','published-print','published-online'].forEach(function(k){ var d = m[k] && m[k]['date-parts'] && m[k]['date-parts'][0]; if (d && d[0]) ys.push(+d[0]); });
+    return {src:'Crossref', title:(m.title || [])[0] || '', au:(m.author || []).map(function(a){ return a.family || a.name || ''; }).filter(Boolean),
+      years:ys, jn:(m['container-title'] || []).concat(m['short-container-title'] || []), vol:String(m.volume || ''),
+      page:String(m.page || m['article-number'] || '').split(/[-–]/)[0], doi:String(m.DOI || '').toLowerCase(), pmid:'', type:m.type || ''};
+  }
+  function fromOA(w){
+    if (!w) return null;
+    var b = w.biblio || {}, s = (w.primary_location && w.primary_location.source) || {};
+    return {src:'OpenAlex', title:w.display_name || w.title || '', au:(w.authorships || []).map(function(a){ return ((a.author && a.author.display_name) || a.raw_author_name || '').split(' ').pop(); }).filter(Boolean),
+      years:w.publication_year ? [w.publication_year, w.publication_year - 1, w.publication_year + 1] : [], shownYear:w.publication_year || '',
+      jn:[s.display_name || ''].filter(Boolean), vol:String(b.volume || ''), page:String(b.first_page || ''),
+      doi:String(w.doi || '').replace(/^https?:\/\/doi\.org\//, '').toLowerCase(), pmid:String((w.ids && w.ids.pmid) || '').replace(/\D/g, ''), type:w.type || ''};
+  }
+  function fromPM(d){
+    if (!d || d.error || !d.title) return null;
+    var doi = '';
+    (d.articleids || []).forEach(function(a){ if (a.idtype === 'doi') doi = String(a.value).toLowerCase(); });
+    return {src:'PubMed', title:String(d.title).replace(/\.$/, ''), au:(d.authors || []).filter(function(a){ return a.authtype === 'Author'; }).map(function(a){ return a.name.replace(/\s+\S+$/, ''); }),
+      years:[d.pubdate, d.epubdate, d.sortpubdate].map(function(s){ return +((String(s || '').match(/\d{4}/) || [0])[0]); }).filter(Boolean),
+      jn:[d.source, d.fulljournalname].filter(Boolean), vol:String(d.volume || ''), page:String(d.pages || '').split(/[-–]/)[0], doi:doi, pmid:String(d.uid), type:''};
+  }
+  function yshow(rec){ return rec.shownYear || rec.years[0] || ''; }
+  function byDOI(doi){
+    return jget('https://api.crossref.org/works/' + encodeURIComponent(doi) + '?' + MAILQ, T_CR).then(function(d){ return d && d.message ? fromCR(d.message) : null; }, function(){ return undefined; })
+      .then(function(rec){ if (rec) return rec; return jget('https://api.openalex.org/works/doi:' + encodeURI(doi) + '?' + MAILQ, T_OA).then(fromOA, function(){ return rec === undefined ? undefined : null; }); });
+  }
+  function pmPrefetch(pmids){
+    pmids = pmids.filter(function(p){ return !(p in PMC); });
+    var chunks = [];
+    for (var i = 0; i < pmids.length; i += 150) chunks.push(pmids.slice(i, i + 150));
+    return Promise.all(chunks.map(function(c){
+      return jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&tool=pubevi&email=PublishedEvidence@gmail.com&id=' + c.join(','), T_NC).then(function(d){
+        var res = (d && d.result) || {};
+        c.forEach(function(p){ PMC[p] = res[p] ? fromPM(res[p]) : null; });
+      }, function(){ c.forEach(function(p){ PMC[p] = undefined; }); });
+    }));
+  }
+  function stripIds(line){ return line.replace(/https?:\/\/(dx\.)?doi\.org\/\S+/gi, ' ').replace(/\bdoi\s*:?\s*/gi, ' ').replace(/10\.\d{4,9}\/\S+/g, ' ').replace(/\b(PMID|PMCID|PubMed ID)\s*:?\s*\w+/gi, ' ').replace(/^\s*(\[?\d+[\].)]|[-•*])\s*/, ''); }
+  function parseRef(line){
+    var r = {line:line};
+    r.doi = ((line.match(/10\.\d{4,9}\/[^\s"<>,;]+/i) || [])[0] || '').replace(/[.)\]]+$/, '').toLowerCase();
+    r.pmid = (line.match(/(?:PMID|PubMed ID)\s*:?\s*(\d{5,9})/i) || [])[1] || (/^\s*\d{6,9}\s*$/.test(line) ? line.trim() : '');
+    r.text = stripIds(line).replace(/\s+/g, ' ').trim();
+    r.years = (r.text.match(/\b(1[89]\d\d|20\d\d)\b/g) || []).map(Number);
+    var v = r.text.match(/\b(?:1[89]|20)\d\d\b[^;:\n]{0,30};\s*(\d+)\s*(?:\([^)]*\))?\s*:\s*([A-Za-z]?\d+)/);
+    if (v){ r.vol = v[1]; r.page = v[2]; }
+    r.bare = vwords(r.text.replace(/\d+/g, ' ')).length < 3;
+    r.web = /\b(accessed|available (at|from)|retrieved|cited \d{4})\b|https?:\/\/(?!(dx\.)?doi\.org)|\b(press|publishers?|edition|eds?\.)\b|\bISBN\b/i.test(line);
+    return r;
+  }
+  var JSKIP = {of:1, the:1, and:1, in:1, for:1, on:1, de:1, la:1, und:1, der:1};
+  function journalIn(names, line){
+    var lt = norm(line).split(' ');
+    return names.some(function(nm){
+      var w = norm(nm.replace(/&/g, ' ')).split(' ').filter(function(x){ return x && !JSKIP[x]; });
+      if (!w.length) return false;
+      var flat = ' ' + norm(line) + ' ';
+      if (flat.indexOf(' ' + w.join(' ') + ' ') >= 0) return true;
+      for (var i = 0; i + w.length <= lt.length; i++){
+        var ok = true;
+        for (var j = 0; j < w.length; j++){ var a = lt[i + j]; if (!a || w[j].indexOf(a) !== 0){ ok = false; break; } }
+        if (ok) return true;
+      }
+      return false;
+    });
+  }
+  function compare(r, rec){
+    var d = [], ov = overlap(rec.title, r.text);
+    if (r.bare) return {ov:1, d:d};
+    if (ov < 0.5) return {ov:ov, d:['wrong']};
+    if (ov < 0.8) d.push('Title only partly matches the record');
+    else if (Math.min(ov, overlap(titleGuess(r.text), rec.title)) < 0.9) d.push('Title differs from the record');
+    var toks = ' ' + norm(r.text) + ' ';
+    if (rec.au.length){
+      var f = norm(rec.au[0]);
+      if (f && toks.indexOf(' ' + f + ' ') < 0 && !f.split(' ').some(function(p){ return p.length > 2 && toks.indexOf(' ' + p + ' ') >= 0; }))
+        d.push('First author: the record lists ' + rec.au[0]);
+    }
+    if (r.years.length && rec.years.length && !r.years.some(function(y){ return rec.years.indexOf(y) >= 0; }))
+      d.push('Year: the reference says ' + r.years.join(' or ') + ', the record says ' + yshow(rec));
+    if (rec.jn.length && !journalIn(rec.jn, r.text)) d.push('Journal: the record says ' + rec.jn[0]);
+    if (r.vol && rec.vol && r.vol !== rec.vol) d.push('Volume: the reference says ' + r.vol + ', the record says ' + rec.vol);
+    var pg = function(x){ return ((String(x).replace(/^[A-Za-z]+/, '').match(/\d+/) || [''])[0]).replace(/^0+/, ''); };
+    if (r.page && rec.page && pg(r.page) !== pg(rec.page)) d.push('First page: the reference says ' + r.page + ', the record says ' + rec.page);
+    return {ov:ov, d:d};
+  }
+  function bestOf(r, recs){
+    var best = null;
+    recs.forEach(function(rec){
+      if (!rec || !rec.title || vwords(rec.title).length < (r.web ? 4 : 3)) return;
+      var c = compare(r, rec), sc = c.ov;
+      if (c.ov < 0.8) return;
+      var auOk = !c.d.some(function(x){ return x.indexOf('First author') === 0; }), yOk = !c.d.some(function(x){ return x.indexOf('Year') === 0; });
+      if (!auOk && !yOk) return;
+      if (r.web && !(auOk && yOk)) return;
+      sc += (auOk ? 0.1 : 0) + (yOk ? 0.1 : 0) - c.d.length * 0.15;
+      if (!best || sc > best.sc) best = {rec:rec, c:c, sc:sc};
+    });
+    return best;
+  }
+  // the title, guessed from a Vancouver-style reference: the first sentence after the author list
+  function titleGuess(text){
+    var t = text.replace(/^\s*(\[?\d+[\].)]|\d+\s)\s*/, '');
+    var apa = t.match(/\((?:1[89]|20)\d\d[a-z]?(?:,[^)]*)?\)\.\s+(.+?[.?!])(?:\s|$)/);
+    if (apa && vwords(apa[1]).length >= 3) return apa[1];
+    var seg = t.split(/\.\s+(?=[A-Z0-9(\[“"‘'])/);
+    var i = 0;
+    while (i < seg.length - 1 && (/\bet al\b/i.test(seg[i]) || /^([A-Z][A-Za-z\u00C0-\u024F'’ -]+\s[A-Z]{1,3}(,\s*|$))+$/.test(seg[i].trim()) || /^[A-Z]{1,3}$/.test(seg[i].trim()))) i++;
+    var g = (seg[i] || t).replace(/^["“‘']|["”’']$/g, '');
+    return vwords(g).length >= 3 ? g : t;
+  }
+  function pmSearch(r){
+    var tg = titleGuess(r.text), w = vwords(tg).filter(function(x){ return !/^\d+$/.test(x); }).slice(0, 14);
+    if (w.length < 3) return Promise.resolve([]);
+    return jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&tool=pubevi&email=PublishedEvidence@gmail.com&term=' + encodeURIComponent(w.map(function(x){ return x + '[tiab]'; }).join(' AND ')), T_NC)
+      .then(function(d){
+        var ids = (d && d.esearchresult && d.esearchresult.idlist) || [];
+        if (!ids.length) return [];
+        return pmPrefetch(ids).then(function(){ return ids.map(function(x){ return PMC[x]; }).filter(Boolean); });
+      });
+  }
+  function searchText(r){
+    var q = r.text.slice(0, 400);
+    return jget('https://api.crossref.org/works?rows=5&' + CRSEL + '&' + MAILQ + '&query.bibliographic=' + encodeURIComponent(q), T_CR)
+      .then(function(d){ return ((d && d.message && d.message.items) || []).map(fromCR); }, function(){ return null; })
+      .then(function(cr){
+        var b = cr ? bestOf(r, cr) : null;
+        if (b) return b;
+        return pmSearch(r).then(function(pm){ return pm; }, function(){ return null; }).then(function(pm){
+          var b2 = pm ? bestOf(r, pm) : null;
+          if (b2) return b2;
+          var tq = vwords(titleGuess(r.text).replace(/\b\d+\b/g, ' ')).slice(0, 20).join(' ');
+          return jget('https://api.openalex.org/works?per_page=8&select=id,display_name,doi,ids,publication_year,primary_location,authorships,biblio,type&' + MAILQ + '&search=' + encodeURIComponent(tq), T_OA)
+            .then(function(d){ return bestOf(r, ((d && d.results) || []).map(fromOA)); }, function(){ return (cr === null && pm === null) ? undefined : null; });
+        });
+      });
+  }
+  function recLine(rec){
+    var bits = [esc(rec.jn[0] || ''), yshow(rec), rec.vol ? 'vol ' + esc(rec.vol) : '', rec.page ? 'p ' + esc(rec.page) : ''].filter(Boolean).join(' · ');
+    var ids = (rec.doi ? ' · <a href="https://doi.org/' + esc(rec.doi) + '" target="_blank" rel="noopener">doi:' + esc(rec.doi) + '</a>' : '') + (rec.pmid ? ' · <a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(rec.pmid) + '/" target="_blank" rel="noopener">PMID ' + esc(rec.pmid) + '</a>' : '');
+    return '<i>' + esc(rec.title) + '</i>' + (rec.au.length ? ' ' + esc(rec.au[0]) + (rec.au.length > 1 ? ' et al.' : '') : '') + (bits ? ' · ' + bits : '') + ids + ' <span class="count">(' + rec.src + ')</span>';
+  }
+  // st: ok = Verified, diff = Discrepancy, none = Not found, web = book or web page, err = could not check
+  function verifyOne(r){
+    var idRec, notes = [];
+    function viaSearch(prefix){
+      return searchText(r).then(function(b){
+        if (b === undefined) return {st:'err', notes:notes.concat(prefix || [])};
+        if (!b) return {st:r.web ? 'web' : 'none', notes:notes.concat(prefix || [])};
+        var d = (prefix || []).concat(b.c.d);
+        if (r.doi && b.rec.doi && b.rec.doi !== r.doi) d.unshift('DOI: the reference gives ' + r.doi + ', the paper\'s DOI is ' + b.rec.doi);
+        if (!r.doi && !r.pmid) return {st:d.length ? 'diff' : 'ok', notes:notes.concat(d), rec:b.rec, found:true};
+        return {st:'diff', notes:notes.concat(d), rec:b.rec, found:true};
+      });
+    }
+    var first;
+    if (r.doi) first = byDOI(r.doi);
+    else if (r.pmid) first = Promise.resolve(PMC[r.pmid]);
+    else first = Promise.resolve(null);
+    return first.then(function(rec){
+      var idName = r.doi ? 'DOI ' + r.doi : r.pmid ? 'PMID ' + r.pmid : '';
+      if (rec === undefined && (r.doi || r.pmid)) return r.bare ? {st:'err', notes:[]} : viaSearch([]).then(function(x){ return x.st === 'none' ? {st:'err', notes:[]} : x; });
+      if (!rec && (r.doi || r.pmid)){
+        if (r.doi && r.pmid && PMC[r.pmid]){
+          var c2 = compare(r, PMC[r.pmid]);
+          if (c2.d[0] !== 'wrong') return {st:'diff', notes:['The DOI ' + r.doi + ' does not exist'].concat(c2.d), rec:PMC[r.pmid]};
+        }
+        if (r.bare) return {st:'none', notes:['The ' + idName + ' does not exist']};
+        return viaSearch(['The ' + idName + ' does not exist']);
+      }
+      if (!rec) return viaSearch(null);
+      var c = compare(r, rec);
+      if (c.d[0] === 'wrong'){
+        return viaSearch(['The ' + idName + ' belongs to a different paper: ' + rec.title]).then(function(x){ if (x.st === 'none' || x.st === 'web') x.other = rec; return x; });
+      }
+      var d = c.d.slice();
+      if (r.doi && r.pmid && PMC[r.pmid] !== undefined){
+        if (PMC[r.pmid] === null) d.push('The PMID ' + r.pmid + ' does not exist');
+        else if (overlap(PMC[r.pmid].title, rec.title) < 0.5) d.push('The PMID ' + r.pmid + ' belongs to a different paper: ' + PMC[r.pmid].title);
+      }
+      return {st:d.length ? 'diff' : 'ok', notes:d, rec:rec, bare:r.bare};
+    }).catch(function(){ return {st:'err', notes:[]}; });
+  }
+  var VLAB = {ok:['p-vok','Verified'], diff:['p-vdiff','Discrepancy'], none:['p-vnone','Not found'], web:['p-wait','Book or web page: not checked'], err:['p-wait','Could not check'], wait:['p-wait','Checking it exists…']};
+  function vpill(st){ return '<span class="pill ' + VLAB[st][0] + '">' + VLAB[st][1] + '</span>'; }
+  function vrender(i, res, r){
+    var p = $('cv-' + i), box = $('cvd-' + i), card = $('cr-' + i);
+    if (!p || !box) return;
+    p.outerHTML = vpill(res.st).replace('<span ', '<span id="cv-' + i + '" ');
+    var h = '';
+    if (res.st === 'ok') h = (res.bare ? 'Exists: ' : 'Matches ') + recLine(res.rec);
+    else if (res.st === 'diff') h = '<ul class="vd">' + res.notes.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (res.rec ? (res.found ? 'Probably this paper: ' : 'Record: ') + recLine(res.rec) : '');
+    else if (res.st === 'none') h = (res.notes.length ? '<ul class="vd">' + res.notes.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + 'No matching paper in PubMed, Crossref or OpenAlex. Check it by hand: it may be fabricated, or it may be a paper none of these databases holds.';
+    else if (res.st === 'web') h = 'Looks like a book, report or web page. These are not in the article databases, so check it by hand.';
+    else h = 'The databases did not answer. Run the check again in a minute.';
+    box.innerHTML = h;
+    if (card && !/\b(hit|eoc)\b/.test(card.className)) card.className = 'ref' + (res.st === 'none' ? ' vnone' : res.st === 'diff' ? ' vdiff' : res.st === 'ok' ? '' : ' vgrey');
+    // a paper found only through the lookup can still be retracted
+    if (res.rec && res.rec.doi && !r.doi && card && !/\bhit\b/.test(card.className)){
+      var rw = (BYDOI[res.rec.doi] || []).filter(function(x){ return x[8] === RET || M.natures[x[8]] === 'Expression of concern'; });
+      if (rw.length){
+        var pills = card.querySelector('.p-ok');
+        if (pills) pills.outerHTML = rw.map(function(x){ return naturePill(x[8]); }).join('');
+        box.innerHTML += '<div>Retraction Watch: <button type="button" data-open="' + rw[0][0] + '">' + esc(rw[0][1]) + '</button></div>';
+        var isRet = rw.some(function(x){ return x[8] === RET; });
+        card.className = 'ref ' + (isRet ? 'hit' : 'eoc');
+        if (CHK){ if (isRet) CHK.hits++; else CHK.eoc++; rwsum(); }
+        res.rw = isRet ? 'Retraction' : 'Expression of concern';
+      }
+    }
+  }
+  function vsummary(done, total){
+    var c = {ok:0, diff:0, none:0, web:0, err:0};
+    VRES.forEach(function(x){ if (x) c[x.st]++; });
+    var el = $('c-vsum'); if (!el) return;
+    el.innerHTML = '<div class="stats" style="margin:0 0 10px">' + stat(c.ok, 'verified') + stat(c.diff, 'with a discrepancy') + stat(c.none, 'not found') + (c.web ? stat(c.web, 'books or web pages, not checked') : '') + (c.err ? stat(c.err, 'could not be checked') : '') + '</div>' +
+      (done < total ? '<p class="count">Checking that each reference exists: ' + done + ' of ' + total + '…</p>' : '<p class="count"><button type="button" class="btn small" id="c-csv">Download results (CSV)</button></p>');
+    var b = $('c-csv'); if (b) b.onclick = vcsv;
+  }
+  function vcsv(){
+    var q = function(s){ return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
+    var rows = [['No','Reference','Exists','Details','Matched title','Matched DOI','Matched PMID','Retraction Watch'].map(q).join(',')];
+    VRES.forEach(function(x, i){
+      if (!x) return;
+      rows.push([i + 1, x.line, VLAB[x.st][1], (x.notes || []).join('; '), x.rec ? x.rec.title : '', x.rec ? x.rec.doi : '', x.rec ? x.rec.pmid : '', x.rw || 'No notice found'].map(q).join(','));
+    });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], {type:'text/csv'}));
+    a.download = 'pubevi-reference-check.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function verifyAll(lines, rwLabels){
+    var seq = ++VSEQ, refs = lines.map(parseRef), done = 0;
+    VRES = refs.map(function(){ return null; });
+    vsummary(0, refs.length);
+    var pm = refs.map(function(r){ return r.pmid; }).filter(Boolean);
+    pmPrefetch(pm).then(function(){
+      refs.forEach(function(r, i){
+        verifyOne(r).then(function(res){
+          if (seq !== VSEQ) return;
+          res.line = r.line; res.rw = rwLabels[i];
+          VRES[i] = res; done++;
+          vrender(i, res, r);
+          vsummary(done, refs.length);
+        });
+      });
+    });
+  }
+
   function splitRefs(txt){
-    txt = txt.replace(/\r/g,'');
+    txt = txt.replace(/\r/g,'').replace(/ /g,' ');
     if (/@\w+\s*\{/.test(txt)) return txt.split(/\n(?=@\w+\s*\{)/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
     if (/^TY  - /m.test(txt)) return txt.split(/\nER  -.*\n?/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
-    var blocks = txt.split(/\n\s*\n/);
-    if (blocks.length > 1 && blocks.every(function(b){ return b.split('\n').length <= 6; })) return blocks.map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
-    var lines = txt.split('\n'), refs = [];
+    var lines = txt.split('\n').map(function(l){ return l.replace(/\s+$/,''); });
+    var join = function(a, b){ return /[A-Za-z]-$/.test(a) && /^[a-z]/.test(b) ? a.slice(0,-1) + b : a + ' ' + b; };
+    // numbered list (1. / 1) / [1] / 1 Author): a new reference starts only at a number; everything else is a wrapped line
+    var NUM = /^\s*(\[\d{1,4}\]|\d{1,4}[.)]\s|\d{1,4}\s+[A-Z])/;
+    var numbered = lines.filter(function(l){ return NUM.test(l); }).length;
+    var refs = [];
+    if (numbered >= 2 || (numbered === 1 && NUM.test(lines.filter(function(l){ return l.trim(); })[0] || ''))){
+      lines.forEach(function(l){
+        if (!l.trim()) return;
+        if (NUM.test(l) || !refs.length) refs.push(l.trim()); else refs[refs.length-1] = join(refs[refs.length-1], l.trim());
+      });
+      return refs;
+    }
+    // blank lines between references
+    var blocks = txt.split(/\n\s*\n/).filter(function(x){ return x.trim(); });
+    if (blocks.length > 1) return blocks.map(function(x){ return x.split('\n').map(function(l){ return l.trim(); }).filter(Boolean).reduce(join); });
+    // one reference per line, or wrapped lines: start a new reference only after a line that ends one and before a line that looks like its start
+    var AUTH = /^[A-Z][A-Za-zÀ-ɏ'’-]+(\s(van|von|de|der|den|da|del|la|le|[A-Z][A-Za-zÀ-ɏ'’-]+))*,?\s+[A-Z]{1,3}(,|\.|;|\s+et al\b|\s*$)|^(10\.\d{4,9}\/|PMID|https?:\/\/)|^\d{6,9}\s*$|^[A-Z][A-Za-z ]+(Society|College|Association|Organization|Group|Collaborat\w*|Committee|Institute)\b/;
+    var ENDS = /([.\]]|\d{6,9}|10\.\d{4,9}\/\S+|https?:\/\/\S+)\s*$/;
     lines.forEach(function(l){
-      if (!l.trim()) return;
-      if (refs.length && !/^\s*(\[?\d+[\].)]|\d+\s|[-•*])/.test(l) && /^\s/.test(l)) refs[refs.length-1] += ' ' + l.trim();
-      else refs.push(l.trim());
+      var t = l.trim(); if (!t) return;
+      var prev = refs[refs.length-1];
+      if (!refs.length || (ENDS.test(prev) && AUTH.test(t))) refs.push(t); else refs[refs.length-1] = join(prev, t);
     });
     return refs;
   }
