@@ -1976,7 +1976,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
       });
     }).catch(function(e){ if (seq !== ACSEQ) return; out.innerHTML = '<p class="count">'+(e.message==='limit' ? 'OpenAlex has reached its free daily limit for your connection. Please try again tomorrow, or <button type="button" class="linkbtn" data-reflist>paste the reference list instead</button>.' : 'OpenAlex could not be reached. Please try again in a few minutes.')+'</p>'; });
   }
-  var REFST = {ret:'Retracted', eoc:'Expression of concern', cor:'Correction or other notice', oa:'Marked retracted by OpenAlex only', ok:'No notice found'};
+  var REFST = {ret:'Retracted', eoc:'Expression of concern', cor:'Correction or other notice', oa:'Marked retracted by OpenAlex only', ok:'No retraction notice found'};
   function renderRefs(head){
     var cnt = {ret:0, eoc:0, cor:0, oa:0, ok:0}; REFROWS.forEach(function(r){ cnt[r.st]++; });
     var order = {ret:0, eoc:1, oa:2, cor:3, ok:4};
@@ -1987,7 +1987,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     h += '<div class="row-actions" style="margin:4px 0 6px"><button type="button" class="btn small" data-refcsv>Download the reference list (CSV)</button></div>';
     var cls = {ret:'hit', eoc:'eoc', cor:'cor', oa:'oaf', ok:''};
     var item = function(r){
-      var pill = r.st==='ok' ? '<span class="pill p-ok">No notice found</span>' : r.st==='oa' ? '<span class="pill p-ret" title="OpenAlex marks this paper retracted, but it is not in the Retraction Watch database. Check the journal\'s page.">OpenAlex: retracted</span>' : r.found.map(function(x){ return naturePill(x[8]); }).join('');
+      var pill = r.st==='ok' ? '<span class="pill p-ok">No retraction notice found</span>' : r.st==='oa' ? '<span class="pill p-ret" title="OpenAlex marks this paper retracted, but it is not in the Retraction Watch database. Check the journal\'s page.">OpenAlex: retracted</span>' : r.found.map(function(x){ return naturePill(x[8]); }).join('');
       var title = r.missing ? '<span class="count">OpenAlex has no details for this reference ('+esc(r.w)+')</span>' : '<a href="'+(r.doi ? 'https://doi.org/'+encodeURI(r.doi) : r.pmid ? 'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(r.pmid)+'/' : 'https://openalex.org/'+encodeURIComponent(r.w))+'" target="_blank" rel="noopener">'+esc(r.t||'Untitled')+'</a>';
       var m = r.found.map(function(x){ var before = r.pdate && x[9] && r.pdate > x[9]; return '<button type="button" data-open="'+x[0]+'">'+esc(M.natures[x[8]])+' notice '+(x[9]?fd(x[9]):'')+'</button>'+(before?' <span class="count">(issued before this paper was published)</span>':'')+(RCT[x[0]]?' <span class="count">randomized trial</span>':''); }).join('<br>');
       return '<div class="ref '+cls[r.st]+'">'+pill+'<div><span class="num">'+r.k+'.</span><span class="t">'+title+'</span></div>'+
@@ -1995,8 +1995,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
     };
     var bad = rows.filter(function(r){ return r.st!=='ok'; }), good = rows.filter(function(r){ return r.st==='ok'; });
     h += bad.map(item).join('');
-    if (good.length) h += '<details'+(bad.length?'':' open')+' style="margin-top:10px"><summary class="count" style="cursor:pointer;font-weight:600">'+(bad.length?'Show the other ':'Show all ')+n(good.length)+' reference'+(good.length===1?'':'s')+' (no notice found)</summary>'+good.map(item).join('')+'</details>';
-    h += '<p class="count" style="font-size:12.5px">The reference list comes from OpenAlex and can be incomplete; a reference that is not listed was not checked. "No notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. If a reference looks missing, <button type="button" class="linkbtn" data-reflist>paste the full reference list instead</button>.</p>';
+    if (good.length) h += '<details'+(bad.length?'':' open')+' style="margin-top:10px"><summary class="count" style="cursor:pointer;font-weight:600">'+(bad.length?'Show the other ':'Show all ')+n(good.length)+' reference'+(good.length===1?'':'s')+' (no retraction notice found)</summary>'+good.map(item).join('')+'</details>';
+    h += '<p class="count" style="font-size:12.5px">The reference list comes from OpenAlex and can be incomplete; a reference that is not listed was not checked. "No retraction notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. If a reference looks missing, <button type="button" class="linkbtn" data-reflist>paste the full reference list instead</button>.</p>';
     $('a-check-out').innerHTML = h;
   }
   function refcsv(){
@@ -2093,17 +2093,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
       var cls = kinds.indexOf('Retraction')>=0 ? 'hit' : kinds.indexOf('Expression of concern')>=0 ? 'eoc' : '';
       if (cls==='hit') hits++; else if (cls==='eoc') eoc++; else if (found.length) other++;
       rwl.push(found.length ? kinds.join('; ') : '');
-      out.push('<div class="ref '+cls+'" id="cr-'+li+'"><span class="num">'+(li+1)+'.</span>'+(found.length ? found.map(function(x){ return naturePill(x[8]); }).join('') : '<span class="pill p-ok">No notice found</span>')+(vex ? vpill('wait').replace('<span ', '<span id="cv-'+li+'" ') : '')+
+      out.push('<div class="ref '+cls+'" id="cr-'+li+'"><span class="num">'+(li+1)+'.</span>'+(found.length ? found.map(function(x){ return naturePill(x[8]); }).join('') : '<span class="pill p-ok">No retraction notice found</span>')+(vex ? vpill('wait').replace('<span ', '<span id="cv-'+li+'" ') : '')+
         '<div class="src">'+esc(line.length>400?line.slice(0,397)+'…':line)+'</div>'+
         (found.length ? '<div class="m">'+found.map(function(x){ return 'Matched by '+how+': <button type="button" data-open="'+x[0]+'">'+esc(x[1])+'</button> ('+esc(M.natures[x[8]].toLowerCase())+' '+(x[9]?fd(x[9]):'')+')'; }).join('<br>')+'</div>' : '')+
         (vex ? '<div class="m vf" id="cvd-'+li+'"></div>' : '')+
         '</div>');
     });
     CHK = {n:lines.length, hits:hits, eoc:eoc, other:other};
-    $('c-sum').innerHTML = '<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
+    $('c-sum').innerHTML = (vex ? '<p class="note warn" style="margin:8px 0 12px"><b>Automated check: it can be wrong.</b> A reference marked <i>Not found</i> or <i>Discrepancy</i> may still be correct. Before you change or delete a reference, look it up in PubMed or on the journal\'s site. <a href="about.html#ab-acc">How accurate is PubEvi?</a></p>' : '')+'<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
     rwsum();
-    var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
-    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
+    var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No retraction notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
+    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No retraction notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
     $('c-sum').scrollIntoView({behavior:'smooth', block:'start'});
     if (vex) verifyAll(lines, rwl); else ++VSEQ;
   }
@@ -2234,11 +2234,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
   function bestOf(r, recs){
     var best = null;
     recs.forEach(function(rec){
-      if (!rec || !rec.title || vwords(rec.title).length < (r.web ? 4 : 3)) return;
+      var tw = rec && rec.title ? vwords(rec.title).length : 0;
+      if (!tw || (r.web && tw < 4)) return;
       var c = compare(r, rec), sc = c.ov;
       if (c.ov < 0.8) return;
       var auOk = !c.d.some(function(x){ return x.indexOf('First author') === 0; }), yOk = !c.d.some(function(x){ return x.indexOf('Year') === 0; });
       if (!auOk && !yOk) return;
+      // short titles ("Drugs in pregnancy") match many papers: accept only when first author, journal, volume and first page all agree
+      if (tw < 3){
+        var jOk = !c.d.some(function(x){ return x.indexOf('Journal') === 0; }), vpOk = !c.d.some(function(x){ return /^(Volume|First page)/.test(x); });
+        if (!(auOk && jOk && vpOk && r.vol && r.page)) return;
+      }
       if (r.web && !(auOk && yOk)) return;
       sc += (auOk ? 0.1 : 0) + (yOk ? 0.1 : 0) - c.d.length * 0.15;
       if (!best || sc > best.sc) best = {rec:rec, c:c, sc:sc};
@@ -2254,12 +2260,17 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var i = 0;
     while (i < seg.length - 1 && (/\bet al\b/i.test(seg[i]) || /^([A-Z][A-Za-z\u00C0-\u024F'’ -]+\s[A-Z]{1,3}(,\s*|$))+$/.test(seg[i].trim()) || /^[A-Z]{1,3}$/.test(seg[i].trim()))) i++;
     var g = (seg[i] || t).replace(/^["“‘']|["”’']$/g, '');
-    return vwords(g).length >= 3 ? g : t;
+    return vwords(g).length >= 3 || (i > 0 && vwords(g).length >= 1) ? g : t;
   }
   function pmSearch(r){
     var tg = titleGuess(r.text), w = vwords(tg).filter(function(x){ return !/^\d+$/.test(x); }).slice(0, 14);
-    if (w.length < 3) return Promise.resolve([]);
-    return jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&tool=pubevi&email=PublishedEvidence@gmail.com&term=' + encodeURIComponent(w.map(function(x){ return x + '[tiab]'; }).join(' AND ')), T_NC)
+    var term = w.map(function(x){ return x + (w.length < 3 ? '[ti]' : '[tiab]'); });
+    if (w.length < 3){
+      var au = (r.text.replace(/^\s*(\[?\d+[\].)]|\d+\s)\s*/, '').match(/^([A-Z][A-Za-z\u00C0-\u024F'’-]+)/) || [])[1];
+      if (!w.length || !au || !r.years.length) return Promise.resolve([]);
+      term.push(au + '[1au]', r.years[0] + '[dp]');
+    }
+    return jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&tool=pubevi&email=PublishedEvidence@gmail.com&term=' + encodeURIComponent(term.join(' AND ')), T_NC)
       .then(function(d){
         var ids = (d && d.esearchresult && d.esearchresult.idlist) || [];
         if (!ids.length) return [];
@@ -2369,7 +2380,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
     var rows = [['No','Reference','Exists','Details','Matched title','Matched DOI','Matched PMID','Retraction Watch'].map(q).join(',')];
     VRES.forEach(function(x, i){
       if (!x) return;
-      rows.push([i + 1, x.line, VLAB[x.st][1], (x.notes || []).join('; '), x.rec ? x.rec.title : '', x.rec ? x.rec.doi : '', x.rec ? x.rec.pmid : '', x.rw || 'No notice found'].map(q).join(','));
+      rows.push([i + 1, x.line, VLAB[x.st][1], (x.notes || []).join('; '), x.rec ? x.rec.title : '', x.rec ? x.rec.doi : '', x.rec ? x.rec.pmid : '', x.rw || 'No retraction notice found'].map(q).join(','));
     });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], {type:'text/csv'}));
