@@ -58,7 +58,7 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .hero h1{margin:0;font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;letter-spacing:-.04em}
 .brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .eyebrow.live{margin:0;font-size:11.5px;padding:4px 11px}
-.hero .searchlab{margin:26px 0 -18px;font-family:var(--display);font-size:18px;font-weight:600;color:#fff}
+.hero .searchlab{margin:22px 0 -20px;font-family:var(--display);font-size:18px;font-weight:600;color:#fff}
 .searching .hero .expand,.searching .hero .tagline,.searching .hero .intro,.searching .hero .sub,.searching .hero .searchlab,.searching #fresh,.searching .stats{display:none}
 .searching .hero .under{justify-content:flex-end}
 .searching .hero .wrap{padding-top:22px;padding-bottom:22px}
@@ -70,11 +70,11 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spac
 .ftog[aria-expanded="true"]::after{content:" ▴"}
 .scope{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--violet-soft);color:#3D33B8;font-size:14px;font-weight:500;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .scope[hidden]{display:none}
-.hero .intro{margin:16px auto 0;font-size:17px;color:#DDE1F5;max-width:760px}
+.hero .intro{margin:44px auto 0;font-size:16px;color:#DDE1F5;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .expand{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:500;letter-spacing:.01em;color:#DAD6FF}
 .hero .expand b{font-weight:700;color:#fff}
-.hero .sub{margin:14px auto 0;font-size:18px;color:#B9BFDD;max-width:720px}
+.hero .sub{margin:12px auto 0;font-size:16px;color:#B9BFDD;max-width:720px}
 .bigsearch{position:relative;max-width:760px;margin:34px auto 0}
 .bigsearch svg{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:#8A90B5}
 .bigsearch input{width:100%;height:64px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.97);padding:0 24px 0 58px;font:inherit;font-size:17px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -316,15 +316,11 @@ table:has(#a-rows){border-spacing:0 10px}
 .arow{display:flex;gap:10px;flex-wrap:wrap}
 .arow input{flex:1 1 320px;height:44px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px}
 #a-check-out{margin-top:10px}
-.tasks{max-width:920px;margin:26px auto 0;text-align:left}
-.tasks-h{color:#fff;font-weight:600;font-size:15px;margin:0 0 10px;text-align:center}
-.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.task{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;transition:background .15s,border-color .15s}
+.tasks{max-width:920px;margin:22px auto 0}
+.tgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.task{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;color:#fff;font-size:14.5px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 16px;transition:background .15s,border-color .15s}
 .task:hover,.task:focus-visible{background:rgba(255,255,255,.14);border-color:var(--violet2)}
 .task:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
-.task b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
-.task span{display:block;color:#B9BFDD;font-size:13px;line-height:1.35}
-.tasks-more{display:block;text-align:center;margin-top:12px;color:#DAD6FF;font-size:14px;font-weight:600}
 .searching .tasks{display:none}
 .rstat{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .rstat span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
@@ -428,9 +424,7 @@ footer a{color:#DAD6FF;text-decoration:underline}
   .auth{min-width:140px}
   td{padding-left:12px;padding-right:12px}
   .tabs button{flex:1 1 45%}
-  .tgrid{grid-template-columns:1fr 1fr}
-  .task{padding:10px 12px}
-  .task span{font-size:12.5px}
+  .task{padding:7px 12px;font-size:13.5px}
 }
 @media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
 </style>
@@ -461,8 +455,6 @@ footer a{color:#DAD6FF;text-decoration:underline}
   <div class="wrap">
     <h1 class="expand" aria-label="PubEvi: Published Evidence"><b>Pub</b>lished <b>Evi</b>dence</h1>
     <p class="tagline">Is the evidence still standing?</p>
-    <p class="intro">Peer-reviewed publications are research articles that independent experts evaluated before a journal published them. Clinicians, guideline committees and other researchers rely on them as evidence for decisions about patients, so when a published article turns out to be unreliable, the journal can retract it.</p>
-    <p class="sub">PubEvi helps you find every retracted paper in every field. Check a paper or a reference list in seconds, and see every paper that still cites retracted work, from original studies to meta-analyses and guidelines.</p>
     <p class="searchlab" aria-hidden="true">Search retractions</p>
     <div class="bigsearch">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -477,20 +469,21 @@ footer a{color:#DAD6FF;text-decoration:underline}
     </div>
     <div class="chips hq" id="quick" hidden></div>
     <nav class="tasks" aria-label="What do you want to do?">
-      <p class="tasks-h">What do you want to do?</p>
       <div class="tgrid">
-        <button type="button" class="task" data-task="paper"><b>Check one paper</b><span>Does it cite retracted work? Enter a DOI, PMID or title</span></button>
-        <button type="button" class="task" data-task="list"><b>Check a reference list</b><span>Paste a manuscript's references before you submit</span></button>
-        <button type="button" class="task" data-task="author"><b>Look up an author</b><span>Every retraction by a name or ORCID</span></button>
-        <button type="button" class="task" data-task="journal"><b>Look up a journal</b><span>Every retraction in one journal</span></button>
-        <button type="button" class="task" data-task="cite"><b>Reviews and guidelines</b><span>Meta-analyses and guidelines that cite retracted papers</span></button>
-        <button type="button" class="task" data-task="recent"><b>Latest retractions</b><span>Everything retracted in the last 30 days</span></button>
-        <button type="button" class="task" data-task="allcite"><b>Papers citing retractions</b><span>Papers, not themselves retracted, with a retracted paper in their references</span></button>
-        <button type="button" class="task" data-task="rct"><b>Retracted trials</b><span>Randomized trials that were retracted</span></button>
-        <button type="button" class="task" data-task="trends"><b>Trends</b><span>Retractions per year, reasons, journals and countries</span></button>
+        <button type="button" class="task" data-task="paper" title="Does it cite retracted work? Enter a DOI, PMID or title">Check a paper</button>
+        <button type="button" class="task" data-task="list" title="Paste a manuscript's references before you submit">Check references</button>
+        <button type="button" class="task" data-task="author" title="Every retraction by a name or ORCID">Author</button>
+        <button type="button" class="task" data-task="journal" title="Every retraction in one journal">Journal</button>
+        <button type="button" class="task" data-task="recent" title="Everything retracted in the last 30 days">Latest</button>
+        <button type="button" class="task" data-task="rct" title="Randomized trials that were retracted">Retracted trials</button>
+        <button type="button" class="task" data-task="cite" title="Meta-analyses and guidelines that cite retracted papers">Reviews citing retractions</button>
+        <button type="button" class="task" data-task="allcite" title="Papers, not themselves retracted, with a retracted paper in their references">Papers citing retractions</button>
+        <button type="button" class="task" data-task="trends" title="Retractions per year, reasons, journals and countries">Trends</button>
+        <a class="task" href="i-want-to.html" title="All 27 things you can do with PubEvi">More →</a>
       </div>
-      <a class="tasks-more" href="i-want-to.html">More: all 27 things you can do with PubEvi →</a>
     </nav>
+    <p class="intro">Peer-reviewed publications are research articles that independent experts evaluated before a journal published them. Clinicians, guideline committees and other researchers rely on them as evidence for decisions about patients, so when a published article turns out to be unreliable, the journal can retract it.</p>
+    <p class="sub">PubEvi helps you find every retracted paper in every field. Check a paper or a reference list in seconds, and see every paper that still cites retracted work, from original studies to meta-analyses and guidelines.</p>
     <div class="fresh" id="fresh" aria-live="polite"><span>Loading the database (about 75,000 records)…</span></div>
     <div class="loadbar" id="loadbar"><i></i></div>
   </div>
