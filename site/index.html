@@ -321,6 +321,7 @@ table:has(#a-rows){border-spacing:0 10px}
 .task{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;color:#fff;font-size:14.5px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 16px;transition:background .15s,border-color .15s}
 .task:hover,.task:focus-visible{background:rgba(255,255,255,.14);border-color:var(--violet2)}
 .task:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
+.tasks-more{display:block;text-align:center;margin-top:14px;color:#DAD6FF;font-size:14px;font-weight:600}
 .searching .tasks{display:none}
 .rstat{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .rstat span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
@@ -479,8 +480,8 @@ footer a{color:#DAD6FF;text-decoration:underline}
         <button type="button" class="task" data-task="cite" title="Meta-analyses and guidelines that cite retracted papers">Reviews citing retractions</button>
         <button type="button" class="task" data-task="allcite" title="Papers, not themselves retracted, with a retracted paper in their references">Papers citing retractions</button>
         <button type="button" class="task" data-task="trends" title="Retractions per year, reasons, journals and countries">Trends</button>
-        <a class="task" href="i-want-to.html" title="All 27 things you can do with PubEvi">More →</a>
       </div>
+      <a class="tasks-more" href="i-want-to.html">More: all 27 things you can do with PubEvi →</a>
     </nav>
     <p class="intro">Peer-reviewed publications are research articles that independent experts evaluated before a journal published them. Clinicians, guideline committees and other researchers rely on them as evidence for decisions about patients, so when a published article turns out to be unreliable, the journal can retract it.</p>
     <p class="sub">PubEvi helps you find every retracted paper in every field. Check a paper or a reference list in seconds, and see every paper that still cites retracted work, from original studies to meta-analyses and guidelines.</p>
