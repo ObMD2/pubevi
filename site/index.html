@@ -504,7 +504,9 @@ body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
 .trlist a:hover{text-decoration:underline}
 .trlist span{color:var(--muted);font-size:14px}
 .trback{margin:0 0 10px;font-size:14.5px}
-.trf{margin:14px 0 16px;display:flex;flex-wrap:wrap;gap:12px}
+.trf{margin:14px 0 16px}
+.trf .trclr{align-self:end;height:44px}
+.trf .chk{white-space:normal;line-height:1.25}
 #tr-one .chartbox{padding-top:16px}
 .trtbl table{width:100%;max-width:900px;border-collapse:collapse;font-size:14.5px}
 .trtbl th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line)}
@@ -771,6 +773,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         <li><a href="trends/references-by-year">References cited by year (any)</a><span>References in the journal articles and reviews published each year</span></li>
         <li><a href="trends/retractions-by-year">Publications by year (retractions)</a><span>Retracted papers, by year of retraction or of publication</span></li>
         <li><a href="trends/citing-retractions-by-year">Publications by year (citing a retraction)</a><span>Papers with one or more retracted papers in their references</span></li>
+        <li><a href="trends/citing-after-retraction-by-year">Publications by year (citing a retraction after it was retracted)</a><span>Papers with one or more retracted papers in their references, published after that paper was retracted</span></li>
         <li><a href="trends/citing-retractions-by-journal">Papers citing a retraction, by journal</a><span>Journals that published the most papers with a retracted paper in their references</span></li>
         <li><a href="trends/retractions-by-journal">Retractions by journal</a><span>Journals with the most retractions</span></li>
         <li><a href="trends/retraction-reasons">Retractions: most common reasons</a><span>Reasons as Retraction Watch records them</span></li>
@@ -784,9 +787,25 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <p class="trback"><a href="trends">&larr; All trends</a></p>
       <h1 class="trh1" id="tr-title"></h1>
       <form class="filters trf" id="tr-f" onsubmit="return false">
-        <label id="tr-subj-l">Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
-        <label id="tr-field-l" hidden>Field<select id="tr-field"><option value="">All fields</option></select></label>
-        <label id="tr-by-l" hidden>Count by<select id="tr-by"><option value="r">Year of retraction</option><option value="p">Year of publication</option></select></label>
+        <label id="tr-subj-l" data-tf="r">Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
+        <label data-tf="r">Country (any author)<select id="tr-country"><option value="">All countries</option></select></label>
+        <label data-tf="r">Country of the first author<select id="tr-fac"><option value="">All countries</option></select></label>
+        <label data-tf="r">Reason<select id="tr-reason"><option value="">All reasons</option></select></label>
+        <label data-tf="r">Source<select id="tr-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch (PubMed, publisher, OpenAlex)</option></select></label>
+        <label data-tf="c">Field of the citing paper<select id="tr-cfield"><option value="">All fields</option></select></label>
+        <label data-tf="c">Type of the citing paper<select id="tr-ctype"><option value="">All types</option></select></label>
+        <label data-tf="jc">Count<select id="tr-jcount"><option value="1">All papers citing a retraction</option><option value="2">Reviews and guidelines only</option><option value="3">Published after the retraction only</option></select></label>
+        <label id="tr-field-l" data-tf="f">Field<select id="tr-field"><option value="">All fields</option></select></label>
+        <label data-tf="min">Minimum publications<select id="tr-min"><option value="">Any</option><option value="50000">50,000</option><option value="100000">100,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option></select></label>
+        <label id="tr-by-l" data-tf="by">Count by<select id="tr-by"><option value="r">Year of retraction</option><option value="p">Year of publication</option></select></label>
+        <div class="range" data-tf="y"><span class="rl" id="tr-yl">Years</span><div class="rr"><label class="sr" for="tr-y0">From year</label><select id="tr-y0"><option value="">Earliest</option></select><span class="dash">to</span><label class="sr" for="tr-y1">To year</label><select id="tr-y1"><option value="">Latest</option></select></div></div>
+        <label class="chk" data-tf="r"><input type="checkbox" id="tr-rct"> Randomized trials only</label>
+        <label class="chk" data-tf="r"><input type="checkbox" id="tr-sr"> Meta-analyses and systematic reviews only</label>
+        <label class="chk" data-tf="r"><input type="checkbox" id="tr-cited"> Cited by a review or guideline</label>
+        <label class="chk" data-tf="c"><input type="checkbox" id="tr-crev"> Reviews and guidelines only</label>
+        <label class="chk" data-tf="ca"><input type="checkbox" id="tr-cafter"> Published after the retraction only</label>
+        <label class="chk" data-tf="c"><input type="checkbox" id="tr-crct"> Cites a retracted randomized trial</label>
+        <button type="button" class="btn small trclr" id="tr-clear">Clear filters</button>
       </form>
       <div class="chartbox">
         <p class="cap" id="chartCap"></p>
@@ -1156,9 +1175,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (e.target.closest('[data-reflist]')){ $('a-check').value = ''; $('a-check-out').innerHTML = ''; syncURL(); goAct('list'); return; }
       gClick(e); });
     $('a-go-all') && ($('a-go-all').onclick = function(){ tab('t-all'); window.scrollTo({top:$('p-all').offsetTop-20}); });
-    $('tr-subj').addEventListener('input', function(){ trURL(); trends(); });
-    $('tr-by').addEventListener('input', function(){ trURL(); trends(); });
-    $('tr-field').addEventListener('input', function(){ TRALL = false; trURL(); trends(); });
+    $('tr-f').addEventListener('input', function(){ TRALL = false; trURL(); trends(); });
+    $('tr-clear').addEventListener('click', function(){ trClear(); TRALL = false; trURL(); trends(); });
     $('tr-list').addEventListener('click', function(e){ var b = e.target.closest('[data-trall]'); if (b){ TRALL = true; trends(); } });
     $('rows').addEventListener('click', rowClick); $('rows').addEventListener('keydown', rowKey);
     $('g-rows').addEventListener('click', gClick); $('g-rows').addEventListener('keydown', function(e){ if(e.key==='Enter'){ gClick(e); } });
@@ -1191,9 +1209,12 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     ADVOPEN = false;   // advanced search stays folded when a page opens; filters in use show as labels above the results
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
     if (TRENDS){
+      TRQ = q;
       var tsj = q.get('subject');
       if (tsj){ if (/^group:/i.test(tsj)) $('tr-subj').value = 'g:'+tsj.slice(6).toUpperCase(); else { var tsi = M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===tsj.toLowerCase(); }); if (tsi>=0) $('tr-subj').value = String(tsi); } }
       if (q.get('by')==='published') $('tr-by').value = 'p';
+      ['tr-src','tr-jcount','tr-min'].forEach(function(id){ Object.keys(TRURLK).forEach(function(k){ if (TRURLK[k]===id && q.get(k)) $(id).value = q.get(k); }); });
+      Object.keys(TRCHK).forEach(function(k){ if (q.get(k)==='1') $(TRCHK[k]).checked = true; });
       if (q.get('field')) TRFIELD = q.get('field');
       tab('t-trends');
       var tdef = TRDEF[TSLUG];
@@ -2620,32 +2641,113 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 
   // ---------- trends: pubevi.com/trends lists the pages; pubevi.com/trends/<name> shows one chart and its full list ----------
   var TRDEF = {
-    'publications-by-year': {t:'Publications by year (all)', subj:false},
-    'references-by-year': {t:'References cited by year (any)', subj:false},
-    'retractions-by-year': {t:'Publications by year (retractions)', subj:true, by:true},
-    'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', subj:false},
-    'citing-retractions-by-journal': {t:'Papers citing a retraction, by journal', subj:false},
-    'retractions-by-journal': {t:'Retractions by journal', subj:true},
-    'retraction-reasons': {t:'Retractions: most common reasons', subj:true},
-    'retractions-by-country': {t:'Retractions by country (any author)', subj:true},
-    'retractions-by-first-author-country': {t:'Retractions by country (first author)', subj:true},
-    'retraction-rate-by-country': {t:'Retraction rate by country (first author)', subj:false},
-    'retraction-rate-by-specialty': {t:'Retraction rate by specialty', subj:false, field:true}
+    'publications-by-year': {t:'Publications by year (all)', f:'y'},
+    'references-by-year': {t:'References cited by year (any)', f:'y'},
+    'retractions-by-year': {t:'Publications by year (retractions)', f:'r y by'},
+    'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', f:'c ca y'},
+    'citing-after-retraction-by-year': {t:'Publications by year (citing a retraction after it was retracted)', f:'c y'},
+    'citing-retractions-by-journal': {t:'Papers citing a retraction, by journal', f:'jc'},
+    'retractions-by-journal': {t:'Retractions by journal', f:'r y'},
+    'retraction-reasons': {t:'Retractions: most common reasons', f:'r y'},
+    'retractions-by-country': {t:'Retractions by country (any author)', f:'r y'},
+    'retractions-by-first-author-country': {t:'Retractions by country (first author)', f:'r y'},
+    'retraction-rate-by-country': {t:'Retraction rate by country (first author)', f:'min'},
+    'retraction-rate-by-specialty': {t:'Retraction rate by specialty', f:'f min'}
   };
   var TRALL = false, Y0 = 1980, TRFIELD = '', RATES = null;
   function pct(v){ return v >= 1 ? v.toFixed(1)+'%' : v >= 0.1 ? v.toFixed(2)+'%' : v.toFixed(3)+'%'; }
   function per10k(r, p){ var v = 1e4*r/p; return v >= 10 ? v.toFixed(0) : v.toFixed(1); }
+  var TRQ = null;   // filters from the address, applied once each list of choices is filled
+  var TRURLK = {country:'tr-country', first_author_country:'tr-fac', reason:'tr-reason', source:'tr-src', citing_subject:'tr-cfield', citing_type:'tr-ctype', count:'tr-jcount', field:'tr-field', min_publications:'tr-min', from:'tr-y0', to:'tr-y1'};
+  var TRCHK = {randomized_trials_only:'tr-rct', meta_analyses_only:'tr-sr', cited_by_review:'tr-cited', only_reviews:'tr-crev', published_after_retraction:'tr-cafter', cites_retracted_trial:'tr-crct'};
+  function trHas(k){ var d = TRDEF[TSLUG]; return !!d && (' '+d.f+' ').indexOf(' '+k+' ') >= 0; }
+  function trOpt(id, list){   // fill a select once; list = [[value, label]]
+    var e = $(id); if (e.options.length > 1) return;
+    list.forEach(function(o){ var x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; x.setAttribute('data-n', o[2] || o[1]); e.appendChild(x); });
+    // the address names the choice (country, reason, field...), not its position in the list
+    if (TRQ){ Object.keys(TRURLK).forEach(function(k){ var v = TRQ.get(k); if (TRURLK[k]!==id || v===null) return; v = v.toLowerCase(); var hit = Array.from(e.options).find(function(x){ return x.value && ((x.getAttribute('data-n') || '').toLowerCase()===v || x.value.toLowerCase()===v); }); e.value = hit ? hit.value : ''; }); }
+  }
+  function trYears(lo){ var hi = new Date().getFullYear(), l = []; for (var y = lo; y <= hi; y++) l.push([String(y), String(y)]); trOpt('tr-y0', l); trOpt('tr-y1', l.slice().reverse()); }
+  function trY(){ return [$('tr-y0').value, $('tr-y1').value]; }
   function trSubjName(){ var sj = $('tr-subj').value; return sj ? $('tr-subj').selectedOptions[0].textContent.trim() : 'All subjects'; }
-  function trSubjParam(){ var sj = $('tr-subj').value; if (!sj) return ''; return sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]); }
+  function trLab(id){ var e = $(id); return e.selectedOptions[0].textContent.replace(/\s*\(\d[\d,]*\)$/, '').trim(); }
+  // words for the caption: the filters in use on this page
+  function trDesc(yearWord){
+    var a = [];
+    if (trHas('r')){
+      a.push(trSubjName());
+      if ($('tr-country').value) a.push('country (any author): '+trLab('tr-country'));
+      if ($('tr-fac').value) a.push('first author in '+$('tr-fac').value);
+      if ($('tr-reason').value) a.push('reason: '+trLab('tr-reason'));
+      if ($('tr-src').value) a.push(trLab('tr-src'));
+      if ($('tr-rct').checked) a.push('randomized trials only');
+      if ($('tr-sr').checked) a.push('meta-analyses and systematic reviews only');
+      if ($('tr-cited').checked) a.push('cited by a review or guideline');
+    }
+    if (trHas('c')){
+      if ($('tr-cfield').value) a.push('citing papers in '+trLab('tr-cfield'));
+      if ($('tr-ctype').value) a.push('citing paper type: '+trLab('tr-ctype'));
+      if ($('tr-crev').checked) a.push('reviews and guidelines only');
+      if (trHas('ca') && $('tr-cafter').checked) a.push('published after the retraction only');
+      if ($('tr-crct').checked) a.push('citing a retracted randomized trial');
+    }
+    var y = trY(); if (trHas('y') && (y[0] || y[1]) && yearWord) a.push(yearWord+' '+(y[0] || 'earliest')+' to '+(y[1] || 'latest'));
+    return a.join('; ');
+  }
+  function trClear(){
+    ['tr-subj','tr-country','tr-fac','tr-reason','tr-src','tr-cfield','tr-ctype','tr-field','tr-min','tr-y0','tr-y1'].forEach(function(id){ $(id).value = ''; });
+    $('tr-jcount').value = '1'; $('tr-by').value = 'r';
+    Object.keys(TRCHK).forEach(function(k){ $(TRCHK[k]).checked = false; });
+  }
   function trURL(){
     var q = new URLSearchParams(), sp = trSubjParam();
-    if (sp) q.set('subject', sp);
-    if (TSLUG==='retractions-by-year' && $('tr-by').value==='p') q.set('by', 'published');
-    if (TSLUG==='retraction-rate-by-specialty' && $('tr-field').value) q.set('field', $('tr-field').value);
+    if (sp && trHas('r')) q.set('subject', sp);
+    if (trHas('by') && $('tr-by').value==='p') q.set('by', 'published');
+    Object.keys(TRURLK).forEach(function(k){ var id = TRURLK[k], e = $(id), v = e.value; if (!v || (id==='tr-jcount' && v==='1') || !trHas($(id).closest('[data-tf]').getAttribute('data-tf'))) return; var o = e.selectedOptions[0]; q.set(k, (o && o.getAttribute('data-n')) || v); });
+    Object.keys(TRCHK).forEach(function(k){ if ($(TRCHK[k]).checked) q.set(k, '1'); });
     try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch(e){}
   }
-  // link to the matching search on the home page, keeping the subject chosen here
-  function trSearch(k, v){ var q = new URLSearchParams(), sp = trSubjParam(); if (sp) q.set('subject', sp); if (k) Object.keys(k).forEach(function(x){ q.set(x, k[x]); }); return './?' + q.toString(); }
+  function trSubjParam(){ var sj = $('tr-subj').value; if (!sj) return ''; return sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]); }
+  // does a retraction record pass the filters on this page? (years by retraction, or by publication when chosen)
+  function trOk(x, noYears){
+    var sj = $('tr-subj').value;
+    if (sj && !subjMatch(x, sj)) return false;
+    var co = $('tr-country').value; if (co !== '' && x[5].indexOf(+co) < 0) return false;
+    var rs = $('tr-reason').value; if (rs !== '' && x[13].indexOf(+rs) < 0) return false;
+    var sc = $('tr-src').value; if (sc==='rw' && x[16]) return false; if (sc==='other' && !x[16]) return false;
+    if ($('tr-rct').checked && !RCT[x[0]]) return false;
+    if ($('tr-sr').checked && !isSR(x)) return false;
+    if ($('tr-cited').checked && !CITEDBY[x[0]]) return false;
+    var fa = $('tr-fac').value; if (fa && !faHas(x, fa)) return false;
+    if (!noYears){ var y = trY(), d = (trHas('by') && $('tr-by').value==='p' ? x[10] : x[9]).slice(0, 4); if ((y[0] || y[1]) && !d) return false; if (y[0] && d < y[0]) return false; if (y[1] && d > y[1]) return false; }
+    return true;
+  }
+  // link to the matching search on the home page, keeping the filters chosen here
+  function trSearch(k, v){
+    var q = new URLSearchParams(), sp = trSubjParam();
+    if (sp) q.set('subject', sp);
+    if ($('tr-country').value) q.set('country', M.countries[+$('tr-country').value]);
+    if ($('tr-reason').value) q.set('reason', M.reasons[+$('tr-reason').value]);
+    if ($('tr-src').value) q.set('source', $('tr-src').value==='rw' ? 'retraction-watch' : 'not-retraction-watch');
+    if ($('tr-fac').value) q.set('first_author_country', $('tr-fac').value);
+    if ($('tr-rct').checked) q.set('randomized_trials_only', '1');
+    if ($('tr-sr').checked) q.set('meta_analyses_only', '1');
+    if ($('tr-cited').checked) q.set('cited_by_review', '1');
+    var y = trY(); if (trHas('y') && !(trHas('by') && $('tr-by').value==='p')){ if (y[0]) q.set('retracted_from', y[0]); if (y[1]) q.set('retracted_to', y[1]); }
+    if (k) Object.keys(k).forEach(function(x){ q.set(x, k[x]); });
+    return './?' + q.toString();
+  }
+  // link to the papers-citing-retractions list, keeping the filters chosen here
+  function trCiteLink(k){
+    var q = new URLSearchParams(); q.set('view', 'papers-citing-retractions');
+    if ($('tr-cfield').value !== '' && AM) q.set('citing_subject', AM.subject_fields[+$('tr-cfield').value]);
+    if ($('tr-ctype').value !== '' && AM) q.set('citing_type', AM.types[+$('tr-ctype').value]);
+    if ($('tr-crev').checked) q.set('only_reviews', '1');
+    if ((TSLUG==='citing-after-retraction-by-year') || (trHas('ca') && $('tr-cafter').checked)) q.set('published_after_retraction', '1');
+    if ($('tr-crct').checked) q.set('cites_retracted_trial', '1');
+    Object.keys(k || {}).forEach(function(x){ q.set(x, k[x]); });
+    return './?' + q.toString();
+  }
   function tipOn(el){
     var tip = $('tip');
     el.onmousemove = function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-tip'); if (!t){ tip.style.display='none'; return; } tip.textContent = t; tip.style.display = 'block'; tip.style.left = (e.clientX+12)+'px'; tip.style.top = (e.clientY-36)+'px'; };
@@ -2698,37 +2800,73 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     $('tr-hub').hidden = !!d; $('tr-one').hidden = !d;
     if (!d) return;
     $('tr-title').textContent = d.t;
-    $('tr-subj-l').style.display = d.subj ? '' : 'none'; $('tr-by-l').style.display = d.by ? '' : 'none'; $('tr-field-l').hidden = !d.field; $('tr-field-l').style.display = d.field ? '' : 'none'; $('tr-f').style.display = (d.subj || d.by || d.field) ? '' : 'none';
-    var sj = $('tr-subj').value, thisY = String(new Date().getFullYear());
-    var ret = function(f){ R.forEach(function(x){ if (x[8]===RET && subjMatch(x, sj)) f(x); }); };
+    // show only the filters this page can use
+    document.querySelectorAll('#tr-f [data-tf]').forEach(function(e){ var on = trHas(e.getAttribute('data-tf')); e.hidden = !on; e.style.display = on ? '' : 'none'; });
+    var thisY = String(new Date().getFullYear()), yr = trY();
+    var lo = function(){ return yr[0] ? +yr[0] : Y0; }, hi = function(){ return yr[1] ? +yr[1] : +thisY; };
+    var inY = function(y){ return +y >= lo() && +y <= hi(); };
+    var incomplete = function(){ return hi() >= +thisY ? ' '+thisY+' is incomplete.' : ''; };
+    if (trHas('y')) trYears(TSLUG.indexOf('retraction') >= 0 && TSLUG !== 'retractions-by-year' ? 1970 : Y0);
+    $('tr-yl').textContent = trHas('r') ? (trHas('by') && $('tr-by').value==='p' ? 'Published between' : 'Retracted between') : 'Published between';
+    if (trHas('r')){
+      trOpt('tr-country', M.countries.map(function(c, i){ return [String(i), c]; }).filter(function(o){ return o[1] && o[1]!=='Unknown'; }).sort(function(a, b){ return a[1] < b[1] ? -1 : 1; }));
+      trOpt('tr-reason', M.reasons.map(function(c, i){ return [String(i), c]; }).filter(function(o){ return o[1]; }).sort(function(a, b){ return a[1] < b[1] ? -1 : 1; }));
+      if (FC && !FCMISS) trOpt('tr-fac', FC.countries.slice().sort().map(function(c){ return [c, c]; }));
+      if (!FC && (TRQ && TRQ.get('first_author_country') || $('tr-fac').value || TSLUG==='retractions-by-first-author-country')){ loadFC(); trWait('Loading…'); return; }
+      if (!FC) loadFC();   // fills the first-author list in the background
+    }
+    var desc = trDesc(/-by-year$/.test(TSLUG) ? null : 'retracted');
+    var ret = function(f){ R.forEach(function(x){ if (x[8]===RET && trOk(x)) f(x); }); };
+    var D = desc ? desc[0].toUpperCase()+desc.slice(1) : 'All retractions';
 
-    if (TSLUG==='publications-by-year' || TSLUG==='references-by-year' || TSLUG==='citing-retractions-by-year'){
+    if (TSLUG==='publications-by-year' || TSLUG==='references-by-year' || TSLUG==='citing-retractions-by-year' || TSLUG==='citing-after-retraction-by-year'){
       trWait('Loading…');
       ameta().then(function(m){
         if (TSLUG==='publications-by-year'){
           var pb = m.pubs_by_year;
           if (!pb){ trWait('Available after the next data update.'); return; }
-          var ys = Object.keys(pb).filter(function(y){ return +y >= Y0; }).sort();
+          var ys = Object.keys(pb).filter(inY).sort();
           yearChart(ys, pb, 'publications');
-          $('chartCap').textContent = 'Journal articles and reviews in every field, by year of publication, from '+Y0+' (OpenAlex). '+thisY+' is incomplete.';
+          $('chartCap').textContent = 'Journal articles and reviews in every field, by year of publication, '+lo()+' to '+hi()+' (OpenAlex).'+incomplete();
           yearList(ys, [['Publications', function(y){ return n(pb[y]); }]]);
         } else if (TSLUG==='references-by-year'){
-          var rb = m.refs_by_year, pb2 = m.pubs_by_year || {};
+          var rb = m.refs_by_year;
           if (!rb){ trWait('Available after the next data update.'); return; }
-          var ry = Object.keys(rb).filter(function(y){ return +y >= Y0; }).sort(), rv = {};
+          var ry = Object.keys(rb).filter(inY).sort(), rv = {};
           ry.forEach(function(y){ rv[y] = rb[y][0]; });
           yearChart(ry, rv, 'references');
-          var miss = []; for (var y = Y0; y <= +thisY; y++) if (!rb[y]) miss.push(y);
-          $('chartCap').textContent = 'References in the journal articles and reviews published each year, from '+Y0+', counting the references OpenAlex links to a known work. '+thisY+' is incomplete.'+(miss.length ? ' Still being counted: '+miss.join(', ')+'.' : '');
+          var miss = []; for (var y = lo(); y <= hi(); y++) if (!rb[y]) miss.push(y);
+          $('chartCap').textContent = 'References in the journal articles and reviews published each year, '+lo()+' to '+hi()+', counting the references OpenAlex links to a known work.'+incomplete()+(miss.length ? ' Still being counted: '+miss.join(', ')+'.' : '');
           yearList(ry, [['References', function(y){ return n(rb[y][0]); }], ['Publications', function(y){ return n(rb[y][1]); }], ['References per publication', function(y){ return rb[y][1] ? (rb[y][0]/rb[y][1]).toFixed(1) : ''; }]]);
         } else {
-          var cy = {};
-          Object.keys(m.facet || {}).forEach(function(k){ var a = k.split(','), fl = +a[3]; if (fl & ABIT.replaced || fl & ABIT.self) return; if (+a[0] >= Y0 && +a[0] <= +thisY) cy[a[0]] = (cy[a[0]] || 0) + m.facet[k]; });
-          var cys = Object.keys(cy).sort(), tot = cys.reduce(function(t, y){ return t + cy[y]; }, 0);
+          AM = AM || m;
+          trOpt('tr-cfield', m.subject_fields.map(function(f, i){ return [String(i), f]; }).sort(function(a, b){ return a[1] < b[1] ? -1 : 1; }));
+          trOpt('tr-ctype', m.types.map(function(f, i){ return [String(i), f.replace(/-/g, ' '), f]; }));
+          var after = TSLUG==='citing-after-retraction-by-year' || $('tr-cafter').checked;
+          var f = { field: $('tr-cfield').value, type: $('tr-ctype').value, rev: $('tr-crev').checked, rct: $('tr-crct').checked };
+          var cy = {}, all = {};
+          Object.keys(m.facet || {}).forEach(function(k){
+            var a = k.split(','), fl = +a[3];
+            if (fl & ABIT.replaced || fl & ABIT.self) return;
+            if (!inY(a[0])) return;
+            if (f.field !== '' && a[1] !== f.field) return; if (f.type !== '' && a[2] !== f.type) return;
+            if (f.rev && !(fl & ABIT.review)) return; if (f.rct && !(fl & ABIT.rct)) return;
+            all[a[0]] = (all[a[0]] || 0) + m.facet[k];
+            if (after && !(fl & ABIT.after)) return;
+            cy[a[0]] = (cy[a[0]] || 0) + m.facet[k];
+          });
+          var cys = Object.keys(all).sort(), tot = cys.reduce(function(t, y){ return t + (cy[y] || 0); }, 0);
+          cys.forEach(function(y){ cy[y] = cy[y] || 0; });
           var grow = (m.progress||{}).searched < (m.progress||{}).of;
           yearChart(cys, cy, 'papers');
-          $('chartCap').textContent = n(tot)+' papers, not themselves retracted, with one or more retracted papers in their references, by year of publication, from '+Y0+' (OpenAlex reference lists). Older versions withdrawn only because they were out of date or replaced are left out. '+thisY+' is incomplete.'+(grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '');
-          yearList(cys, [['Papers citing a retraction', function(y){ return n(cy[y]); }], ['', function(y){ return '<a href="./?view=papers-citing-retractions&amp;published_from='+y+'&amp;published_to='+y+'">Show</a>'; }]]);
+          var growTxt = grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '';
+          if (TSLUG==='citing-after-retraction-by-year'){
+            $('chartCap').textContent = (desc ? desc[0].toUpperCase()+desc.slice(1)+'. ' : '')+n(tot)+' papers, not themselves retracted, published after a paper in their references had been retracted, without marking it as retracted, by year of publication, '+lo()+' to '+hi()+' (OpenAlex reference lists, retraction dates from the notices). Share = percentage of all papers citing a retraction that year.'+incomplete()+growTxt;
+            yearList(cys, [['Published after the retraction', function(y){ return n(cy[y]); }], ['All papers citing a retraction', function(y){ return n(all[y]); }], ['Share', function(y){ return all[y] ? (100*cy[y]/all[y]).toFixed(1)+'%' : ''; }], ['', function(y){ return '<a href="'+esc(trCiteLink({published_from:y, published_to:y}))+'">Show</a>'; }]]);
+          } else {
+            $('chartCap').textContent = (desc ? desc[0].toUpperCase()+desc.slice(1)+'. ' : '')+n(tot)+' papers, not themselves retracted, with one or more retracted papers in their references, by year of publication, '+lo()+' to '+hi()+' (OpenAlex reference lists). Older versions withdrawn only because they were out of date or replaced are left out.'+incomplete()+growTxt;
+            yearList(cys, [['Papers citing a retraction', function(y){ return n(cy[y]); }], ['', function(y){ return '<a href="'+esc(trCiteLink({published_from:y, published_to:y}))+'">Show</a>'; }]]);
+          }
         }
       }, function(){ trWait('Could not load the data. Please reload the page.'); });
       return;
@@ -2737,13 +2875,16 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (TSLUG==='citing-retractions-by-journal'){
       trWait('Loading…');
       Promise.all([aget('journals.json'), ameta()]).then(function(v){
-        var J = v[0], m = v[1], rows = J.rows.map(function(r){ return [r[0], r[1], r[2], r[3]]; });
+        var J = v[0], m = v[1], col = +$('tr-jcount').value || 1;
+        var rows = J.rows.map(function(r){ return [r[0], r[col], r[1], r[2], r[3]]; }).filter(function(r){ return r[1] > 0; }).sort(function(a, b){ return b[1]-a[1]; });
         var tot = rows.reduce(function(t, r){ return t + r[1]; }, 0), grow = (m.progress||{}).searched < (m.progress||{}).of;
-        rankChart(rows, 'papers citing a retraction');
-        $('chartCap').textContent = n(rows.length)+' journals published '+n(tot)+' papers, not themselves retracted, with one or more retracted papers in their references (OpenAlex reference lists; older versions withdrawn only because they were out of date or replaced are left out). These are counts, not rates: large journals publish more papers of every kind. The chart shows the top 20.'+(grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '');
+        var what = col===2 ? 'reviews and guidelines' : col===3 ? 'papers published after the retraction' : 'papers';
+        rankChart(rows, what+' citing a retraction');
+        $('chartCap').textContent = n(rows.length)+' journals published '+n(tot)+' '+what+', not themselves retracted, with one or more retracted papers in their references (OpenAlex reference lists; older versions withdrawn only because they were out of date or replaced are left out). These are counts, not rates: large journals publish more papers of every kind. The chart shows the top 20.'+(grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '');
         var lim = TRALL ? rows.length : Math.min(rows.length, 100);
+        var extra = col===2 ? {only_reviews:'1'} : col===3 ? {published_after_retraction:'1'} : {};
         $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Journal of the citing paper</th><th class="r">Papers citing a retraction</th><th class="r">Reviews and guidelines</th><th class="r">Published after the retraction</th><th></th></tr></thead><tbody>'+
-          rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[1])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r"><a href="./?view=papers-citing-retractions&amp;citing_journal='+encodeURIComponent(r[0])+'">Show</a></td></tr>'; }).join('')+'</tbody></table>'+
+          rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r">'+n(r[4])+'</td><td class="r"><a href="./?'+new URLSearchParams(Object.assign({view:'papers-citing-retractions', citing_journal:r[0]}, extra)).toString().replace(/&/g, '&amp;')+'">Show</a></td></tr>'; }).join('')+'</tbody></table>'+
           (lim < rows.length ? '<p class="more"><button type="button" class="btn small" data-trall="1">Show all '+n(rows.length)+'</button></p>' : '');
       }, function(){ trWait('Available after the next data update.'); });
       return;
@@ -2753,9 +2894,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       RATES.then(function(Q){
         var win = Q.window[0]+' to '+Q.window[1], lim, rows;
         if (TSLUG==='retraction-rate-by-country'){
-          rows = Q.country.map(function(c){ return [c[0], 100*c[2]/c[3], c[2], c[3], c[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
+          var mn = +$('tr-min').value || 0;
+          rows = Q.country.filter(function(c){ return c[3] >= mn; }).map(function(c){ return [c[0], 100*c[2]/c[3], c[2], c[3], c[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
           rankChart(rows, 'of publications', pct);
-          $('chartCap').textContent = 'Retracted journal articles and reviews whose first author is in the country, as a percentage of all journal articles and reviews whose first author is in the country, published '+win+'. '+n(Q.in_window)+' retracted papers in that period are known to OpenAlex; '+n(Q.country_known)+' of them have a first-author country. Publications: OpenAlex counts every paper with any author in the country; the share with a first author there is estimated from a random sample of '+Q.sample+' of the country\'s papers, so the publication counts are estimates. Countries with fewer than '+n(Q.min_pubs)+' publications are left out. A first author with institutions in two countries counts for both. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
+          $('chartCap').textContent = 'Retracted journal articles and reviews whose first author is in the country, as a percentage of all journal articles and reviews whose first author is in the country, published '+win+'. '+n(Q.in_window)+' retracted papers in that period are known to OpenAlex; '+n(Q.country_known)+' of them have a first-author country. Publications: OpenAlex counts every paper with any author in the country; the share with a first author there is estimated from a random sample of '+Q.sample+' of the country\'s papers, so the publication counts are estimates. Countries with fewer than '+n(Math.max(Q.min_pubs, +$('tr-min').value || 0))+' publications are left out. A first author with institutions in two countries counts for both. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
           lim = TRALL ? rows.length : Math.min(rows.length, 100);
           $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Country of the first author</th><th class="r">Retractions</th><th class="r">Publications (estimated)</th><th class="r">% of publications</th><th class="r">Per 10,000</th><th></th></tr></thead><tbody>'+
             rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r">'+pct(r[1])+'</td><td class="r">'+per10k(r[2], r[3])+'</td><td class="r"><a href="'+esc(trSearch({first_author_country:r[0]}))+'">Show</a></td></tr>'; }).join('')+'</tbody></table>'+
@@ -2767,9 +2909,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
             if (TRFIELD) fsel.value = TRFIELD;
           }
           var fv = fsel.value;
-          rows = Q.subfield.filter(function(s){ return !fv || s[1]===fv; }).map(function(s){ return [s[0], 100*s[2]/s[3], s[2], s[3], s[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
+          var mn2 = +$('tr-min').value || 0;
+          rows = Q.subfield.filter(function(s){ return (!fv || s[1]===fv) && s[3] >= mn2; }).map(function(s){ return [s[0], 100*s[2]/s[3], s[2], s[3], s[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
           rankChart(rows, 'of publications', pct);
-          $('chartCap').textContent = (fv || 'All fields')+'. Retracted journal articles and reviews as a percentage of all journal articles and reviews in the specialty, published '+win+'. Specialty is the OpenAlex subfield of the paper\'s main topic (for example Obstetrics and Gynecology, Oncology, Cardiology); OpenAlex assigns it the same way to retracted and other papers. '+n(rows.reduce(function(t, r){ return t + r[2]; }, 0))+' retracted papers in these specialties, '+n(rows.reduce(function(t, r){ return t + r[3]; }, 0))+' publications in all. Specialties with fewer than 1,000 publications are left out. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
+          $('chartCap').textContent = (fv || 'All fields')+'. Retracted journal articles and reviews as a percentage of all journal articles and reviews in the specialty, published '+win+'. Specialty is the OpenAlex subfield of the paper\'s main topic (for example Obstetrics and Gynecology, Oncology, Cardiology); OpenAlex assigns it the same way to retracted and other papers. '+n(rows.reduce(function(t, r){ return t + r[2]; }, 0))+' retracted papers in these specialties, '+n(rows.reduce(function(t, r){ return t + r[3]; }, 0))+' publications in all. Specialties with fewer than '+n(Math.max(1000, +$('tr-min').value || 0))+' publications are left out. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
           lim = TRALL ? rows.length : Math.min(rows.length, 100);
           $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Specialty</th><th>Field</th><th class="r">Retractions</th><th class="r">Publications</th><th class="r">% of publications</th><th class="r">Per 10,000</th></tr></thead><tbody>'+
             rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[4])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r">'+pct(r[1])+'</td><td class="r">'+per10k(r[2], r[3])+'</td></tr>'; }).join('')+'</tbody></table>'+
@@ -2780,10 +2923,11 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     }
     if (TSLUG==='retractions-by-year'){
       var byP = $('tr-by').value==='p', by = {};
-      ret(function(x){ var y = (byP ? x[10] : x[9]).slice(0,4); if (y && +y >= Y0) by[y] = (by[y]||0) + 1; });
+      ret(function(x){ var y = (byP ? x[10] : x[9]).slice(0,4); if (y && inY(y)) by[y] = (by[y]||0) + 1; });
+      if (yr[0] || yr[1]){ var ks = Object.keys(by); if (ks.length) for (var yy = lo(); yy <= Math.min(hi(), +thisY); yy++) by[yy] = by[yy] || 0; }
       var ys2 = Object.keys(by).sort();
       yearChart(ys2, by, 'retractions');
-      $('chartCap').textContent = trSubjName()+', by year of '+(byP ? 'publication of the retracted paper' : 'retraction')+', from '+Y0+'. '+thisY+' is incomplete.'+(byP ? ' Papers published recently have had less time to be retracted.' : ' Large spikes often reflect mass retractions by one publisher.');
+      $('chartCap').textContent = D+'. By year of '+(byP ? 'publication of the retracted paper' : 'retraction')+', '+lo()+' to '+hi()+'.'+incomplete()+(byP ? ' Papers published recently have had less time to be retracted.' : ' Large spikes often reflect mass retractions by one publisher.');
       yearList(ys2, [['Retractions', function(y){ return n(by[y]); }]].concat(byP ? [] : [['', function(y){ return '<a href="'+esc(trSearch({retracted_from:y, retracted_to:y}))+'">Show</a>'; }]]));
       return;
     }
@@ -2791,14 +2935,14 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       var jc = {}; ret(function(x){ jc[x[3]] = (jc[x[3]]||0) + 1; });
       var jr = sortCount(jc, function(k){ return M.journals[k]; }).map(function(r){ return [r[0], r[1], trSearch({journal:r[0]})]; });
       rankChart(jr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(jr.length)+' journals. The chart shows the top 20.';
+      $('chartCap').textContent = D+'. '+n(jr.length)+' journals. The chart shows the top 20.';
       rankList(jr, 'Journal'); return;
     }
     if (TSLUG==='retraction-reasons'){
       var rc = {}, nr = 0, nnr = 0; ret(function(x){ nr++; if (x[16] && !x[13].length) nnr++; x[13].forEach(function(k){ rc[k] = (rc[k]||0) + 1; }); });
       var rr = sortCount(rc, function(k){ return M.reasons[k]; }).map(function(r){ return [r[0], r[1], trSearch({reason:r[0]})]; });
       rankChart(rr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(nr)+' retractions, reasons worded as Retraction Watch records them. One retraction often has several reasons, so the counts add up to more than the number of retractions. Share = percentage of all '+n(nr)+' retractions.'+(nnr ? ' '+n(nnr)+' of them are not in the Retraction Watch database and have no recorded reason.' : '')+' The chart shows the top 20.';
+      $('chartCap').textContent = D+'. '+n(nr)+' retractions, reasons worded as Retraction Watch records them. One retraction often has several reasons, so the counts add up to more than the number of retractions. Share = percentage of all '+n(nr)+' retractions.'+(nnr ? ' '+n(nnr)+' of them are not in the Retraction Watch database and have no recorded reason.' : '')+' The chart shows the top 20.';
       rankList(rr, 'Reason', nr, true); return;
     }
     if (TSLUG==='retractions-by-country'){
@@ -2806,7 +2950,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       var unk = M.countries.indexOf('Unknown'), nu = unk >= 0 ? (cc[unk]||0) : 0;
       var cr = sortCount(cc, function(k){ return M.countries[k]==='Unknown' ? '' : M.countries[k]; }).map(function(r){ return [r[0], r[1], trSearch({country:r[0]})]; });
       rankChart(cr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(nc)+' retractions; a paper counts for every country of any of its authors, so shares add up to more than 100%. Share = percentage of all '+n(nc)+' retractions.'+(nu ? ' Country unknown: '+n(nu)+'.' : '')+' Countries as Retraction Watch records them; for papers not in Retraction Watch, the authors\' countries in OpenAlex. The chart shows the top 20.';
+      $('chartCap').textContent = D+'. '+n(nc)+' retractions; a paper counts for every country of any of its authors, so shares add up to more than 100%. Share = percentage of all '+n(nc)+' retractions.'+(nu ? ' Country unknown: '+n(nu)+'.' : '')+' Countries as Retraction Watch records them; for papers not in Retraction Watch, the authors\' countries in OpenAlex. The chart shows the top 20.';
       rankList(cr, 'Country (any author)', nc, true); return;
     }
     if (TSLUG==='retractions-by-first-author-country'){
@@ -2816,7 +2960,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       ret(function(x){ var cs = faNames(x); if (!cs.length){ unknown++; return; } known++; cs.forEach(function(c){ fc[c] = (fc[c]||0) + 1; }); });
       var fr = sortCount(fc, function(k){ return k; }).map(function(r){ return [r[0], r[1], trSearch({first_author_country:r[0]})]; });
       rankChart(fr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(known)+' retractions with a known first-author country'+(unknown ? '; '+n(unknown)+' unknown' : '')+'. Share = percentage of those retractions. A first author with institutions in two countries counts for both, so shares can add up to a little over 100%. From OpenAlex author data, or the single country Retraction Watch lists. The chart shows the top 20.';
+      $('chartCap').textContent = D+'. '+n(known)+' retractions with a known first-author country'+(unknown ? '; '+n(unknown)+' unknown' : '')+'. Share = percentage of those retractions. A first author with institutions in two countries counts for both, so shares can add up to a little over 100%. From OpenAlex author data, or the single country Retraction Watch lists. The chart shows the top 20.';
       rankList(fr, 'Country of the first author', known, true); return;
     }
   }
