@@ -23,7 +23,12 @@ def num(s):
     s = (s or '').strip()
     return '' if s in ('', '0') else s
 
-KIND = {'Retracted': 0, 'Withdrawn': 1, 'Removed': 2}
+# withdrawn and removed papers are kept as notice types of their own, never counted as retractions
+def nature(r):
+    nat = (r.get('RetractionNature') or '').strip()
+    if nat == 'Retraction':
+        return {'Withdrawn': 'Withdrawal', 'Removed': 'Removal'}.get((r.get('Kind') or '').strip(), nat)
+    return nat
 def srcbits(s):
     s = (s or '').lower()
     if not s or 'retraction watch' in s: return 0
@@ -55,14 +60,14 @@ for r in rows:
         [code(countries, c) for c in split(r['Country'])],
         [code(subjects, s) for s in split(r['Subject'])],
         [code(types, t) for t in split(r['ArticleType'])],
-        code(natures, (r['RetractionNature'] or '').strip()),
+        code(natures, nature(r)),
         date(r['RetractionDate']),
         date(r['OriginalPaperDate']),
         doi(r['OriginalPaperDOI']),
         num(r['OriginalPaperPubMedID']),
         [code(reasons, x) for x in split(r['Reason'])],
         0,  # place kept for the page (it stores each row's position here)
-        KIND.get((r.get('Kind') or '').strip(), 0),  # 0 retracted, 1 withdrawn, 2 removed
+        0,  # place kept for the page (it stores the reason group here)
         srcbits(r.get('Source')),  # 0 = Retraction Watch; otherwise 1 PubMed, 2 Crossref publisher notice, 4 OpenAlex
     ]
     idx.append(rec)
@@ -79,8 +84,7 @@ idx.sort(key=lambda x: x[9], reverse=True)
 
 def inv(t): return [k for k, _ in sorted(t.items(), key=lambda kv: kv[1])]
 meta = {
-    'fields': ['id','title','authors','journal','publisher','countries','subjects','types','nature','retracted','published','doi','pmid','reasons','(page use)','kind','source'],
-    'kinds': ['Retracted', 'Withdrawn', 'Removed'],
+    'fields': ['id','title','authors','journal','publisher','countries','subjects','types','nature','retracted','published','doi','pmid','reasons','(page use)','(page use)','source'],
     'source_bits': {'PubMed': 1, 'Crossref (publisher notice)': 2, 'OpenAlex': 4},
     'subjects': inv(subjects), 'reasons': inv(reasons), 'natures': inv(natures),
     'types': inv(types), 'countries': inv(countries),
@@ -112,8 +116,7 @@ for b, d in buckets.items():
         json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
 
 # the full list of retracted, withdrawn and removed papers, for download (publishers can check reference lists with it)
-RETC = natures.get('Retraction')
-KN = ['Retracted', 'Withdrawn', 'Removed']
+STATUS = {natures[k]: v for k, v in (('Retraction', 'Retracted'), ('Withdrawal', 'Withdrawn'), ('Removal', 'Removed')) if k in natures}
 def srcname(b):
     if not b: return 'Retraction Watch'
     return '; '.join(n for n, v in (('PubMed', 1), ('Crossref (publisher notice)', 2), ('OpenAlex', 4)) if b & v)
@@ -121,13 +124,13 @@ jl, rl = inv(journals), inv(reasons)
 with open(os.path.join(out, 'pubevi-retracted.csv'), 'w', encoding='utf-8', newline='') as f:
     w = csv.writer(f)
     w.writerow(['record_id', 'status', 'source', 'doi', 'pmid', 'title', 'journal', 'published', 'retracted', 'reasons'])
-    n_ret = 0
+    counts = {'Retracted': 0, 'Withdrawn': 0, 'Removed': 0}
     for i, rec in enumerate(idx):
-        if rec[8] != RETC: continue
-        n_ret += 1
-        w.writerow([rec[0], KN[rec[15]], srcname(rec[16]), rec[11], rec[12], rec[1], jl[rec[3]], rec[10], rec[9],
+        if rec[8] not in STATUS: continue
+        counts[STATUS[rec[8]]] += 1
+        w.writerow([rec[0], STATUS[rec[8]], srcname(rec[16]), rec[11], rec[12], rec[1], jl[rec[3]], rec[10], rec[9],
                     '; '.join(rl[x] for x in rec[13])])
 with open(os.path.join(out, 'updated.json'), 'w', encoding='utf-8') as f:
-    json.dump({'built': meta['built'], 'retracted': n_ret,
-               'added': sum(1 for rec in idx if rec[16] and rec[8] == RETC)}, f)
-print('records', len(idx), 'subjects', len(subjects), 'reasons', len(reasons), 'retracted papers in the download', n_ret)
+    json.dump({'built': meta['built'], 'retracted': counts['Retracted'], 'withdrawn': counts['Withdrawn'],
+               'removed': counts['Removed']}, f)
+print('records', len(idx), 'subjects', len(subjects), 'reasons', len(reasons), 'in the download', counts)
