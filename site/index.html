@@ -11,7 +11,6 @@
 <meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and every paper that still cites retracted work, from original studies to meta-analyses and guidelines.">
 <title>PubEvi · Is the evidence still standing?</title>
 <meta name="description" content="Search every retracted paper in every field, updated daily from the Retraction Watch database, PubMed and publishers' notices. Check a paper or a reference list for retracted papers and see every paper that cites retracted work, including meta-analyses and guidelines.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B7CFF'/%3E%3Cstop offset='1' stop-color='%23FF5C5C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z' fill='url(%23g)'/%3E%3Cpath d='M10.8 15.8l3.8 3.8 6.6-7.2' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -520,7 +519,15 @@ body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
 footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
 footer .trustf p{margin:0 0 14px;line-height:1.55}
 footer .trustf b{color:#fff}
+footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PubEvi", "alternateName": "PubEvi.com", "url": "https://pubevi.com/", "description": "Free, open index of retracted papers in every field and of the papers, reviews and guidelines that cite them, with a reference-list checker. Updated every night.", "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amos Grünebaum", "honorificSuffix": "MD", "jobTitle": "Professor of Obstetrics and Gynecology and Maternal-Fetal Medicine", "affiliation": [{"@type": "Organization", "name": "Zucker School of Medicine at Hofstra/Northwell"}, {"@type": "Organization", "name": "Northwell Health"}]}, "citation": "Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Zenodo; 2026. doi:10.5281/zenodo.24869648", "sameAs": ["https://doi.org/10.5281/zenodo.24869648", "https://github.com/ObMD2/pubevi"]}</script>
+<meta name="author" content="Amos Grünebaum, MD">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }
@@ -802,6 +809,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <p><b>What PubEvi lists.</b> Papers that their journal or publisher has retracted, so they should no longer be relied on or cited, and the papers that cite them. Withdrawn and removed papers are listed separately and not counted as retractions. A retraction does not by itself mean misconduct.</p>
     <p><b>Where the list comes from.</b> The <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" target="_blank" rel="noopener">Retraction Watch database</a> (<a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">distributed by Crossref</a>), PubMed's <a href="https://www.ncbi.nlm.nih.gov/mesh/68016441" target="_blank" rel="noopener">Retracted Publication</a> label, retraction, withdrawal and removal notices that publishers register with <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">Crossref</a>, and <a href="https://docs.openalex.org/api-entities/works/work-object" target="_blank" rel="noopener">OpenAlex</a> for reference lists. <span class="pv-upd">Updated every night.</span> <a href="/data/pubevi-retracted.csv" download>Download the full list (CSV)</a>.</p>
     <p><b>Check before you act.</b> Publishers sometimes label papers wrongly or not at all, and the databases can disagree, so a record here can be wrong or missing. Read the publisher's notice. Found an error? <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">Tell us</a>.</p>
+    <p class="pv-by">PubEvi.com was created by Amos Grünebaum, MD. <b>How to cite PubEvi:</b> Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Version 1.0.0. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24869648" target="_blank" rel="noopener">doi:10.5281/zenodo.24869648</a></p>
   </div>
   <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
 </footer>
