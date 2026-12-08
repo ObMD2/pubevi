@@ -378,12 +378,54 @@ def total_references(flt='type:article|review'):
 state['stop'] = ''   # these few calls are not part of the citation budget
 tp = None if NOFETCH else oa({'filter': 'type:article|review', 'per_page': 1, 'select': 'id'})
 refs_total, refs_papers = (None, None) if NOFETCH else total_references()
+Y0 = 1980   # first year on the Trends pages
+
+
+def pubs_by_year():
+    """Journal articles and reviews in every field, per publication year (one OpenAlex call)."""
+    d = oa({'filter': f'type:article|review,publication_year:{Y0}-{today.year}', 'group_by': 'publication_year', 'per_page': 200})
+    if not d:
+        return None
+    return {str(x['key']): x['count'] for x in d.get('group_by', []) if str(x['key']).isdigit()}
+
+
+def refs_by_year():
+    """References (linked by OpenAlex) in the journal articles and reviews of each publication year.
+    About 15-30 calls a year, so it is budgeted: years never counted first (newest first), then the current year
+    once a week and every other year once a month. Starts from scripts/refs_by_year_seed.json when there is no cache."""
+    path = os.path.join(CACHE, 'refs_by_year.json')
+    seed = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refs_by_year_seed.json')
+    have = jload(path, {}) or jload(seed, {})
+    budget = int(os.environ.get('REFYEAR_CALLS', '250'))
+    if not NOFETCH:
+        def age(y):
+            d = have.get(y, {}).get('date')
+            return (today - datetime.date.fromisoformat(d)).days if d else 10 ** 6
+        due = [str(y) for y in range(today.year, Y0 - 1, -1)
+               if age(str(y)) >= (7 if y >= today.year - 1 else 30)]
+        due.sort(key=lambda y: (y in have, have.get(y, {}).get('date', ''), -int(y)))
+        c0 = state['calls']
+        for y in due:
+            if state['calls'] - c0 >= budget or state['stop']:
+                break
+            t, n = total_references(f'type:article|review,publication_year:{y}')
+            if t is None:
+                break
+            have[y] = {'refs': t, 'papers': n, 'date': today.isoformat()}
+        jsave(path, have)
+    return {y: [v['refs'], v['papers']] for y, v in sorted(have.items()) if int(y) >= Y0}
+
+
 old_meta = jload(os.path.join(OUT, 'meta.json'), {})
 refs_total = refs_total or old_meta.get('total_references')
 total_pubs = (tp or {}).get('meta', {}).get('count') or old_meta.get('total_publications')
+pby = (None if NOFETCH else pubs_by_year()) or old_meta.get('pubs_by_year')
+rby = refs_by_year() or old_meta.get('refs_by_year')
 meta = {'built': today.isoformat(), 'total': len(rows),
         'total_publications': total_pubs,  # journal articles and reviews in every field (OpenAlex)
         'total_references': refs_total,  # their references that OpenAlex links to a work
+        'pubs_by_year': pby,  # year -> journal articles and reviews (OpenAlex), for /trends
+        'refs_by_year': rby,  # year -> [references, publications], for /trends
         'fields': ['openalex', 'title', 'date', 'journal', 'type', 'field', 'doi', 'pmid', 'cites', 'flags'],
         'flag_bits': {'after': 1, 'review': 2, 'rct': 4, 'itself_retracted': 8, 'only_out_of_date_or_replaced': 16,
                       'marks_retraction': 32},

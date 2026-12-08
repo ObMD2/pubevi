@@ -493,11 +493,33 @@ body.nums .numshead{display:block;padding-top:40px}
 body.nums .numshead h1{margin:0;font-size:clamp(30px,4vw,42px)}
 body.nums .numshead .sub{color:var(--muted);margin:8px 0 0;font-size:16px}
 body.nums .numsback{display:block;margin:0 0 48px;font-size:14.5px}
+
+/* trends pages (pubevi.com/trends and /trends/<name>) */
+body.trn .hero,body.trn .tabs,body.trn .panel:not(#p-trends),body.trn #searchbox,body.trn #one,body.trn .scope,body.trn .active{display:none!important}
+body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
+.trh1{margin:0;font-size:clamp(28px,3.6vw,40px)}
+.trsub{color:var(--muted);margin:8px 0 22px;font-size:16px;max-width:760px}
+.trlist{list-style:none;margin:0;padding:0;max-width:760px;border-top:1px solid var(--line)}
+.trlist li{padding:13px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.trlist a{font-family:var(--display);font-size:19px;font-weight:600;text-decoration:none}
+.trlist a:hover{text-decoration:underline}
+.trlist span{color:var(--muted);font-size:14px}
+.trback{margin:0 0 10px;font-size:14.5px}
+.trf{margin:14px 0 16px;display:flex;flex-wrap:wrap;gap:12px}
+#tr-one .chartbox{padding-top:16px}
+.trtbl table{width:100%;max-width:900px;border-collapse:collapse;font-size:14.5px}
+.trtbl th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line)}
+.trtbl td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.trtbl td.r,.trtbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.trtbl td.k{color:var(--muted);width:44px}
+.trtbl .more{margin:14px 0}
 </style>
 </head>
 <body>
 <script>if (/^\/check-references\/?$/.test(location.pathname)){ document.body.classList.add('solo'); var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }
-if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums'); var b2 = document.createElement('base'); b2.href = '/'; document.head.appendChild(b2); }</script>
+if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums'); var b2 = document.createElement('base'); b2.href = '/'; document.head.appendChild(b2); }
+if (/[?&]view=trends(&|$)/.test(location.search) && !/^\/trends/.test(location.pathname)) location.replace('/trends');
+if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classList.add('trn'); var b3 = document.createElement('base'); b3.href = '/'; document.head.appendChild(b3); }</script>
 
 
 <header class="top">
@@ -724,26 +746,34 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
     <div class="pager" id="g-pager"></div>
   </section>
 
-  <!-- TRENDS -->
+  <!-- TRENDS (pubevi.com/trends and pubevi.com/trends/<name>; shown only at those addresses) -->
   <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="t-trends" hidden>
-    <form class="filters" onsubmit="return false">
-      <label>Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
-    </form>
-    <div class="chartbox">
-      <h3>Retractions per year</h3>
-      <p class="cap" id="chartCap"></p>
-      <div id="chart"></div>
-      <details class="tbl"><summary>Show the numbers as a table</summary><div id="chartTable"></div></details>
+    <div id="tr-hub">
+      <h1 class="trh1">Trends</h1>
+      <p class="trsub">Each link opens its own page: the chart first, then the full list. Updated every night from the Retraction Watch database and OpenAlex.</p>
+      <ul class="trlist">
+        <li><a href="trends/publications-by-year">Publications by year (all)</a><span>Journal articles and reviews in every field</span></li>
+        <li><a href="trends/references-by-year">References cited by year (any)</a><span>References in the journal articles and reviews published each year</span></li>
+        <li><a href="trends/retractions-by-year">Publications by year (retractions)</a><span>Retracted papers, by year of retraction or of publication</span></li>
+        <li><a href="trends/citing-retractions-by-year">Publications by year (citing a retraction)</a><span>Papers with one or more retracted papers in their references</span></li>
+        <li><a href="trends/retractions-by-journal">Retractions by journal</a><span>Journals with the most retractions</span></li>
+        <li><a href="trends/retraction-reasons">Retractions: most common reasons</a><span>Reasons as Retraction Watch records them</span></li>
+        <li><a href="trends/retractions-by-country">Retractions by country (any author)</a><span>Every country of any author</span></li>
+        <li><a href="trends/retractions-by-first-author-country">Retractions by country (first author)</a><span>Country of the first author only</span></li>
+      </ul>
     </div>
-    <div class="split">
-      <div class="mini"><h3>Most common reasons</h3><div id="byReason"></div></div>
-      <div class="mini"><h3>Journals with the most retractions</h3><div id="byJournal"></div></div>
-      <div class="mini"><h3>Countries (any author)</h3><div id="byCountry"></div></div>
-    </div>
-    <div class="chartbox">
-      <h3>Retractions by country of the first author</h3>
-      <p class="cap" id="faCap"></p>
-      <div class="fatbl" id="byFirst"></div>
+    <div id="tr-one" hidden>
+      <p class="trback"><a href="trends">&larr; All trends</a></p>
+      <h1 class="trh1" id="tr-title"></h1>
+      <form class="filters trf" id="tr-f" onsubmit="return false">
+        <label id="tr-subj-l">Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
+        <label id="tr-by-l" hidden>Count by<select id="tr-by"><option value="r">Year of retraction</option><option value="p">Year of publication</option></select></label>
+      </form>
+      <div class="chartbox">
+        <p class="cap" id="chartCap"></p>
+        <div id="chart"></div>
+      </div>
+      <div class="trtbl" id="tr-list"></div>
     </div>
   </section>
 
@@ -767,7 +797,8 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
   'use strict';
   var SOLO = /^\/check-references\/?$/.test(location.pathname);
   var NUMS = /^\/numbers\/?$/.test(location.pathname);
-  var p = (SOLO || NUMS) ? '/' : location.pathname;
+  var TRENDS = /^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname), TSLUG = TRENDS ? (location.pathname.split('/')[2] || '') : '';
+  var p = (SOLO || NUMS || TRENDS) ? '/' : location.pathname;
   if (!p.endsWith('/')) p = /\.[a-z]+$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
   var DATA = p + 'data/';
   var $ = function(id){ return document.getElementById(id); };
@@ -988,7 +1019,7 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
       else if (a==='allself'){ clearA(); $('a-self').value = 'only'; tab('t-all'); aapply(); to($('t-all')); }
       else if (a==='rct'){ clearF(); $('f-rct').checked = true; tab('t-search'); apply(); to($('t-search')); }
       else if (a==='spec'){ showSpec(); }
-      else if (a==='trends'){ tab('t-trends'); trends(); to($('t-trends')); }
+      else if (a==='trends'){ location.href = 'trends'; }
       else if (a==='cite'){ clearG(); tab('t-cite'); gapply(); to($('t-cite')); }
       else if (a==='after'){ clearG(); $('g-after').checked=true; tab('t-cite'); gapply(); to($('t-cite')); }
       else if (a==='eoc'){ clearG(); $('g-notice').value='eoc'; tab('t-cite'); gapply(); to($('t-cite')); }
@@ -1085,9 +1116,9 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
       if (e.target.closest('[data-reflist]')){ $('a-check').value = ''; $('a-check-out').innerHTML = ''; syncURL(); goAct('list'); return; }
       gClick(e); });
     $('a-go-all') && ($('a-go-all').onclick = function(){ tab('t-all'); window.scrollTo({top:$('p-all').offsetTop-20}); });
-    $('tr-subj').addEventListener('input', trends);
-    $('byFirst').addEventListener('click', function(e){ var b = e.target.closest('[data-fa]'); if (!b) return;
-      var sj = $('tr-subj').value; clearF(); if (sj) $('f-subj').value = sj; $('f-facountry').value = b.dataset.fa; ADVOPEN = true; tab('t-search'); apply(); window.scrollTo({top:$('searchbox').offsetTop-10, behavior:'smooth'}); });
+    $('tr-subj').addEventListener('input', function(){ trURL(); trends(); });
+    $('tr-by').addEventListener('input', function(){ trURL(); trends(); });
+    $('tr-list').addEventListener('click', function(e){ var b = e.target.closest('[data-trall]'); if (b){ TRALL = true; trends(); } });
     $('rows').addEventListener('click', rowClick); $('rows').addEventListener('keydown', rowKey);
     $('g-rows').addEventListener('click', gClick); $('g-rows').addEventListener('keydown', function(e){ if(e.key==='Enter'){ gClick(e); } });
     $('dlg-b').addEventListener('click', function(e){
@@ -1097,7 +1128,7 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
       var o=e.target.closest('[data-orcid]'); if(o){ $('dlg').close(); setOrcid(o.dataset.orcid); }
     });
     $('c-out').addEventListener('click', function(e){ var b=e.target.closest('[data-open]'); if(b){ open(BYID[b.dataset.open]); } });
-    document.querySelectorAll('[role=tab]').forEach(function(x){ x.onclick=function(){ tab(x.id); }; });
+    document.querySelectorAll('[role=tab]').forEach(function(x){ x.onclick=function(){ if (x.id==='t-trends' && !TRENDS){ location.href = 'trends'; return; } tab(x.id); }; });
     $('dlg-x').onclick=function(){ $('dlg').close(); };
     $('dlg').addEventListener('click', function(e){ if(e.target===$('dlg')) $('dlg').close(); });
     $('c-run').onclick=checkRefs;
@@ -1118,6 +1149,16 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
     readURL(q);
     ADVOPEN = activeFilters().length > 0 && !/^(all|cite|check|trends|about)$/.test(q.get('view')||'') && !(activeFilters().length===1 && ($('f-subj').value || recentOnly));
     if (q.get('view') && $('t-'+q.get('view'))) tab('t-'+q.get('view'));
+    if (TRENDS){
+      var tsj = q.get('subject');
+      if (tsj){ if (/^group:/i.test(tsj)) $('tr-subj').value = 'g:'+tsj.slice(6).toUpperCase(); else { var tsi = M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===tsj.toLowerCase(); }); if (tsi>=0) $('tr-subj').value = String(tsi); } }
+      if (q.get('by')==='published') $('tr-by').value = 'p';
+      tab('t-trends');
+      var tdef = TRDEF[TSLUG];
+      if (TSLUG && !tdef){ location.replace('/trends'); return; }
+      document.title = (tdef ? tdef.t + ' · ' : '') + 'PubEvi trends';
+      var cl3 = document.querySelector('link[rel="canonical"]'); if (cl3) cl3.href = 'https://pubevi.com/trends' + (TSLUG ? '/' + TSLUG : '');
+    }
     if (NUMS){
       document.title = 'PubEvi in numbers';
       var cl2 = document.querySelector('link[rel="canonical"]'); if (cl2) cl2.href = 'https://pubevi.com/numbers';
@@ -1192,7 +1233,7 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
   }
   function curTab(){ var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? t.id.slice(2) : 'search'; }
   function syncURL(){
-    if (!URLREADY || SOLO) return;
+    if (!URLREADY || SOLO || TRENDS) return;
     var p = new URLSearchParams();
     var v = function(id){ return $(id).value.trim(); };
     var tb = curTab();
@@ -2528,46 +2569,156 @@ if (/^\/numbers\/?$/.test(location.pathname)){ document.body.classList.add('nums
     return refs;
   }
 
-  // ---------- trends ----------
-  function trends(){
-    var sj = $('tr-subj').value, by = {}, rc = {}, jc = {}, cc = {};
-    R.forEach(function(x){
-      if (x[8]!==RET || !subjMatch(x, sj)) return;
-      var y = x[9].slice(0,4); if (y) by[y]=(by[y]||0)+1;
-      x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; });
-      jc[x[3]]=(jc[x[3]]||0)+1;
-      x[5].forEach(function(k){ cc[k]=(cc[k]||0)+1; });
-    });
-    var ys = Object.keys(by).sort().filter(function(y){ return +y>=1980; });
-    var max = Math.max.apply(null, ys.map(function(y){ return by[y]; }).concat([1]));
-    var W=900,H=300,L=46,B=26,T=10,bw=(W-L-10)/Math.max(ys.length,1), sc=function(v){ return (H-B-T)*v/max; };
-    var step = Math.pow(10, Math.floor(Math.log10(max))); if (max/step < 3) step/=2; if (max/step > 8) step*=2;
-    var g='', bars='';
-    for (var v=0; v<=max; v+=step){ var yy=H-B-sc(v); g+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+n(v)+'</text>'; }
-    ys.forEach(function(y,i){
-      var x=L+i*bw+bw*0.15, w=bw*0.7, h1=sc(by[y]), tip=y+': '+n(by[y])+' retractions';
-      bars+='<rect class="bar" x="'+x+'" y="'+(H-B-h1)+'" width="'+w+'" height="'+h1+'" rx="2" data-tip="'+tip+'"/><rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-tip="'+tip+'"/>';
+  // ---------- trends: pubevi.com/trends lists the pages; pubevi.com/trends/<name> shows one chart and its full list ----------
+  var TRDEF = {
+    'publications-by-year': {t:'Publications by year (all)', subj:false},
+    'references-by-year': {t:'References cited by year (any)', subj:false},
+    'retractions-by-year': {t:'Publications by year (retractions)', subj:true, by:true},
+    'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', subj:false},
+    'retractions-by-journal': {t:'Retractions by journal', subj:true},
+    'retraction-reasons': {t:'Retractions: most common reasons', subj:true},
+    'retractions-by-country': {t:'Retractions by country (any author)', subj:true},
+    'retractions-by-first-author-country': {t:'Retractions by country (first author)', subj:true}
+  };
+  var TRALL = false, Y0 = 1980;
+  function trSubjName(){ var sj = $('tr-subj').value; return sj ? $('tr-subj').selectedOptions[0].textContent.trim() : 'All subjects'; }
+  function trSubjParam(){ var sj = $('tr-subj').value; if (!sj) return ''; return sj.indexOf('g:')===0 ? 'group:'+sj.slice(2) : subjLabel(M.subjects[+sj]); }
+  function trURL(){
+    var q = new URLSearchParams(), sp = trSubjParam();
+    if (sp) q.set('subject', sp);
+    if (TSLUG==='retractions-by-year' && $('tr-by').value==='p') q.set('by', 'published');
+    try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch(e){}
+  }
+  // link to the matching search on the home page, keeping the subject chosen here
+  function trSearch(k, v){ var q = new URLSearchParams(), sp = trSubjParam(); if (sp) q.set('subject', sp); if (k) Object.keys(k).forEach(function(x){ q.set(x, k[x]); }); return './?' + q.toString(); }
+  function tipOn(el){
+    var tip = $('tip');
+    el.onmousemove = function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-tip'); if (!t){ tip.style.display='none'; return; } tip.textContent = t; tip.style.display = 'block'; tip.style.left = (e.clientX+12)+'px'; tip.style.top = (e.clientY-36)+'px'; };
+    el.onmouseleave = function(){ tip.style.display = 'none'; };
+  }
+  function ticks(max){ var step = Math.pow(10, Math.floor(Math.log10(Math.max(max,1)))); if (max/step < 3) step /= 2; if (max/step > 8) step *= 2; return Math.max(step, 1); }
+  function short(v){ return v >= 1e9 ? (v/1e9).toFixed(v%1e9?1:0)+'B' : v >= 1e6 ? (v/1e6).toFixed(v%1e6?1:0)+'M' : n(v); }
+  // vertical bars by year
+  function yearChart(ys, val, unit){
+    var max = Math.max.apply(null, ys.map(function(y){ return val[y]; }).concat([1]));
+    var W=900, H=300, L=54, B=26, T=10, bw=(W-L-10)/Math.max(ys.length,1), sc=function(v){ return (H-B-T)*v/max; }, step = ticks(max), g='', bars='';
+    for (var v=0; v<=max; v+=step){ var yy=H-B-sc(v); g+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+short(v)+'</text>'; }
+    ys.forEach(function(y, i){
+      var x=L+i*bw+bw*0.15, w=bw*0.7, h1=sc(val[y]), tip=y+': '+n(val[y])+' '+unit;
+      bars+='<rect class="bar" x="'+x+'" y="'+(H-B-h1)+'" width="'+w+'" height="'+h1+'" rx="2" data-tip="'+esc(tip)+'"/><rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-tip="'+esc(tip)+'"/>';
       if ((i%5===0 && ys.length-1-i>=3) || i===ys.length-1) bars+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>';
     });
-    $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of retractions per year"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#6D5DFC"/></linearGradient></defs><g class="grid axis">'+g+'</g><g class="axis">'+bars+'</g></svg>';
-    $('chartCap').textContent=(sj?$('tr-subj').selectedOptions[0].textContent:'All subjects')+', by year of retraction, from 1980. The current year is incomplete. Large spikes often reflect mass retractions by one publisher.';
-    var tip=$('tip');
-    $('chart').onmousemove=function(e){ var t=e.target.getAttribute&&e.target.getAttribute('data-tip'); if(!t){tip.style.display='none';return;} tip.textContent=t; tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY-36)+'px'; };
-    $('chart').onmouseleave=function(){ tip.style.display='none'; };
-    $('chartTable').innerHTML='<table><thead><tr><th>Year</th><th>Retractions</th></tr></thead><tbody>'+ys.map(function(y){ return '<tr><td>'+y+'</td><td>'+n(by[y])+'</td></tr>'; }).join('')+'</tbody></table>';
-    function top(o, lab, k){ return Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }).filter(function(x){ return lab(x); }).slice(0,k).map(function(x){ return '<div class="r"><span>'+esc(lab(x))+'</span><b>'+n(o[x])+'</b></div>'; }).join(''); }
-    $('byReason').innerHTML = top(rc, function(k){ return M.reasons[k]; }, 10);
-    $('byJournal').innerHTML = top(jc, function(k){ return M.journals[k]; }, 10);
-    $('byCountry').innerHTML = top(cc, function(k){ return M.countries[k]==='Unknown'?'':M.countries[k]; }, 10);
-    // first author's country; a first author with institutions in two countries counts for both, so the Show list matches
-    if (!FC){ loadFC(); $('byFirst').innerHTML = '<p class="cap">Loading…</p>'; $('faCap').textContent = ''; return; }
-    if (FCMISS){ $('byFirst').innerHTML = '<p class="cap">Available after the next data update.</p>'; $('faCap').textContent = ''; return; }
-    var fc = {}, known = 0, unknown = 0;
-    R.forEach(function(x){ if (x[8]!==RET || !subjMatch(x, sj)) return; var cs = faNames(x); if (!cs.length){ unknown++; return; } known++; cs.forEach(function(c){ fc[c] = (fc[c]||0) + 1; }); });
-    var rows = Object.keys(fc).sort(function(a, b){ return fc[b]-fc[a] || (a < b ? -1 : 1); });
-    $('faCap').textContent = (sj ? $('tr-subj').selectedOptions[0].textContent : 'All subjects')+'. '+n(known)+' retractions with a known first-author country'+(unknown ? '; '+n(unknown)+' unknown' : '')+'. Share = percentage of those retractions. A first author with institutions in two countries counts for both, so shares can add up to a little over 100%. From OpenAlex author data, or the single country Retraction Watch lists.';
-    $('byFirst').innerHTML = '<table><thead><tr><th>#</th><th>Country of the first author</th><th>Retractions</th><th>Share</th><th></th></tr></thead><tbody>'+
-      rows.map(function(c, i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(c)+'</td><td>'+n(fc[c])+'</td><td>'+(100*fc[c]/known).toFixed(1)+'%</td><td><button type="button" class="linkbtn" data-fa="'+esc(c)+'">Show</button></td></tr>'; }).join('')+'</tbody></table>';
+    $('chart').innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart by year"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#6D5DFC"/></linearGradient></defs><g class="grid axis">'+g+'</g><g class="axis">'+bars+'</g></svg>';
+    tipOn($('chart'));
+  }
+  // horizontal bars for the top of a ranked list
+  function rankChart(rows, unit){
+    var top = rows.slice(0, 20), max = Math.max.apply(null, top.map(function(r){ return r[1]; }).concat([1]));
+    var W=900, L=330, R=70, rh=24, H=top.length*rh+8, h='';
+    top.forEach(function(r, i){
+      var w = (W-L-R)*r[1]/max, y = 4+i*rh, lab = r[0].length > 44 ? r[0].slice(0, 42)+'…' : r[0], tip = r[0]+': '+n(r[1])+' '+unit;
+      h += '<text x="'+(L-8)+'" y="'+(y+15)+'" text-anchor="end" style="font-size:12px">'+esc(lab)+'</text><rect class="bar" x="'+L+'" y="'+(y+3)+'" width="'+Math.max(w,1)+'" height="'+(rh-8)+'" rx="2" data-tip="'+esc(tip)+'"/><text x="'+(L+w+6)+'" y="'+(y+15)+'" style="font-size:12px">'+n(r[1])+'</text>';
+    });
+    $('chart').innerHTML = rows.length ? '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of the top '+top.length+'"><defs><linearGradient id="barg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D5DFC"/><stop offset="1" stop-color="#8B7CFF"/></linearGradient></defs><g class="axis">'+h+'</g></svg>' : '<p class="cap">No retractions for this choice.</p>';
+    tipOn($('chart'));
+  }
+  // the full list under the chart: [label, count, link, extra cells]
+  function rankList(rows, head, total, share){
+    var lim = TRALL ? rows.length : Math.min(rows.length, 100);
+    $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>'+esc(head)+'</th><th class="r">Retractions</th>'+(share?'<th class="r">Share</th>':'')+'<th></th></tr></thead><tbody>'+
+      rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[1])+'</td>'+(share?'<td class="r">'+(100*r[1]/total).toFixed(1)+'%</td>':'')+'<td class="r"><a href="'+esc(r[2])+'">Show</a></td></tr>'; }).join('')+'</tbody></table>'+
+      (lim < rows.length ? '<p class="more"><button type="button" class="btn small" data-trall="1">Show all '+n(rows.length)+'</button></p>' : '');
+  }
+  function yearList(ys, cols){
+    $('tr-list').innerHTML = '<table><thead><tr><th>Year</th>'+cols.map(function(c){ return '<th class="r">'+esc(c[0])+'</th>'; }).join('')+'</tr></thead><tbody>'+
+      ys.slice().reverse().map(function(y){ return '<tr><td>'+y+'</td>'+cols.map(function(c){ return '<td class="r">'+c[1](y)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>';
+  }
+  function trWait(msg){ $('chart').innerHTML = '<p class="cap">'+esc(msg)+'</p>'; $('tr-list').innerHTML = ''; $('chartCap').textContent = ''; }
+  function sortCount(o, lab){ return Object.keys(o).map(function(k){ return [lab(k), o[k], k]; }).filter(function(r){ return r[0]; }).sort(function(a, b){ return b[1]-a[1] || (a[0] < b[0] ? -1 : 1); }); }
+
+  function trends(){
+    if (!TRENDS) return;
+    var d = TRDEF[TSLUG];
+    $('tr-hub').hidden = !!d; $('tr-one').hidden = !d;
+    if (!d) return;
+    $('tr-title').textContent = d.t;
+    $('tr-subj-l').style.display = d.subj ? '' : 'none'; $('tr-by-l').style.display = d.by ? '' : 'none'; $('tr-f').style.display = (d.subj || d.by) ? '' : 'none';
+    var sj = $('tr-subj').value, thisY = String(new Date().getFullYear());
+    var ret = function(f){ R.forEach(function(x){ if (x[8]===RET && subjMatch(x, sj)) f(x); }); };
+
+    if (TSLUG==='publications-by-year' || TSLUG==='references-by-year' || TSLUG==='citing-retractions-by-year'){
+      trWait('Loading…');
+      ameta().then(function(m){
+        if (TSLUG==='publications-by-year'){
+          var pb = m.pubs_by_year;
+          if (!pb){ trWait('Available after the next data update.'); return; }
+          var ys = Object.keys(pb).filter(function(y){ return +y >= Y0; }).sort();
+          yearChart(ys, pb, 'publications');
+          $('chartCap').textContent = 'Journal articles and reviews in every field, by year of publication, from '+Y0+' (OpenAlex). '+thisY+' is incomplete.';
+          yearList(ys, [['Publications', function(y){ return n(pb[y]); }]]);
+        } else if (TSLUG==='references-by-year'){
+          var rb = m.refs_by_year, pb2 = m.pubs_by_year || {};
+          if (!rb){ trWait('Available after the next data update.'); return; }
+          var ry = Object.keys(rb).filter(function(y){ return +y >= Y0; }).sort(), rv = {};
+          ry.forEach(function(y){ rv[y] = rb[y][0]; });
+          yearChart(ry, rv, 'references');
+          var miss = []; for (var y = Y0; y <= +thisY; y++) if (!rb[y]) miss.push(y);
+          $('chartCap').textContent = 'References in the journal articles and reviews published each year, from '+Y0+', counting the references OpenAlex links to a known work. '+thisY+' is incomplete.'+(miss.length ? ' Still being counted: '+miss.join(', ')+'.' : '');
+          yearList(ry, [['References', function(y){ return n(rb[y][0]); }], ['Publications', function(y){ return n(rb[y][1]); }], ['References per publication', function(y){ return rb[y][1] ? (rb[y][0]/rb[y][1]).toFixed(1) : ''; }]]);
+        } else {
+          var cy = {};
+          Object.keys(m.facet || {}).forEach(function(k){ var a = k.split(','), fl = +a[3]; if (fl & ABIT.replaced || fl & ABIT.self) return; if (+a[0] >= Y0 && +a[0] <= +thisY) cy[a[0]] = (cy[a[0]] || 0) + m.facet[k]; });
+          var cys = Object.keys(cy).sort(), tot = cys.reduce(function(t, y){ return t + cy[y]; }, 0);
+          var grow = (m.progress||{}).searched < (m.progress||{}).of;
+          yearChart(cys, cy, 'papers');
+          $('chartCap').textContent = n(tot)+' papers, not themselves retracted, with one or more retracted papers in their references, by year of publication, from '+Y0+' (OpenAlex reference lists). Older versions withdrawn only because they were out of date or replaced are left out. '+thisY+' is incomplete.'+(grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '');
+          yearList(cys, [['Papers citing a retraction', function(y){ return n(cy[y]); }], ['', function(y){ return '<a href="./?view=papers-citing-retractions&amp;published_from='+y+'&amp;published_to='+y+'">Show</a>'; }]]);
+        }
+      }, function(){ trWait('Could not load the data. Please reload the page.'); });
+      return;
+    }
+
+    if (TSLUG==='retractions-by-year'){
+      var byP = $('tr-by').value==='p', by = {};
+      ret(function(x){ var y = (byP ? x[10] : x[9]).slice(0,4); if (y && +y >= Y0) by[y] = (by[y]||0) + 1; });
+      var ys2 = Object.keys(by).sort();
+      yearChart(ys2, by, 'retractions');
+      $('chartCap').textContent = trSubjName()+', by year of '+(byP ? 'publication of the retracted paper' : 'retraction')+', from '+Y0+'. '+thisY+' is incomplete.'+(byP ? ' Papers published recently have had less time to be retracted.' : ' Large spikes often reflect mass retractions by one publisher.');
+      yearList(ys2, [['Retractions', function(y){ return n(by[y]); }]].concat(byP ? [] : [['', function(y){ return '<a href="'+esc(trSearch({retracted_from:y, retracted_to:y}))+'">Show</a>'; }]]));
+      return;
+    }
+    if (TSLUG==='retractions-by-journal'){
+      var jc = {}; ret(function(x){ jc[x[3]] = (jc[x[3]]||0) + 1; });
+      var jr = sortCount(jc, function(k){ return M.journals[k]; }).map(function(r){ return [r[0], r[1], trSearch({journal:r[0]})]; });
+      rankChart(jr, 'retractions');
+      $('chartCap').textContent = trSubjName()+'. '+n(jr.length)+' journals. The chart shows the top 20.';
+      rankList(jr, 'Journal'); return;
+    }
+    if (TSLUG==='retraction-reasons'){
+      var rc = {}, nr = 0; ret(function(x){ nr++; x[13].forEach(function(k){ rc[k] = (rc[k]||0) + 1; }); });
+      var rr = sortCount(rc, function(k){ return M.reasons[k]; }).map(function(r){ return [r[0], r[1], trSearch({reason:r[0]})]; });
+      rankChart(rr, 'retractions');
+      $('chartCap').textContent = trSubjName()+'. '+n(nr)+' retractions, reasons worded as Retraction Watch records them. One retraction often has several reasons, so the counts add up to more than the number of retractions. Share = percentage of all '+n(nr)+' retractions. The chart shows the top 20.';
+      rankList(rr, 'Reason', nr, true); return;
+    }
+    if (TSLUG==='retractions-by-country'){
+      var cc = {}, nc = 0; ret(function(x){ nc++; x[5].forEach(function(k){ cc[k] = (cc[k]||0) + 1; }); });
+      var unk = M.countries.indexOf('Unknown'), nu = unk >= 0 ? (cc[unk]||0) : 0;
+      var cr = sortCount(cc, function(k){ return M.countries[k]==='Unknown' ? '' : M.countries[k]; }).map(function(r){ return [r[0], r[1], trSearch({country:r[0]})]; });
+      rankChart(cr, 'retractions');
+      $('chartCap').textContent = trSubjName()+'. '+n(nc)+' retractions; a paper counts for every country of any of its authors, so shares add up to more than 100%. Share = percentage of all '+n(nc)+' retractions.'+(nu ? ' Country unknown: '+n(nu)+'.' : '')+' Countries as Retraction Watch records them. The chart shows the top 20.';
+      rankList(cr, 'Country (any author)', nc, true); return;
+    }
+    if (TSLUG==='retractions-by-first-author-country'){
+      if (!FC){ loadFC(); trWait('Loading…'); return; }
+      if (FCMISS){ trWait('Available after the next data update.'); return; }
+      var fc = {}, known = 0, unknown = 0;
+      ret(function(x){ var cs = faNames(x); if (!cs.length){ unknown++; return; } known++; cs.forEach(function(c){ fc[c] = (fc[c]||0) + 1; }); });
+      var fr = sortCount(fc, function(k){ return k; }).map(function(r){ return [r[0], r[1], trSearch({first_author_country:r[0]})]; });
+      rankChart(fr, 'retractions');
+      $('chartCap').textContent = trSubjName()+'. '+n(known)+' retractions with a known first-author country'+(unknown ? '; '+n(unknown)+' unknown' : '')+'. Share = percentage of those retractions. A first author with institutions in two countries counts for both, so shares can add up to a little over 100%. From OpenAlex author data, or the single country Retraction Watch lists. The chart shows the top 20.';
+      rankList(fr, 'Country of the first author', known, true); return;
+    }
   }
 })();
 </script>
