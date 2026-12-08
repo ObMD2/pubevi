@@ -40,6 +40,7 @@ jobs:
             cp -r prev/cache/. cache/ 2>/dev/null || true
             cp prev/data/index.json prev-index.json 2>/dev/null || true
             cp prev/data/contam.json prev-contam.json 2>/dev/null || true
+            cp prev/data/rates.json prev-rates.json 2>/dev/null || true
           fi
 
       - name: Download the Retraction Watch database (Crossref)
@@ -81,6 +82,15 @@ jobs:
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python scripts/orcid.py rw.csv cache site/data/orcid.json site/data/firstcountry.json
+
+      - name: Retraction rates by first-author country and by specialty (OpenAlex)
+        continue-on-error: true
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: |
+          # publication counts are refreshed every 30 days; if tonight's run fails, last night's rates stay up
+          timeout 40m python scripts/rates.py rw.csv cache site/data/rates.json || true
+          [ -s site/data/rates.json ] || cp prev-rates.json site/data/rates.json 2>/dev/null || true
 
       - name: Find reviews and guidelines citing retracted papers
         env:

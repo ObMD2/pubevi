@@ -12,7 +12,8 @@ a reference-list checker (retraction notices, plus live checks in PubMed, Crossr
 4. stops if the file looks broken (`scripts/sanity.py`),
 5. checks citations for new retractions plus one seventh of the older ones (`scripts/contamination.py`),
 6. adds ORCID iDs from OpenAlex (`scripts/orcid.py`),
-7. force-pushes the finished site to the `deploy` branch (one commit, no history growth).
+7. computes retraction rates by first-author country and by specialty (OpenAlex subfield), as a share of all journal articles and reviews (`scripts/rates.py`; publication counts refreshed every 30 days),
+8. force-pushes the finished site to the `deploy` branch (one commit, no history growth).
 
 Netlify publishes the `deploy` branch. No build command; publish directory is the branch root.
 
