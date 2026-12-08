@@ -349,6 +349,26 @@ for n, start in enumerate(range(0, len(rows), PER_FILE)):
     jsave(os.path.join(OUT, name), {'journals': jl, 'rows': packed})
     files.append({'f': name, 'n': len(part), 'newest': part[0][2], 'oldest': part[-1][2]})
 
+# citing journals ranked, for /trends/citing-retractions-by-journal: papers not themselves retracted, leaving out
+# those whose only retracted references were withdrawn as out of date or replaced (as the headline count does)
+JTYPES = {'article', 'review', 'letter', 'editorial', 'data-paper'}
+NOTJOURNAL = re.compile(r'ebooks?$|repositor|pubmed central|europe pmc|arxiv|biorxiv|medrxiv|research square|ssrn|zenodo|'
+                        r'theses|thèses|dissertation|referencia|semantic scholar|figshare|preprints|archives? ouvertes|'
+                        r'\bhal\b|\bopus\b|dspace|eprints|scholarworks|digital commons|\bosf\b|^pubmed$', re.I)
+jc = {}
+for r in rows:
+    # journals only: journal papers (not chapters, preprints or theses), and not repository or book-platform names
+    if r[9] & (8 | 16) or not r[3] or r[4] not in JTYPES or NOTJOURNAL.search(r[3]):
+        continue
+    c = jc.setdefault(r[3], [0, 0, 0])
+    c[0] += 1
+    if r[9] & 2:
+        c[1] += 1
+    if r[9] & 1:
+        c[2] += 1
+jsave(os.path.join(OUT, 'journals.json'), {'built': today.isoformat(), 'fields': ['journal', 'papers', 'reviews', 'after retraction'],
+                                           'rows': sorted(([j] + c for j, c in jc.items()), key=lambda x: (-x[1], x[0]))})
+
 
 
 def total_references(flt='type:article|review'):

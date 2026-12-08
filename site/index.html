@@ -10,7 +10,7 @@
 <meta property="og:title" content="PubEvi · Is the evidence still standing?">
 <meta property="og:description" content="Every retracted paper in every field, a reference-list checker, and every paper that still cites retracted work, from original studies to meta-analyses and guidelines.">
 <title>PubEvi · Is the evidence still standing?</title>
-<meta name="description" content="Search every retracted paper in every field, updated daily from the Retraction Watch database. Check a paper or a reference list for retracted papers and see every paper that cites retracted work, including meta-analyses and guidelines.">
+<meta name="description" content="Search every retracted paper in every field, updated daily from the Retraction Watch database, PubMed and publishers' notices. Check a paper or a reference list for retracted papers and see every paper that cites retracted work, including meta-analyses and guidelines.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B7CFF'/%3E%3Cstop offset='1' stop-color='%23FF5C5C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z' fill='url(%23g)'/%3E%3Cpath d='M10.8 15.8l3.8 3.8 6.6-7.2' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -513,6 +513,12 @@ body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
 .trtbl td.r,.trtbl th.r{text-align:right;font-variant-numeric:tabular-nums}
 .trtbl td.k{color:var(--muted);width:44px}
 .trtbl .more{margin:14px 0}
+.rlinks{font-size:12px;margin-top:3px;display:flex;gap:12px}
+.rlinks a{color:var(--muted)}
+.rlinks a:hover{color:var(--violet)}
+footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+footer .trustf p{margin:0 0 14px;line-height:1.55}
+footer .trustf b{color:#fff}
 </style>
 </head>
 <body>
@@ -555,7 +561,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <span class="advlinks"><a class="advlink" href="about.html#ab-tips">Search tips</a><button type="button" class="advlink" id="adv-toggle" aria-expanded="false" aria-controls="searchbox">Show advanced search</button></span>
     </div>
     <div class="chips hq" id="quick" hidden></div>
-    <p class="trust" id="keynums"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every retraction in the Retraction Watch database, all fields, updated daily · free</p>
+    <p class="trust" id="keynums"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every retraction in the Retraction Watch database, PubMed and publishers' notices, all fields, updated daily · free</p>
     <nav class="tasks" aria-label="What do you want to do?">
       <div class="tgrid">
         <button type="button" class="task" data-task="paper" title="Does it cite retracted work? Enter a DOI, PMID or title">Check a paper</button>
@@ -579,7 +585,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 <div class="wrap">
   <div class="numshead" id="numshead">
     <h1>PubEvi in numbers</h1>
-    <p class="sub">Updated every night from the Retraction Watch database and OpenAlex. Every number links to the papers behind it. <span id="nums-date"></span></p>
+    <p class="sub">Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex. Every number links to the papers behind it. <span id="nums-date"></span></p>
   </div>
   <ul class="stats" id="stats"></ul>
   <p class="numsback" id="numsback"><a href="./">← Back to PubEvi search</a> · <a href="evidence.html">Where the data come from</a></p>
@@ -619,6 +625,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
+      <label>Status<select id="f-kind"><option value="">Retracted, withdrawn or removed</option><option value="0">Retracted</option><option value="1">Withdrawn</option><option value="2">Removed</option></select></label>
+      <label>Source<select id="f-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch (PubMed, publisher, OpenAlex)</option></select></label>
       <label>Country (any author)<select id="f-country"><option value="">All countries</option></select></label>
       <label>Country of the first author<select id="f-facountry"><option value="">All countries</option></select></label>
       <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
@@ -649,7 +657,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   <section class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check" hidden>
     <div class="acheck" id="one">
       <h2 style="font-size:26px;margin:0 0 4px">Check one paper</h2>
-      <p class="count" style="margin:0 0 10px">Enter a DOI, PMID or title. PubEvi opens the paper's reference list from OpenAlex and checks every reference against the Retraction Watch database: retractions, expressions of concern, corrections and other notices.</p>
+      <p class="count" style="margin:0 0 10px">Enter a DOI, PMID or title. PubEvi opens the paper's reference list from OpenAlex and checks every reference against PubEvi's list (Retraction Watch, PubMed and publishers' notices): retractions, expressions of concern, corrections and other notices.</p>
       <form class="arow" id="a-check-f" onsubmit="return false">
         <label for="a-check" class="sr">DOI, PMID or title of the paper</label>
         <input type="search" id="a-check" placeholder="10.1016/j.ajog.2020.01.001, PMID 12345678 or a title" autocomplete="off" enterkeyhint="search">
@@ -750,12 +758,13 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="t-trends" hidden>
     <div id="tr-hub">
       <h1 class="trh1">Trends</h1>
-      <p class="trsub">Each link opens its own page: the chart first, then the full list. Updated every night from the Retraction Watch database and OpenAlex.</p>
+      <p class="trsub">Each link opens its own page: the chart first, then the full list. Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex.</p>
       <ul class="trlist">
         <li><a href="trends/publications-by-year">Publications by year (all)</a><span>Journal articles and reviews in every field</span></li>
         <li><a href="trends/references-by-year">References cited by year (any)</a><span>References in the journal articles and reviews published each year</span></li>
         <li><a href="trends/retractions-by-year">Publications by year (retractions)</a><span>Retracted papers, by year of retraction or of publication</span></li>
         <li><a href="trends/citing-retractions-by-year">Publications by year (citing a retraction)</a><span>Papers with one or more retracted papers in their references</span></li>
+        <li><a href="trends/citing-retractions-by-journal">Papers citing a retraction, by journal</a><span>Journals that published the most papers with a retracted paper in their references</span></li>
         <li><a href="trends/retractions-by-journal">Retractions by journal</a><span>Journals with the most retractions</span></li>
         <li><a href="trends/retraction-reasons">Retractions: most common reasons</a><span>Reasons as Retraction Watch records them</span></li>
         <li><a href="trends/retractions-by-country">Retractions by country (any author)</a><span>Every country of any author</span></li>
@@ -789,8 +798,15 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 <div class="tip" id="tip" role="tooltip"></div>
 
 <footer>
+  <div class="wrap fine trustf">
+    <p><b>What PubEvi lists.</b> Papers that their journal or publisher has retracted, withdrawn or removed, so they should no longer be relied on or cited, and the papers that cite them. A retraction does not by itself mean misconduct.</p>
+    <p><b>Where the list comes from.</b> The <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" target="_blank" rel="noopener">Retraction Watch database</a> (<a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">distributed by Crossref</a>), PubMed's <a href="https://www.ncbi.nlm.nih.gov/mesh/68016441" target="_blank" rel="noopener">Retracted Publication</a> label, retraction, withdrawal and removal notices that publishers register with <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">Crossref</a>, and <a href="https://docs.openalex.org/api-entities/works/work-object" target="_blank" rel="noopener">OpenAlex</a> for reference lists. <span class="pv-upd">Updated every night.</span> <a href="/data/pubevi-retracted.csv" download>Download the full list (CSV)</a>.</p>
+    <p><b>Check before you act.</b> Publishers sometimes label papers wrongly or not at all, and the databases can disagree, so a record here can be wrong or missing. Read the publisher's notice. Found an error? <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">Tell us</a>.</p>
+  </div>
   <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
 </footer>
+<script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); el.forEach(function(e){ e.textContent = 'Last updated '+s+' ('+Number(u.retracted).toLocaleString('en-US')+' retracted, withdrawn or removed papers).'; }); }).catch(function(){}); })();</script>
+
 
 <script>
 (function(){
@@ -942,6 +958,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if ($('f-cited').checked) add('Cited by a review or guideline', function(){ $('f-cited').checked=false; });
     if ($('f-anycited').checked) add('Cited by any publication', function(){ $('f-anycited').checked=false; });
     if ($('f-sr').checked) add('Meta-analyses and systematic reviews', function(){ $('f-sr').checked=false; });
+    if ($('f-kind').value) add('Status: '+KINDS[+$('f-kind').value], function(){ $('f-kind').value=''; });
+    if ($('f-src').value) add($('f-src').value==='rw' ? 'Source: Retraction Watch' : 'Source: not in Retraction Watch', function(){ $('f-src').value=''; });
     if ($('f-facountry').value) add('First author: '+$('f-facountry').value, function(){ $('f-facountry').value=''; });
     return out;
   }
@@ -958,6 +976,12 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       (l.length > lim ? ' <button type="button" class="more" data-more="'+x[0]+'">+'+(l.length-lim)+' more</button>' : '');
   }
 
+  var KINDS = ['Retracted', 'Withdrawn', 'Removed'];
+  function srcNames(b){ return [['PubMed',1],['the publisher (Crossref notice)',2],['OpenAlex',4]].filter(function(v){ return b & v[1]; }).map(function(v){ return v[0]; }).join(', '); }
+  function kindPill(x){ var k = x[15]||0; return k===1 ? '<span class="pill p-cor" title="Withdrawn by the publisher">Withdrawn</span>' : k===2 ? '<span class="pill p-ret" title="Removed by the publisher">Removed</span>' : ''; }
+  function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. Not in the Retraction Watch database, so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
+  function ppLink(doi, pmid){ var q = doi || pmid; return q ? '<a href="https://pubpeer.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">PubPeer</a>' : ''; }
+  function errLink(what){ return '<a href="mailto:PublishedEvidence@gmail.com?subject='+encodeURIComponent('PubEvi error report: '+what)+'&body='+encodeURIComponent('Page: '+location.href+'\nRecord: '+what+'\n\nWhat is wrong:\n')+'">Report an error</a>'; }
   function naturePill(k){
     var t = M.natures[k];
     var c = t==='Retraction'?'p-ret':t==='Expression of concern'?'p-eoc':t==='Reinstatement'?'p-rein':'p-cor';
@@ -995,6 +1019,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       '<li class="stat" id="stat-refs"><span class="n">'+n(2416436770)+'</span><span class="l">total references in those publications (references OpenAlex links to a paper)</span></li>' +
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
+      (ret.some(function(x){ return x[16]; }) ? stat(ret.filter(function(x){ return x[16]; }).length, 'of the retracted papers are not in the Retraction Watch database (reported by PubMed or by the publisher in a Crossref notice)', 'other') : '') +
+      (ret.some(function(x){ return x[15]===1; }) ? stat(ret.filter(function(x){ return x[15]===1; }).length, 'of them withdrawn rather than retracted', 'withdrawn') : '') +
+      (ret.some(function(x){ return x[15]===2; }) ? stat(ret.filter(function(x){ return x[15]===2; }).length, 'of them removed by the publisher', 'removed') : '') +
+      '<li class="stat"><span class="n">CSV</span><span class="l">the full list of retracted, withdrawn and removed papers (DOI, PMID, title, journal, dates, reasons), to check reference lists against</span><a class="btn small" href="data/pubevi-retracted.csv" download>Download</a></li>' +
       stat(ret.filter(isSR).length, 'meta-analyses and systematic reviews retracted overall', 'sr') +
       '<li class="stat"><span class="n">'+SPEC.length+'</span><span class="l">medical specialties: retractions as a % of each specialty\'s publications</span><button type="button" data-go="spec">Show</button></li>' +
       stat(shown.length, 'meta-analyses, systematic reviews and guidelines that cite a retracted paper', 'cite') +
@@ -1020,6 +1048,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       else if (a==='allcite'){ clearA(); tab('t-all'); aapply(); to($('t-all')); }
       else if (a==='allself'){ clearA(); $('a-self').value = 'only'; tab('t-all'); aapply(); to($('t-all')); }
       else if (a==='rct'){ clearF(); $('f-rct').checked = true; tab('t-search'); apply(); to($('t-search')); }
+      else if (a==='other'){ clearF(); $('f-src').value = 'other'; tab('t-search'); apply(); to($('t-search')); }
+      else if (a==='withdrawn' || a==='removed'){ clearF(); $('f-kind').value = a==='withdrawn' ? '1' : '2'; tab('t-search'); apply(); to($('t-search')); }
       else if (a==='spec'){ showSpec(); }
       else if (a==='trends'){ location.href = 'trends'; }
       else if (a==='cite'){ clearG(); tab('t-cite'); gapply(); to($('t-cite')); }
@@ -1075,7 +1105,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     quick.forEach(function(q){ var v = q[1].indexOf('g:')===0 ? q[1] : String(M.subjects.indexOf(q[1])); if (v!=='-1') $('quick').insertAdjacentHTML('beforeend','<button type="button" class="chip" aria-pressed="false" data-v="'+esc(v)+'">'+esc(q[0])+'</button>'); });
     $('quick').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; $('f-subj').value = $('f-subj').value===b.dataset.v ? '' : b.dataset.v; page=0; apply(); });
 
-    var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr','f-facountry'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
+    var t; ['f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-nature','f-country','f-from','f-to','f-rct','f-cited','f-anycited','f-sr','f-facountry','f-kind','f-src'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ page=0; recentOnly=''; apply(); }, /^f-(q|author|orcid|inst|journal)$/.test(id)?220:0); }); });
     document.addEventListener('click', function(e){ if (e.target.closest('[data-scope-clear]')){ clearF(); apply(); } var tg = e.target.closest('[data-ftoggle]'); if (tg){ var fm = $(tg.dataset.ftoggle); fm.hidden = !fm.hidden; flabel(tg); } });
     var runQ = function(){ clearTimeout(t); page=0; recentOnly=''; apply(); window.scrollTo({top:0}); };
     $('f-go').onclick = runQ;
@@ -1146,7 +1176,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       $('kn-all').innerHTML = '<button type="button" class="kn" data-go="allcite"><b>'+n(sp.not)+'</b> papers cite one</button>'; $('kn-all-dot').hidden = false;
       $('stat-all').outerHTML = stat(sp.not, 'papers, not themselves retracted, with one or more retracted papers in their references'+grow, 'allcite') +
         stat(sp.self, 'papers that are themselves retracted and also cite a retracted paper'+grow, 'allself'); }).catch(function(){});
-    $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one paper retracted in the Retraction Watch database. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
+    $('cite-intro').textContent = n(shown.length)+' citing works found. Each one cites at least one retracted paper. Papers withdrawn only because they were out of date or replaced by a new version are left out unless you choose them below'+(C.mismatched_removed?', and '+n(C.mismatched_removed)+' citations were removed because the publisher\'s reference list showed a different paper':'')+'.';
     var q = new URLSearchParams(location.search);
     readURL(q);
     ADVOPEN = false;   // advanced search stays folded when a page opens; filters in use show as labels above the results
@@ -1208,7 +1238,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     notice: {eoc:'expressions-of-concern', both:'retractions-and-concerns'},
     ckind: {MA:'meta-analysis', SR:'systematic-review', GL:'guideline', RV:'narrative-review', any:'all-including-narrative-reviews'},
     cjin: {review:'review', retracted:'retracted-paper'},
-    go: {recent:'latest', after:'cited-after-retraction', eoc:'expressions-of-concern', paper:'check-one-paper', list:'check-reference-list', csearch:'search-reviews', cjournal:'citing-journal', facountry:'first-author-country', allcite:'papers-citing-retractions', cite:'reviews-and-guidelines', sr:'retracted-meta-analyses'}
+    go: {recent:'latest', after:'cited-after-retraction', eoc:'expressions-of-concern', paper:'check-one-paper', list:'check-reference-list', csearch:'search-reviews', cjournal:'citing-journal', facountry:'first-author-country', allcite:'papers-citing-retractions', cite:'reviews-and-guidelines', sr:'retracted-meta-analyses', other:'not-in-retraction-watch'}
   };
   function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
   function prettyURL(p, tb){
@@ -1258,6 +1288,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if ($('f-cited').checked) p.set('cited', '1');
       if ($('f-anycited').checked) p.set('anycited', '1');
       if ($('f-sr').checked) p.set('sr', '1');
+      if ($('f-kind').value) p.set('status', KINDS[+$('f-kind').value].toLowerCase());
+      if ($('f-src').value) p.set('source', $('f-src').value==='rw' ? 'retraction-watch' : 'not-retraction-watch');
       if ($('f-facountry').value || FCPEND) p.set('first_author_country', $('f-facountry').value || FCPEND);
     }
     if (tb !== 'search') p.set('view', VIEWNAME[tb] || tb);
@@ -1321,6 +1353,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (q.get('cited')==='1') $('f-cited').checked = true;
     if (q.get('anycited')==='1') $('f-anycited').checked = true;
     if (q.get('sr')==='1') $('f-sr').checked = true;
+    var qk = KINDS.map(function(k){ return k.toLowerCase(); }).indexOf((q.get('status')||'').toLowerCase()); if (qk>=0) $('f-kind').value = String(qk);
+    if (q.get('source')==='retraction-watch') $('f-src').value = 'rw'; else if (q.get('source')==='not-retraction-watch') $('f-src').value = 'other';
     if (q.get('first_author_country')){ FCPEND = q.get('first_author_country'); loadFC(); }
     if ($('f-orcid').value) loadOrc();
     if (q.get('aq')) $('a-q').value = q.get('aq');
@@ -1439,7 +1473,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
 
   function stat(v,l,go){ return '<li class="stat"><span class="n">'+n(v)+'</span><span class="l">'+l+'</span>'+(go?'<button type="button" data-go="'+go+'">Show</button>':'')+'</li>'; }
-  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; $('f-facountry').value=''; FCPEND=null; page=0; recentOnly=''; }
+  function clearF(){ ['f-q','f-author','f-orcid','f-inst','f-journal','f-subj','f-reason','f-country'].forEach(function(id){ $(id).value=''; }); $('f-nature').value=String(RET); $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; $('f-rct').checked=false; $('f-cited').checked=false; $('f-anycited').checked=false; $('f-sr').checked=false; $('f-kind').value=''; $('f-src').value=''; $('f-facountry').value=''; FCPEND=null; page=0; recentOnly=''; }
   function clearG(){ $('g-q').value=''; $('g-journal').value=''; $('g-jin').value=''; $('g-why').value=''; $('g-notice').value=''; $('g-kind').value=''; $('g-subj').value=''; $('g-from').selectedIndex=0; $('g-after').checked=false; $('g-rct').checked=false; gpage=0; }
   function tab(id){ document.querySelectorAll('[role=tab]').forEach(function(t){ var on=t.id===id; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden=!on; }); showAdv(); if (id==='t-all'){ ainit(); if (AM) aapply(); } if (id==='t-cite' && M) gapply(); syncURL(); }
 
@@ -1568,6 +1602,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var orcSet = null;
     if (oc && BYORCID){ orcSet = {}; (BYORCID[oc]||[]).forEach(function(r){ orcSet[r]=1; }); }
     if (orRaw && !oc) wait.push('a complete ORCID (16 characters)');
+    var kd = $('f-kind').value, sc = $('f-src').value;
     var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked, fac = $('f-facountry').value || FCPEND || '';
     if (fac && !FC){ loadFC(); wait.push('first-author countries'); } if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
     if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
@@ -1586,6 +1621,9 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (anyc && !CANY[x[0]]) continue;
       if (srOnly && !isSR(x)) continue;
       if (fac && FC && !faHas(x, fac)) continue;
+      if (kd!=='' && (x[15]||0)!==+kd) continue;
+      if (sc==='rw' && x[16]) continue;
+      if (sc==='other' && !x[16]) continue;
       if (orcSet && !orcSet[x[0]]) continue;
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
@@ -1699,7 +1737,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         var ty = OATYPE.hasOwnProperty(w.type) ? OATYPE[w.type] : String(w.type||'').replace(/-/g,' ');
         var link = it[1] ? 'https://doi.org/'+encodeURI(it[1]) : String(w.id||'');
         var pill = '';
-        if (it[3]) pill = '<div style="margin-top:5px">'+naturePill(it[3][0][8])+'<span class="count" style="font-size:12.5px">in the Retraction Watch database</span></div>';
+        if (it[3]) pill = '<div style="margin-top:5px">'+naturePill(it[3][0][8])+'<span class="count" style="font-size:12.5px">in PubEvi&#8217;s retraction list</span></div>';
         else if (w.is_retracted) pill = '<div style="margin-top:5px"><span class="pill p-ret">Marked retracted by OpenAlex</span></div>';
         return '<li><div class="t"><a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(w.display_name||'Untitled')+'</a></div><small>'+
           esc([src, w.publication_year, ty].filter(Boolean).join(' · '))+'</small>'+ids(it[1], it[2])+pill+'</li>';
@@ -1724,8 +1762,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (nany && nany < nrev) nany = 0;   // the list of all citing papers is not complete for this paper yet
     if (nany) cit = '<button type="button" class="pill p-eoc" data-citers="'+x[0]+'" title="See the papers citing it'+(nrev?' (including '+nrev+' review'+(nrev>1?'s':'')+' or guideline'+(nrev>1?'s':'')+')':'')+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(nany)+' paper'+(nany>1?'s':'')+'</button>';
     else if (nrev) cit = '<span class="pill p-eoc">Cited by '+nrev+' review'+(nrev>1?'s':'')+'</span>';
-    var extra = (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + cit;
-    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):'')+'</span></td></tr>';
+    var extra = kindPill(x) + srcPill(x) + (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + cit;
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+(x[16] && !x[13].length ? '<span class="count">Not recorded (not in Retraction Watch)</span>' : esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):''))+'</span></td></tr>';
   }
   function render(){
     var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
@@ -1733,7 +1771,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var qid = $('f-q').value.trim(), isId = /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i.test(qid) || /^(?:pmid:?\s*)?\d{6,9}$/i.test(qid);
     // a DOI or PMID that is not retracted: the person most likely wants to check that paper's own references
     var none = isId && !activeFilters().length
-      ? '<b>This paper is not in the Retraction Watch database as retracted.</b><br>Do you want to check whether it cites retracted papers?<br><button type="button" class="btn primary" data-checkpaper="'+esc(qid)+'">Check its reference list</button>'
+      ? '<b>This paper is not in PubEvi&#8217;s list of retracted papers.</b><br>Do you want to check whether it cites retracted papers?<br><button type="button" class="btn primary" data-checkpaper="'+esc(qid)+'">Check its reference list</button>'
       : 'No records match these filters.';
     $('rows').innerHTML = s.length ? s.map(row).join('') : '<tr><td colspan="5"><div class="empty">'+none+'</div></td></tr>';
     pager('pager', page, pages, function(d){ page+=d; render(); window.scrollTo({top:$('count').offsetTop-20}); });
@@ -1788,13 +1826,15 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (!x) return;
     $('dlg-title').textContent = x[1];
     $('dlg-co').textContent = M.journals[x[3]] + (M.publishers[x[4]] ? ' · '+M.publishers[x[4]] : '');
-    var h = '<div>'+naturePill(x[8])+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
+    var h = '<div>'+naturePill(x[8])+kindPill(x)+srcPill(x)+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
     h += '<dl class="kv">'+
       '<dt>Authors</dt><dd id="dlg-auth" class="auth" style="max-width:none">'+authCellAll(x)+'</dd>'+
       '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
       '<dt>Published</dt><dd>'+(x[10]?fd(x[10]):'Not recorded')+'</dd>'+
       '<dt>'+esc(M.natures[x[8]])+' date</dt><dd>'+(x[9]?fd(x[9]):'Not recorded')+'</dd>'+
-      '<dt>Reasons recorded by Retraction Watch</dt><dd>'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded')+'</dd>'+
+      (x[8]===RET ? '<dt>Status</dt><dd>'+KINDS[x[15]||0]+'</dd>' : '')+
+      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+'. This paper is not in the Retraction Watch database.' : 'Retraction Watch database')+'</dd>'+
+      '<dt>Reasons recorded by Retraction Watch</dt><dd>'+(x[16] && !x[13].length ? 'Not recorded: Retraction Watch has not listed this paper. Read the publisher\'s notice.' : esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded'))+'</dd>'+
       '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
       '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
       '<dt>Country</dt><dd>'+esc(x[5].map(function(s){ return M.countries[s]; }).join('; '))+'</dd>'+
@@ -1824,9 +1864,9 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (r.rdoi && r.rdoi!==x[11]) l += '<a href="https://doi.org/'+encodeURI(r.rdoi)+'" target="_blank" rel="noopener">'+esc(M.natures[x[8]])+' notice</a>';
       if (x[12]) l += '<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x[12])+'/" target="_blank" rel="noopener">PubMed</a>';
       if (r.rpmid) l += '<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(r.rpmid)+'/" target="_blank" rel="noopener">Notice in PubMed</a>';
-      r.urls.forEach(function(u, i){ if (/^https?:\/\//.test(u)) l += '<a href="'+esc(u)+'" target="_blank" rel="noopener">Coverage '+(i+1)+'</a>'; });
-      l += '</div>';
-      $('dlg-more').innerHTML = l + (r.notes ? '<p class="note">Retraction Watch note: '+esc(r.notes)+'</p>' : '');
+      if (!x[16]) r.urls.forEach(function(u, i){ if (/^https?:\/\//.test(u)) l += '<a href="'+esc(u)+'" target="_blank" rel="noopener">Coverage '+(i+1)+'</a>'; });
+      l += ppLink(x[11], x[12]) + errLink('record '+x[0]+(x[11]?' (doi '+x[11]+')':'')) + '</div>';
+      $('dlg-more').innerHTML = l + (r.notes ? '<p class="note">'+(x[16]?'':'Retraction Watch note: ')+esc(r.notes)+'</p>' : '');
     }).catch(function(){ $('dlg-inst').textContent='Could not load'; });
     if (!AUTHLIST) { var iv=setInterval(function(){ if(AUTHLIST){ clearInterval(iv); var a=$('dlg-auth'); if(a) a.innerHTML=authCellAll(x); } }, 400); }
   }
@@ -1909,7 +1949,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (APEND) { APEND(); APEND = null; }
       var pr = m.progress || {}, done = pr.of && pr.searched >= pr.of;
       var sp = aselfSplit(m);
-      $('a-intro').innerHTML = '<b>'+n(sp.not)+' papers that are not themselves retracted</b> cite at least one of '+n(m.retracted_cited)+' retracted papers in the Retraction Watch database. Another '+n(sp.self)+' citing papers are themselves retracted; they are left out unless you choose them under Filters. Retraction notices, errata and corrections are left out, and so are citations of papers withdrawn only because they were out of date or replaced.'+
+      $('a-intro').innerHTML = '<b>'+n(sp.not)+' papers that are not themselves retracted</b> cite at least one of '+n(m.retracted_cited)+' retracted papers. Another '+n(sp.self)+' citing papers are themselves retracted; they are left out unless you choose them under Filters. Retraction notices, errata and corrections are left out, and so are citations of papers withdrawn only because they were out of date or replaced.'+
         (done ? ' Citations updated '+fd(m.built)+'.' : ' <b>This list is still being built:</b> '+n(pr.searched)+' of '+n(pr.of)+' retracted papers have been searched so far, and more are added every night.');
       aapply();
     }).catch(function(){ $('a-intro').textContent = 'The list of citing papers is being built and is not available yet. Please check back in a few hours.'; $('a-count').textContent = ''; });
@@ -2017,7 +2057,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var cited = r[8].map(function(id){ return BYID[id]; }).filter(Boolean);
     var clist = '<ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+(rgroup(x)==='S'?', out of date or replaced':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul>';
     var pills = (r[9] & ABIT.review ? '<span class="pill p-k">Review or guideline</span>' : '') + (r[9] & ABIT.after ? '<span class="pill p-after" title="Published after the paper it cites was retracted, without marking it as retracted">After retraction</span>' : '') + (r[9] & ABIT.marked ? '<span class="pill p-ok" title="Its reference list labels a cited paper as retracted">Marks retraction</span>' : '') + (r[9] & ABIT.self ? '<span class="pill p-ret">Itself retracted</span>' : '');
-    return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+(pills?'<div class="dpills">'+pills+'</div>':'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+[jab(d.journals[r[3]]), esc(AM.types[r[4]] ? atype(AM.types[r[4]]) : ''), esc(AM.subject_fields[r[5]]||'')].filter(Boolean).join(' · ')+'</small>'+id1(r[6], r[7])+'<div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
+    return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+(pills?'<div class="dpills">'+pills+'</div>':'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+[jab(d.journals[r[3]]), esc(AM.types[r[4]] ? atype(AM.types[r[4]]) : ''), esc(AM.subject_fields[r[5]]||'')].filter(Boolean).join(' · ')+'</small>'+id1(r[6], r[7])+'<div class="rlinks">'+ppLink(r[6], r[7])+errLink('citing paper W'+r[0]+(r[6]?' (doi '+r[6]+')':''))+'</div><div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
       '<td class="hide-m">'+clist+'</td></tr>';
   }
   function arender(){
@@ -2118,7 +2158,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var rows = REFROWS.slice().sort(function(a,b){ return order[a.st]-order[b.st] || a.k-b.k; });
     var problems = cnt.ret + cnt.eoc + cnt.oa;
     var h = head + '<div class="rstat"><span><b>'+n(REFROWS.length)+'</b>references in OpenAlex</span><span><b>'+cnt.ret+'</b>retracted</span><span><b>'+cnt.eoc+'</b>expression of concern</span><span><b>'+cnt.cor+'</b>correction or other notice</span>'+(cnt.oa?'<span><b>'+cnt.oa+'</b>marked retracted by OpenAlex only</span>':'')+'</div>';
-    h += problems ? '' : '<p class="note" style="background:var(--mint-soft);color:#0B7A59">None of its '+n(REFROWS.length)+' references in OpenAlex is retracted or under an expression of concern in the Retraction Watch database.'+(cnt.cor?' '+cnt.cor+' ha'+(cnt.cor===1?'s':'ve')+' a correction or other notice; see below.':'')+'</p>';
+    h += problems ? '' : '<p class="note" style="background:var(--mint-soft);color:#0B7A59">None of its '+n(REFROWS.length)+' references in OpenAlex is retracted or under an expression of concern in PubEvi&#8217;s list (Retraction Watch, PubMed and publishers&#8217; notices).'+(cnt.cor?' '+cnt.cor+' ha'+(cnt.cor===1?'s':'ve')+' a correction or other notice; see below.':'')+'</p>';
     h += '<div class="row-actions" style="margin:4px 0 6px"><button type="button" class="btn small" data-refcsv>Download the reference list (CSV)</button></div>';
     var cls = {ret:'hit', eoc:'eoc', cor:'cor', oa:'oaf', ok:''};
     var item = function(r){
@@ -2131,7 +2171,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var bad = rows.filter(function(r){ return r.st!=='ok'; }), good = rows.filter(function(r){ return r.st==='ok'; });
     h += bad.map(item).join('');
     if (good.length) h += '<details'+(bad.length?'':' open')+' style="margin-top:10px"><summary class="count" style="cursor:pointer;font-weight:600">'+(bad.length?'Show the other ':'Show all ')+n(good.length)+' reference'+(good.length===1?'':'s')+' (no retraction notice found)</summary>'+good.map(item).join('')+'</details>';
-    h += '<p class="count" style="font-size:12.5px">The reference list comes from OpenAlex and can be incomplete; a reference that is not listed was not checked. "No retraction notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. If a reference looks missing, <button type="button" class="linkbtn" data-reflist>paste the full reference list instead</button>.</p>';
+    h += '<p class="count" style="font-size:12.5px">The reference list comes from OpenAlex and can be incomplete; a reference that is not listed was not checked. "No retraction notice found" means the reference is not in PubEvi&#8217;s list of retracted papers (Retraction Watch, PubMed and publishers&#8217; notices) as of '+fd(M.built)+'. If a reference looks missing, <button type="button" class="linkbtn" data-reflist>paste the full reference list instead</button>.</p>';
     $('a-check-out').innerHTML = h;
   }
   function refcsv(){
@@ -2239,7 +2279,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     $('c-sum').innerHTML = '<div id="c-rwsum"></div>'+(vex ? '<div id="c-vsum"></div>' : '');
     rwsum();
     var order = out.map(function(h,i){ return [h.indexOf('ref hit')>=0?0:h.indexOf('ref eoc')>=0?1:h.indexOf('No retraction notice found')>=0?3:2, i, h]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; });
-    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No retraction notice found" means the reference is not in the Retraction Watch database as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
+    $('c-out').innerHTML = order.map(function(o){ return o[2]; }).join('') + '<p class="note">"No retraction notice found" means the reference is not in PubEvi&#8217;s list of retracted papers (Retraction Watch, PubMed and publishers&#8217; notices) as of '+fd(M.built)+'. References without a DOI or PMID are matched by exact title only and can be missed.</p>'+(vex ? '<p class="note"><b>Verified</b>: the paper exists and its title, first author, year, journal, volume and first page agree with PubMed, Crossref or OpenAlex. <b>Discrepancy</b>: the paper exists but details differ, or the DOI or PMID belongs to a different paper. <b>Not found</b>: no matching paper in any of the three; it may be fabricated, or it may be a paper they do not hold, so check it by hand. Automated matching can make mistakes in both directions.</p>' : '');
     $('c-sum').scrollIntoView({behavior:'smooth', block:'start'});
     if (vex) verifyAll(lines, rwl); else ++VSEQ;
   }
@@ -2577,6 +2617,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     'references-by-year': {t:'References cited by year (any)', subj:false},
     'retractions-by-year': {t:'Publications by year (retractions)', subj:true, by:true},
     'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', subj:false},
+    'citing-retractions-by-journal': {t:'Papers citing a retraction, by journal', subj:false},
     'retractions-by-journal': {t:'Retractions by journal', subj:true},
     'retraction-reasons': {t:'Retractions: most common reasons', subj:true},
     'retractions-by-country': {t:'Retractions by country (any author)', subj:true},
@@ -2680,6 +2721,20 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       return;
     }
 
+    if (TSLUG==='citing-retractions-by-journal'){
+      trWait('Loading…');
+      Promise.all([aget('journals.json'), ameta()]).then(function(v){
+        var J = v[0], m = v[1], rows = J.rows.map(function(r){ return [r[0], r[1], r[2], r[3]]; });
+        var tot = rows.reduce(function(t, r){ return t + r[1]; }, 0), grow = (m.progress||{}).searched < (m.progress||{}).of;
+        rankChart(rows, 'papers citing a retraction');
+        $('chartCap').textContent = n(rows.length)+' journals published '+n(tot)+' papers, not themselves retracted, with one or more retracted papers in their references (OpenAlex reference lists; older versions withdrawn only because they were out of date or replaced are left out). These are counts, not rates: large journals publish more papers of every kind. The chart shows the top 20.'+(grow ? ' The count is still growing: '+n(m.progress.searched)+' of '+n(m.progress.of)+' retracted papers have been searched for citing papers so far.' : '');
+        var lim = TRALL ? rows.length : Math.min(rows.length, 100);
+        $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Journal of the citing paper</th><th class="r">Papers citing a retraction</th><th class="r">Reviews and guidelines</th><th class="r">Published after the retraction</th><th></th></tr></thead><tbody>'+
+          rows.slice(0, lim).map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[1])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r"><a href="./?view=papers-citing-retractions&amp;citing_journal='+encodeURIComponent(r[0])+'">Show</a></td></tr>'; }).join('')+'</tbody></table>'+
+          (lim < rows.length ? '<p class="more"><button type="button" class="btn small" data-trall="1">Show all '+n(rows.length)+'</button></p>' : '');
+      }, function(){ trWait('Available after the next data update.'); });
+      return;
+    }
     if (TSLUG==='retractions-by-year'){
       var byP = $('tr-by').value==='p', by = {};
       ret(function(x){ var y = (byP ? x[10] : x[9]).slice(0,4); if (y && +y >= Y0) by[y] = (by[y]||0) + 1; });
@@ -2697,10 +2752,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       rankList(jr, 'Journal'); return;
     }
     if (TSLUG==='retraction-reasons'){
-      var rc = {}, nr = 0; ret(function(x){ nr++; x[13].forEach(function(k){ rc[k] = (rc[k]||0) + 1; }); });
+      var rc = {}, nr = 0, nnr = 0; ret(function(x){ nr++; if (x[16] && !x[13].length) nnr++; x[13].forEach(function(k){ rc[k] = (rc[k]||0) + 1; }); });
       var rr = sortCount(rc, function(k){ return M.reasons[k]; }).map(function(r){ return [r[0], r[1], trSearch({reason:r[0]})]; });
       rankChart(rr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(nr)+' retractions, reasons worded as Retraction Watch records them. One retraction often has several reasons, so the counts add up to more than the number of retractions. Share = percentage of all '+n(nr)+' retractions. The chart shows the top 20.';
+      $('chartCap').textContent = trSubjName()+'. '+n(nr)+' retractions, reasons worded as Retraction Watch records them. One retraction often has several reasons, so the counts add up to more than the number of retractions. Share = percentage of all '+n(nr)+' retractions.'+(nnr ? ' '+n(nnr)+' of them are not in the Retraction Watch database and have no recorded reason.' : '')+' The chart shows the top 20.';
       rankList(rr, 'Reason', nr, true); return;
     }
     if (TSLUG==='retractions-by-country'){
@@ -2708,7 +2763,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       var unk = M.countries.indexOf('Unknown'), nu = unk >= 0 ? (cc[unk]||0) : 0;
       var cr = sortCount(cc, function(k){ return M.countries[k]==='Unknown' ? '' : M.countries[k]; }).map(function(r){ return [r[0], r[1], trSearch({country:r[0]})]; });
       rankChart(cr, 'retractions');
-      $('chartCap').textContent = trSubjName()+'. '+n(nc)+' retractions; a paper counts for every country of any of its authors, so shares add up to more than 100%. Share = percentage of all '+n(nc)+' retractions.'+(nu ? ' Country unknown: '+n(nu)+'.' : '')+' Countries as Retraction Watch records them. The chart shows the top 20.';
+      $('chartCap').textContent = trSubjName()+'. '+n(nc)+' retractions; a paper counts for every country of any of its authors, so shares add up to more than 100%. Share = percentage of all '+n(nc)+' retractions.'+(nu ? ' Country unknown: '+n(nu)+'.' : '')+' Countries as Retraction Watch records them; for papers not in Retraction Watch, the authors\' countries in OpenAlex. The chart shows the top 20.';
       rankList(cr, 'Country (any author)', nc, true); return;
     }
     if (TSLUG==='retractions-by-first-author-country'){

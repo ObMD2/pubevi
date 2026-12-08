@@ -47,6 +47,20 @@ jobs:
           curl -sSfL -o rw.csv "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv?ref_type=heads&inline=false"
           wc -c rw.csv
 
+      - name: Add retractions Retraction Watch does not list (PubMed, publishers' Crossref notices, OpenAlex)
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+        run: |
+          # every later step reads the merged file; if this step fails, the plain Retraction Watch file is used
+          if timeout 50m python scripts/extra_retractions.py rw.csv cache rw_plus.csv; then
+            mv rw_plus.csv rw.csv
+          else
+            echo "Could not add the other sources tonight; using the Retraction Watch file alone"
+          fi
+          wc -l rw.csv
+
       - name: Build search data
         run: python scripts/build_index.py rw.csv site/data
 
