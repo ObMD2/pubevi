@@ -152,7 +152,8 @@ with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
         pm = (r['OriginalPaperPubMedID'] or '').strip()
         recs.append({'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
                      'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
-                     'eoc': nat != 'Retraction', 'S': only_replaced(r.get('Reason'))})
+                     'eoc': nat != 'Retraction' or (r.get('Kind') or 'Retracted') != 'Retracted',   # withdrawn and removed papers are not retractions
+                     'S': only_replaced(r.get('Reason'))})
 doimap = jload(os.path.join(CACHE, 'doi_to_oa.json'), {})
 pmidmap = jload(os.path.join(CACHE, 'pmid_to_oa.json'), {})
 w2rid_all, w2rid, w2date = {}, {}, {}
