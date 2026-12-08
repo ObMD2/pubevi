@@ -243,6 +243,9 @@ body{background:#fff}
 .hero .sub{color:var(--muted);font-size:17px}
 .hero .eyebrow{color:var(--violet);background:var(--violet-soft);border-color:#D9D4FF}
 .hero .eyebrow::before{display:none}
+footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+footer .trustf p{margin:0 0 14px;line-height:1.55}
+footer .trustf b{color:#fff}
 </style>
 </head>
 <body>
@@ -278,6 +281,8 @@ body{background:#fff}
   <h3>Data sources</h3>
   <ol>
     <li>Retraction Watch database. The Center for Scientific Integrity. Distributed openly by Crossref, updated every working day. <a href="https://gitlab.com/crossref/retraction-watch-data" target="_blank" rel="noopener">gitlab.com/crossref/retraction-watch-data</a>; documentation: <a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">crossref.org</a>.</li>
+    <li>PubMed, "Retracted Publication" publication type. National Library of Medicine. Retracted papers not listed by Retraction Watch. <a href="https://www.ncbi.nlm.nih.gov/mesh/68016441" target="_blank" rel="noopener">ncbi.nlm.nih.gov</a>.</li>
+    <li>Crossref retraction, withdrawal and removal notices registered by publishers. <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">crossref.org</a>.</li>
     <li>OpenAlex. OurResearch. Open catalog of scholarly works and citations (CC0). <a href="https://openalex.org" target="_blank" rel="noopener">openalex.org</a>.</li>
     <li>PubMed E-utilities. National Center for Biotechnology Information, National Library of Medicine. Publication types for retracted and citing papers. <a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/" target="_blank" rel="noopener">ncbi.nlm.nih.gov</a>.</li>
   </ol>
@@ -292,8 +297,15 @@ body{background:#fff}
 </div></div>
 </main>
 <footer>
+  <div class="wrap fine trustf">
+    <p><b>What PubEvi lists.</b> Papers that their journal or publisher has retracted, withdrawn or removed, so they should no longer be relied on or cited, and the papers that cite them. A retraction does not by itself mean misconduct.</p>
+    <p><b>Where the list comes from.</b> The <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" target="_blank" rel="noopener">Retraction Watch database</a> (<a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">distributed by Crossref</a>), PubMed's <a href="https://www.ncbi.nlm.nih.gov/mesh/68016441" target="_blank" rel="noopener">Retracted Publication</a> label, retraction, withdrawal and removal notices that publishers register with <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">Crossref</a>, and <a href="https://docs.openalex.org/api-entities/works/work-object" target="_blank" rel="noopener">OpenAlex</a> for reference lists. <span class="pv-upd">Updated every night.</span> <a href="/data/pubevi-retracted.csv" download>Download the full list (CSV)</a>.</p>
+    <p><b>Check before you act.</b> Publishers sometimes label papers wrongly or not at all, and the databases can disagree, so a record here can be wrong or missing. Read the publisher's notice. Found an error? <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">Tell us</a>.</p>
+  </div>
   <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
 </footer>
+<script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); el.forEach(function(e){ e.textContent = 'Last updated '+s+' ('+Number(u.retracted).toLocaleString('en-US')+' retracted, withdrawn or removed papers).'; }); }).catch(function(){}); })();</script>
+
 
 </body>
 </html>
