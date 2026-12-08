@@ -14,6 +14,8 @@ on:
       - 'site/*.png'
       - 'site/sitemap.xml'
       - 'site/robots.txt'
+      - 'site/*.svg'
+      - 'site/*.ico'
   workflow_dispatch:
 
 permissions:
@@ -37,7 +39,7 @@ jobs:
           cp site/netlify.toml live/
           cp site/jabbr.json live/ 2>/dev/null || true
           cp site/*.png live/ 2>/dev/null || true
-          cp site/sitemap.xml site/robots.txt live/ 2>/dev/null || true
+          cp site/sitemap.xml site/robots.txt site/*.svg site/*.ico live/ 2>/dev/null || true
           cd live
           git config user.name "pubevi-bot"
           git config user.email "actions@users.noreply.github.com"
