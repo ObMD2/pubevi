@@ -498,11 +498,13 @@ body.trn .hero,body.trn .tabs,body.trn .panel:not(#p-trends),body.trn #searchbox
 body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
 .trh1{margin:0;font-size:clamp(28px,3.6vw,40px)}
 .trsub{color:var(--muted);margin:8px 0 22px;font-size:16px;max-width:760px}
-.trlist{list-style:none;margin:0;padding:0;max-width:760px;border-top:1px solid var(--line)}
-.trlist li{padding:13px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.trlist a{font-family:var(--display);font-size:19px;font-weight:600;text-decoration:none}
-.trlist a:hover{text-decoration:underline}
-.trlist span{color:var(--muted);font-size:14px}
+#tr-hub h2.trgh{font-family:var(--body,inherit);font-size:12.5px;line-height:1.2;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.trgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1000px}
+@media (max-width:760px){.trgrid{grid-template-columns:1fr}}
+.trcard{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-left:3px solid var(--violet);border-radius:6px;padding:14px 16px;transition:background .15s,border-color .15s}
+.trcard b{font-size:15.5px;font-weight:600;color:var(--ink2)}
+.trcard span{font-size:13.5px;color:var(--muted);line-height:1.35}
+.trcard:hover,.trcard:focus-visible{background:var(--violet-soft);border-color:var(--violet)}
 .trback{margin:0 0 10px;font-size:14.5px}
 .trf{margin:14px 0 16px}
 .trf .trclr{align-self:end;height:44px}
@@ -767,21 +769,31 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="t-trends" hidden>
     <div id="tr-hub">
       <h1 class="trh1">Trends</h1>
-      <p class="trsub">Each link opens its own page: the chart first, then the full list. Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex.</p>
-      <ul class="trlist">
-        <li><a href="trends/publications-by-year">Publications by year (all)</a><span>Journal articles and reviews in every field</span></li>
-        <li><a href="trends/references-by-year">References cited by year (any)</a><span>References in the journal articles and reviews published each year</span></li>
-        <li><a href="trends/retractions-by-year">Publications by year (retractions)</a><span>Retracted papers, by year of retraction or of publication</span></li>
-        <li><a href="trends/citing-retractions-by-year">Publications by year (citing a retraction)</a><span>Papers with one or more retracted papers in their references</span></li>
-        <li><a href="trends/citing-after-retraction-by-year">Publications by year (citing a retraction after it was retracted)</a><span>Papers with one or more retracted papers in their references, published after that paper was retracted</span></li>
-        <li><a href="trends/citing-retractions-by-journal">Papers citing a retraction, by journal</a><span>Journals that published the most papers with a retracted paper in their references</span></li>
-        <li><a href="trends/retractions-by-journal">Retractions by journal</a><span>Journals with the most retractions</span></li>
-        <li><a href="trends/retraction-reasons">Retractions: most common reasons</a><span>Reasons as Retraction Watch records them</span></li>
-        <li><a href="trends/retractions-by-country">Retractions by country (any author)</a><span>Every country of any author</span></li>
-        <li><a href="trends/retractions-by-first-author-country">Retractions by country (first author)</a><span>Country of the first author only</span></li>
-        <li><a href="trends/retraction-rate-by-country">Retraction rate by country (first author)</a><span>Retractions as a percentage of all publications whose first author is in the country</span></li>
-        <li><a href="trends/retraction-rate-by-specialty">Retraction rate by specialty</a><span>Retractions as a percentage of all publications in the specialty</span></li>
-      </ul>
+      <p class="trsub">Each box opens its own page: the chart and its filters first, then the full list. Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex.</p>
+      <h2 class="trgh">Retractions</h2>
+      <div class="trgrid">
+        <a class="trcard" href="trends/retractions-by-year"><b>Retractions by year</b><span>By year of retraction or of publication</span></a>
+        <a class="trcard" href="trends/retractions-by-journal"><b>Retractions by journal</b><span>Journals with the most retractions</span></a>
+        <a class="trcard" href="trends/retraction-reasons"><b>Most common reasons</b><span>Reasons as Retraction Watch records them</span></a>
+        <a class="trcard" href="trends/retractions-by-country"><b>Retractions by country (any author)</b><span>Every country of any author</span></a>
+        <a class="trcard" href="trends/retractions-by-first-author-country"><b>Retractions by country (first author)</b><span>Country of the first author only</span></a>
+      </div>
+      <h2 class="trgh">Retraction rates</h2>
+      <div class="trgrid">
+        <a class="trcard" href="trends/retraction-rate-by-country"><b>Retraction rate by country</b><span>Percentage of all publications whose first author is in the country</span></a>
+        <a class="trcard" href="trends/retraction-rate-by-specialty"><b>Retraction rate by specialty</b><span>Percentage of all publications in the specialty</span></a>
+      </div>
+      <h2 class="trgh">Papers citing retractions</h2>
+      <div class="trgrid">
+        <a class="trcard" href="trends/citing-retractions-by-year"><b>Papers citing a retraction, by year</b><span>Papers with one or more retracted papers in their references</span></a>
+        <a class="trcard" href="trends/citing-after-retraction-by-year"><b>Citing a retraction after it was retracted</b><span>Published after the cited paper was retracted</span></a>
+        <a class="trcard" href="trends/citing-retractions-by-journal"><b>Papers citing a retraction, by journal</b><span>Journals that published the most of them</span></a>
+      </div>
+      <h2 class="trgh">All publications</h2>
+      <div class="trgrid">
+        <a class="trcard" href="trends/publications-by-year"><b>Publications by year</b><span>Journal articles and reviews in every field</span></a>
+        <a class="trcard" href="trends/references-by-year"><b>References cited by year</b><span>References in the articles and reviews published each year</span></a>
+      </div>
     </div>
     <div id="tr-one" hidden>
       <p class="trback"><a href="trends">&larr; All trends</a></p>
