@@ -92,7 +92,7 @@ with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
         pm = (r['OriginalPaperPubMedID'] or '').strip()
         rec = {'rid': int(r['Record ID']), 'doi': d if d.startswith('10.') else '',
                'pmid': pm if pm not in ('', '0') else '', 'rdate': parse_date(r['RetractionDate']),
-               'title': (r['Title'] or '').strip(), 'eoc': nat != 'Retraction',
+               'title': (r['Title'] or '').strip(), 'eoc': nat != 'Retraction' or (r.get('Kind') or 'Retracted') != 'Retracted',  # withdrawn and removed: not retractions
                'atype': r.get('ArticleType') or ''}
         (eocs if rec['eoc'] else recs).append(rec)
 ret_doi = {r['doi'] for r in recs if r['doi']}
