@@ -2792,13 +2792,13 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     tipOn($('chart'));
   }
   // horizontal bars for the top of a ranked list
-  function rankChart(rows, unit, fmt){
+  function rankChart(rows, unit, fmt, ext){   // ext(row): optional text after the value, e.g. ' (n/Total)'
     fmt = fmt || n;
     var top = rows.slice(0, 20), max = Math.max.apply(null, top.map(function(r){ return r[1]; }).concat([1]));
-    var W=900, L=330, R=70, rh=24, H=top.length*rh+8, h='';
+    var W=900, L=330, R=ext ? 230 : 70, rh=24, H=top.length*rh+8, h='';
     top.forEach(function(r, i){
-      var w = (W-L-R)*r[1]/max, y = 4+i*rh, lab = r[0].length > 44 ? r[0].slice(0, 42)+'…' : r[0], tip = r[0]+': '+fmt(r[1])+' '+unit;
-      h += '<text x="'+(L-8)+'" y="'+(y+15)+'" text-anchor="end" style="font-size:12px">'+esc(lab)+'</text><rect class="bar" x="'+L+'" y="'+(y+3)+'" width="'+Math.max(w,1)+'" height="'+(rh-8)+'" rx="2" data-tip="'+esc(tip)+'"/><text x="'+(L+w+6)+'" y="'+(y+15)+'" style="font-size:12px">'+fmt(r[1])+'</text>';
+      var w = (W-L-R)*r[1]/max, y = 4+i*rh, lab = r[0].length > 44 ? r[0].slice(0, 42)+'…' : r[0], val = fmt(r[1])+(ext ? ext(r) : ''), tip = r[0]+': '+fmt(r[1])+' '+unit+(ext ? ext(r) : '');
+      h += '<text x="'+(L-8)+'" y="'+(y+15)+'" text-anchor="end" style="font-size:12px">'+esc(lab)+'</text><rect class="bar" x="'+L+'" y="'+(y+3)+'" width="'+Math.max(w,1)+'" height="'+(rh-8)+'" rx="2" data-tip="'+esc(tip)+'"/><text x="'+(L+w+6)+'" y="'+(y+15)+'" style="font-size:12px">'+esc(val)+'</text>';
     });
     $('chart').innerHTML = rows.length ? '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of the top '+top.length+'"><defs><linearGradient id="barg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D5DFC"/><stop offset="1" stop-color="#8B7CFF"/></linearGradient></defs><g class="axis">'+h+'</g></svg>' : '<p class="cap">No retractions for this choice.</p>';
     tipOn($('chart'));
@@ -2925,7 +2925,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         if (TSLUG==='retraction-rate-by-country'){
           var mn = +$('tr-min').value || 0;
           rows = Q.country.filter(function(c){ return c[3] >= mn; }).map(function(c){ return [c[0], 100*c[2]/c[3], c[2], c[3], c[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
-          rankChart(rows, 'of publications', pct);
+          rankChart(rows, 'of publications', pct, function(r){ return ' ('+n(r[2])+'/'+n(r[3])+')'; });
           $('chartCap').textContent = 'Retracted journal articles and reviews whose first author is in the country, as a percentage of all journal articles and reviews whose first author is in the country, published '+win+'. '+n(Q.in_window)+' retracted papers in that period are known to OpenAlex; '+n(Q.country_known)+' of them have a first-author country. Publications: OpenAlex counts every paper with any author in the country; the share with a first author there is estimated from a random sample of '+Q.sample+' of the country\'s papers, so the publication counts are estimates. Countries with fewer than '+n(Math.max(Q.min_pubs, +$('tr-min').value || 0))+' publications are left out. A first author with institutions in two countries counts for both. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
           lim = TRALL ? rows.length : Math.min(rows.length, 100);
           $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Country of the first author</th><th class="r">Retractions</th><th class="r">Publications (estimated)</th><th class="r">% of publications</th><th class="r">Per 10,000</th><th></th></tr></thead><tbody>'+
@@ -2940,7 +2940,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
           var fv = fsel.value;
           var mn2 = +$('tr-min').value || 0;
           rows = Q.subfield.filter(function(s){ return (!fv || s[1]===fv) && s[3] >= mn2; }).map(function(s){ return [s[0], 100*s[2]/s[3], s[2], s[3], s[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
-          rankChart(rows, 'of publications', pct);
+          rankChart(rows, 'of publications', pct, function(r){ return ' ('+n(r[2])+'/'+n(r[3])+')'; });
           $('chartCap').textContent = (fv || 'All fields')+'. Retracted journal articles and reviews as a percentage of all journal articles and reviews in the specialty, published '+win+'. Specialty is the OpenAlex subfield of the paper\'s main topic (for example Obstetrics and Gynecology, Oncology, Cardiology); OpenAlex assigns it the same way to retracted and other papers. '+n(rows.reduce(function(t, r){ return t + r[2]; }, 0))+' retracted papers in these specialties, '+n(rows.reduce(function(t, r){ return t + r[3]; }, 0))+' publications in all. Specialties with fewer than '+n(Math.max(1000, +$('tr-min').value || 0))+' publications are left out. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'. The chart shows the top 20.';
           lim = TRALL ? rows.length : Math.min(rows.length, 100);
           $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Specialty</th><th>Field</th><th class="r">Retractions</th><th class="r">Publications</th><th class="r">% of publications</th><th class="r">Per 10,000</th></tr></thead><tbody>'+
