@@ -350,6 +350,17 @@ for n, start in enumerate(range(0, len(rows), PER_FILE)):
     jsave(os.path.join(OUT, name), {'journals': jl, 'rows': packed})
     files.append({'f': name, 'n': len(part), 'newest': part[0][2], 'oldest': part[-1][2]})
 
+# the same counts split by journal of the citing paper, for the journal filter on /trends/citing-retractions-by-year
+# and /trends/citing-after-retraction-by-year: {journal: {"year,field,type,flags": n}}
+jfacet = {}
+for r in rows:
+    if not r[3]:
+        continue
+    k = '%s,%d,%d,%d' % (r[2][:4] or '0', fi.get(r[5], -1), ti.get(r[4], -1), r[9])
+    d = jfacet.setdefault(r[3], {})
+    d[k] = d.get(k, 0) + 1
+jsave(os.path.join(OUT, 'journal_facet.json'), {'built': today.isoformat(), 'journals': jfacet})
+
 # citing journals ranked, for /trends/citing-retractions-by-journal: papers not themselves retracted, leaving out
 # those whose only retracted references were withdrawn as out of date or replaced (as the headline count does)
 JTYPES = {'article', 'review', 'letter', 'editorial', 'data-paper'}

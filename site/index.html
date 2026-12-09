@@ -802,6 +802,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         <label id="tr-subj-l" data-tf="r">Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
         <label data-tf="r">Country (any author)<select id="tr-country"><option value="">All countries</option></select></label>
         <label data-tf="r">Country of the first author<select id="tr-fac"><option value="">All countries</option></select></label>
+        <label class="ac" data-tf="j"><span id="tr-jl">Journal</span><input type="search" id="tr-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
         <label data-tf="r">Reason<select id="tr-reason"><option value="">All reasons</option></select></label>
         <label data-tf="r">Source<select id="tr-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch (PubMed, publisher, OpenAlex)</option></select></label>
         <label data-tf="c">Field of the citing paper<select id="tr-cfield"><option value="">All fields</option></select></label>
@@ -1187,7 +1188,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (e.target.closest('[data-reflist]')){ $('a-check').value = ''; $('a-check-out').innerHTML = ''; syncURL(); goAct('list'); return; }
       gClick(e); });
     $('a-go-all') && ($('a-go-all').onclick = function(){ tab('t-all'); window.scrollTo({top:$('p-all').offsetTop-20}); });
-    $('tr-f').addEventListener('input', function(){ TRALL = false; trURL(); trends(); });
+    var trT; $('tr-f').addEventListener('input', function(e){ TRALL = false; clearTimeout(trT); trT = setTimeout(function(){ trURL(); trends(); }, e.target.id==='tr-journal' ? 250 : 0); });
+    attachSuggest($('tr-journal'), function(){ if (trHas('c')){ if (!CJLIST) cjfacet().catch(function(){}); return CJLIST || []; } return JLIST; }, function(){ return trHas('c') ? 'citing papers' : 'retractions'; });
     $('tr-clear').addEventListener('click', function(){ trClear(); TRALL = false; trURL(); trends(); });
     $('tr-list').addEventListener('click', function(e){ var b = e.target.closest('[data-trall]'); if (b){ TRALL = true; trends(); } });
     $('rows').addEventListener('click', rowClick); $('rows').addEventListener('keydown', rowKey);
@@ -1225,6 +1227,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       var tsj = q.get('subject');
       if (tsj){ if (/^group:/i.test(tsj)) $('tr-subj').value = 'g:'+tsj.slice(6).toUpperCase(); else { var tsi = M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===tsj.toLowerCase(); }); if (tsi>=0) $('tr-subj').value = String(tsi); } }
       if (q.get('by')==='published') $('tr-by').value = 'p';
+      if (q.get('journal')) $('tr-journal').value = q.get('journal');
       ['tr-src','tr-jcount','tr-min'].forEach(function(id){ Object.keys(TRURLK).forEach(function(k){ if (TRURLK[k]===id && q.get(k)) $(id).value = q.get(k); }); });
       Object.keys(TRCHK).forEach(function(k){ if (q.get(k)==='1') $(TRCHK[k]).checked = true; });
       if (q.get('field')) TRFIELD = q.get('field');
@@ -1485,7 +1488,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     function show(){
       items = rankJournals(getList(), inp.value);
       if (!items.length || (items.length===1 && items[0][0]===inp.value)){ close(); return; }
-      box.innerHTML = items.map(function(j, i){ var ab = JAB[j[0]]; return '<div class="opt'+(i===act?' on':'')+'" role="option" data-i="'+i+'"><span>'+esc(j[0])+(ab?' <i class="jab">'+esc(ab)+'</i>':'')+'</span>'+(j[1]?'<b>'+n(j[1])+' '+unit+'</b>':'')+'</div>'; }).join('');
+      box.innerHTML = items.map(function(j, i){ var ab = JAB[j[0]]; return '<div class="opt'+(i===act?' on':'')+'" role="option" data-i="'+i+'"><span>'+esc(j[0])+(ab?' <i class="jab">'+esc(ab)+'</i>':'')+'</span>'+(j[1]?'<b>'+n(j[1])+' '+(typeof unit==='function'?unit():unit)+'</b>':'')+'</div>'; }).join('');
       box.hidden = false; inp.setAttribute('aria-expanded','true');
     }
     function pick(i){ if (!items[i]) return; inp.value = items[i][0]; close(); inp.dispatchEvent(new Event('input', {bubbles:true})); }
@@ -2655,22 +2658,25 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   var TRDEF = {
     'publications-by-year': {t:'Publications by year (all)', f:'y'},
     'references-by-year': {t:'References cited by year (any)', f:'y'},
-    'retractions-by-year': {t:'Publications by year (retractions)', f:'r y by'},
-    'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', f:'c ca y'},
-    'citing-after-retraction-by-year': {t:'Publications by year (citing a retraction after it was retracted)', f:'c y'},
+    'retractions-by-year': {t:'Publications by year (retractions)', f:'r j y by'},
+    'citing-retractions-by-year': {t:'Publications by year (citing a retraction)', f:'c j ca y'},
+    'citing-after-retraction-by-year': {t:'Publications by year (citing a retraction after it was retracted)', f:'c j y'},
     'citing-retractions-by-journal': {t:'Papers citing a retraction, by journal', f:'jc'},
     'retractions-by-journal': {t:'Retractions by journal', f:'r y'},
-    'retraction-reasons': {t:'Retractions: most common reasons', f:'r y'},
-    'retractions-by-country': {t:'Retractions by country (any author)', f:'r y'},
-    'retractions-by-first-author-country': {t:'Retractions by country (first author)', f:'r y'},
+    'retraction-reasons': {t:'Retractions: most common reasons', f:'r j y'},
+    'retractions-by-country': {t:'Retractions by country (any author)', f:'r j y'},
+    'retractions-by-first-author-country': {t:'Retractions by country (first author)', f:'r j y'},
     'retraction-rate-by-country': {t:'Retraction rate by country (first author)', f:'min'},
     'retraction-rate-by-specialty': {t:'Retraction rate by specialty', f:'f min'}
   };
-  var TRALL = false, Y0 = 1980, TRFIELD = '', RATES = null;
+  var TRALL = false, Y0 = 1980, TRFIELD = '', RATES = null, TRJSET = null, CJF = null, CJFLOAD = null, CJLIST = null;
+  function trJ(){ return trHas('j') ? $('tr-journal').value.trim() : ''; }
+  // journal counts of the citing papers (built each night); loaded only when the journal filter is used on a citing chart
+  function cjfacet(){ if (!CJFLOAD) CJFLOAD = aget('journal_facet.json').then(function(d){ CJF = d.journals || {}; var m = {}; Object.keys(CJF).forEach(function(j){ var t = 0, f = CJF[j]; Object.keys(f).forEach(function(k){ t += f[k]; }); m[j] = t; }); CJLIST = jmerge(m); return CJF; }, function(e){ CJFLOAD = null; throw e; }); return CJFLOAD; }
   function pct(v){ return v >= 1 ? v.toFixed(1)+'%' : v >= 0.1 ? v.toFixed(2)+'%' : v.toFixed(3)+'%'; }
   function per10k(r, p){ var v = 1e4*r/p; return v >= 10 ? v.toFixed(0) : v.toFixed(1); }
   var TRQ = null;   // filters from the address, applied once each list of choices is filled
-  var TRURLK = {country:'tr-country', first_author_country:'tr-fac', reason:'tr-reason', source:'tr-src', citing_subject:'tr-cfield', citing_type:'tr-ctype', count:'tr-jcount', field:'tr-field', min_publications:'tr-min', from:'tr-y0', to:'tr-y1'};
+  var TRURLK = {journal:'tr-journal', country:'tr-country', first_author_country:'tr-fac', reason:'tr-reason', source:'tr-src', citing_subject:'tr-cfield', citing_type:'tr-ctype', count:'tr-jcount', field:'tr-field', min_publications:'tr-min', from:'tr-y0', to:'tr-y1'};
   var TRCHK = {randomized_trials_only:'tr-rct', meta_analyses_only:'tr-sr', cited_by_review:'tr-cited', only_reviews:'tr-crev', published_after_retraction:'tr-cafter', cites_retracted_trial:'tr-crct'};
   function trHas(k){ var d = TRDEF[TSLUG]; return !!d && (' '+d.f+' ').indexOf(' '+k+' ') >= 0; }
   function trOpt(id, list){   // fill a select once; list = [[value, label]]
@@ -2688,6 +2694,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var a = [];
     if (trHas('r')){
       a.push(trSubjName());
+      if (trJ()) a.push('journal: '+trJ());
       if ($('tr-country').value) a.push('country (any author): '+trLab('tr-country'));
       if ($('tr-fac').value) a.push('first author in '+$('tr-fac').value);
       if ($('tr-reason').value) a.push('reason: '+trLab('tr-reason'));
@@ -2697,6 +2704,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if ($('tr-cited').checked) a.push('cited by a review or guideline');
     }
     if (trHas('c')){
+      if (trJ()) a.push('citing papers in the journal '+trJ());
       if ($('tr-cfield').value) a.push('citing papers in '+trLab('tr-cfield'));
       if ($('tr-ctype').value) a.push('citing paper type: '+trLab('tr-ctype'));
       if ($('tr-crev').checked) a.push('reviews and guidelines only');
@@ -2707,7 +2715,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     return a.join('; ');
   }
   function trClear(){
-    ['tr-subj','tr-country','tr-fac','tr-reason','tr-src','tr-cfield','tr-ctype','tr-field','tr-min','tr-y0','tr-y1'].forEach(function(id){ $(id).value = ''; });
+    ['tr-subj','tr-journal','tr-country','tr-fac','tr-reason','tr-src','tr-cfield','tr-ctype','tr-field','tr-min','tr-y0','tr-y1'].forEach(function(id){ $(id).value = ''; });
     $('tr-jcount').value = '1'; $('tr-by').value = 'r';
     Object.keys(TRCHK).forEach(function(k){ $(TRCHK[k]).checked = false; });
   }
@@ -2731,6 +2739,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if ($('tr-sr').checked && !isSR(x)) return false;
     if ($('tr-cited').checked && !CITEDBY[x[0]]) return false;
     var fa = $('tr-fac').value; if (fa && !faHas(x, fa)) return false;
+    if (TRJSET && !TRJSET[x[3]]) return false;
     if (!noYears){ var y = trY(), d = (trHas('by') && $('tr-by').value==='p' ? x[10] : x[9]).slice(0, 4); if ((y[0] || y[1]) && !d) return false; if (y[0] && d < y[0]) return false; if (y[1] && d > y[1]) return false; }
     return true;
   }
@@ -2742,6 +2751,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if ($('tr-reason').value) q.set('reason', M.reasons[+$('tr-reason').value]);
     if ($('tr-src').value) q.set('source', $('tr-src').value==='rw' ? 'retraction-watch' : 'not-retraction-watch');
     if ($('tr-fac').value) q.set('first_author_country', $('tr-fac').value);
+    if (trJ()) q.set('journal', trJ());
     if ($('tr-rct').checked) q.set('randomized_trials_only', '1');
     if ($('tr-sr').checked) q.set('meta_analyses_only', '1');
     if ($('tr-cited').checked) q.set('cited_by_review', '1');
@@ -2752,6 +2762,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   // link to the papers-citing-retractions list, keeping the filters chosen here
   function trCiteLink(k){
     var q = new URLSearchParams(); q.set('view', 'papers-citing-retractions');
+    if (trJ()) q.set('citing_journal', trJ());
     if ($('tr-cfield').value !== '' && AM) q.set('citing_subject', AM.subject_fields[+$('tr-cfield').value]);
     if ($('tr-ctype').value !== '' && AM) q.set('citing_type', AM.types[+$('tr-ctype').value]);
     if ($('tr-crev').checked) q.set('only_reviews', '1');
@@ -2827,13 +2838,19 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (!FC && (TRQ && TRQ.get('first_author_country') || $('tr-fac').value || TSLUG==='retractions-by-first-author-country')){ loadFC(); trWait('Loading…'); return; }
       if (!FC) loadFC();   // fills the first-author list in the background
     }
+    $('tr-jl').textContent = trHas('c') ? 'Journal of the citing paper' : 'Journal';
+    TRJSET = null;
+    if (trHas('r') && trJ()){ var jns = journalSet(JLIST, trJ()) || {}; TRJSET = {}; M.journals.forEach(function(j, k){ if (jns[jnorm(j)]) TRJSET[k] = 1; }); }
     var desc = trDesc(/-by-year$/.test(TSLUG) ? null : 'retracted');
     var ret = function(f){ R.forEach(function(x){ if (x[8]===RET && trOk(x)) f(x); }); };
     var D = desc ? desc[0].toUpperCase()+desc.slice(1) : 'All retractions';
 
     if (TSLUG==='publications-by-year' || TSLUG==='references-by-year' || TSLUG==='citing-retractions-by-year' || TSLUG==='citing-after-retraction-by-year'){
       trWait('Loading…');
-      ameta().then(function(m){
+      var cj = trHas('c') && trJ();
+      Promise.all([ameta(), cj ? cjfacet() : null]).then(function(v){
+        var m = v[0], FAC = m.facet || {};
+        if (cj){ var cns = journalSet(CJLIST, cj) || {}; FAC = {}; Object.keys(CJF).forEach(function(j){ if (!cns[jnorm(j)]) return; var f = CJF[j]; Object.keys(f).forEach(function(k){ FAC[k] = (FAC[k] || 0) + f[k]; }); }); }
         if (TSLUG==='publications-by-year'){
           var pb = m.pubs_by_year;
           if (!pb){ trWait('Available after the next data update.'); return; }
@@ -2857,15 +2874,15 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
           var after = TSLUG==='citing-after-retraction-by-year' || $('tr-cafter').checked;
           var f = { field: $('tr-cfield').value, type: $('tr-ctype').value, rev: $('tr-crev').checked, rct: $('tr-crct').checked };
           var cy = {}, all = {};
-          Object.keys(m.facet || {}).forEach(function(k){
+          Object.keys(FAC).forEach(function(k){
             var a = k.split(','), fl = +a[3];
             if (fl & ABIT.replaced || fl & ABIT.self) return;
             if (!inY(a[0])) return;
             if (f.field !== '' && a[1] !== f.field) return; if (f.type !== '' && a[2] !== f.type) return;
             if (f.rev && !(fl & ABIT.review)) return; if (f.rct && !(fl & ABIT.rct)) return;
-            all[a[0]] = (all[a[0]] || 0) + m.facet[k];
+            all[a[0]] = (all[a[0]] || 0) + FAC[k];
             if (after && !(fl & ABIT.after)) return;
-            cy[a[0]] = (cy[a[0]] || 0) + m.facet[k];
+            cy[a[0]] = (cy[a[0]] || 0) + FAC[k];
           });
           var cys = Object.keys(all).sort(), tot = cys.reduce(function(t, y){ return t + (cy[y] || 0); }, 0);
           cys.forEach(function(y){ cy[y] = cy[y] || 0; });
@@ -2880,7 +2897,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
             yearList(cys, [['Papers citing a retraction', function(y){ return n(cy[y]); }], ['', function(y){ return '<a href="'+esc(trCiteLink({published_from:y, published_to:y}))+'">Show</a>'; }]]);
           }
         }
-      }, function(){ trWait('Could not load the data. Please reload the page.'); });
+      }, function(){ trWait(cj ? 'The journal filter on this chart starts working after the next nightly data update.' : 'Could not load the data. Please reload the page.'); });
       return;
     }
 
