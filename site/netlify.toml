@@ -10,30 +10,37 @@
   status = 404
   force = true
 
+# retractions: search, results, numbers and the citing lists (the home page at / is a short overview)
+[[redirects]]
+  from = "/retractions"
+  to = "/retractions.html"
+  status = 200
+  force = true
+
 # the reference-list checker by itself, at its own address (same page, shown in solo mode)
 [[redirects]]
   from = "/check-references"
-  to = "/index.html"
+  to = "/retractions.html"
   status = 200
   force = true
 
 # PubEvi in numbers, at its own address (same page, shown in numbers mode)
 [[redirects]]
   from = "/numbers"
-  to = "/index.html"
+  to = "/retractions.html"
   status = 200
   force = true
 
 # Trends: a list of links at /trends, each trend on its own page at /trends/<name> (same page, shown in trends mode)
 [[redirects]]
   from = "/trends"
-  to = "/index.html"
+  to = "/retractions.html"
   status = 200
   force = true
 
 [[redirects]]
   from = "/trends/*"
-  to = "/index.html"
+  to = "/retractions.html"
   status = 200
   force = true
 
