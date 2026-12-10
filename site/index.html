@@ -264,25 +264,32 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 
 /* home page */
 .home-hero{background:#fff;border-bottom:1px solid var(--line)}
-.home-hero .wrap{padding-top:64px;padding-bottom:48px;text-align:center}
+.home-hero .wrap{padding-top:32px;padding-bottom:28px;text-align:center}
 .home-brand{display:inline-flex;align-items:center;gap:14px;margin:0;font-family:var(--display);font-size:clamp(40px,5.2vw,58px);font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1}
 .home-brand svg{width:.95em;height:.95em}
-.home-tag{margin:10px 0 0;font-family:var(--display);font-size:clamp(17px,2vw,21px);font-weight:500;color:var(--muted)}
-.home-intro{margin:26px auto 0;max-width:720px;font-size:16.5px;color:var(--text)}
-.home-main{padding-top:36px}
-.ret-card{display:block;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 36px;border-top:5px solid var(--violet)}
-.ret-card h2{margin:0;font-size:clamp(28px,3.4vw,38px)}
-.ret-card p{margin:10px 0 0;font-size:16px;max-width:720px}
-.ret-card .count{margin-top:12px;font-size:14px;color:var(--muted)}
-.ret-go{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:var(--violet);color:#fff;font-weight:600;font-size:17px;padding:14px 26px;border-radius:999px}
+.home-tag{margin:6px 0 0;font-family:var(--display);font-size:clamp(17px,2vw,21px);font-weight:500;color:var(--muted)}
+.home-intro{margin:14px auto 0;max-width:740px;font-size:16.5px;color:var(--text)}
+.home-intro+.home-intro{margin-top:10px}
+.home-main{padding-top:24px}
+.ret-card{display:block;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 24px 12px;border-left:5px solid var(--violet)}
+.ret-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ret-txt{flex:1 1 380px;min-width:0}
+.ret-card .count{display:block}
+.ret-card h2{margin:0;font-size:24px}
+.ret-card p{margin:2px 0 0;font-size:15px}
+.ret-card .count{font-size:13.5px;color:var(--muted)}
+.ret-go{display:inline-flex;align-items:center;gap:8px;background:var(--violet);color:#fff;font-weight:600;font-size:15.5px;padding:10px 20px;border-radius:999px;white-space:nowrap}
 .ret-go:hover{background:#5B4BEA;text-decoration:none}
-.ret-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;font-weight:500}
+.ret-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500}
 .home-more{max-width:900px;margin:22px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .mini{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;color:var(--text)}
 .mini:hover{border-color:var(--violet2);text-decoration:none}
 .mini b{display:block;font-family:var(--display);font-size:18px;color:var(--ink)}
 .mini span{display:block;margin-top:4px;font-size:14.5px;color:var(--muted)}
-@media (max-width:640px){.home-hero .wrap{padding-top:40px}.ret-card{padding:26px 22px}}
+@media (max-width:640px){.home-hero .wrap{padding-top:32px;padding-bottom:28px;text-align:center}.ret-card{display:block;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 24px 12px;border-left:5px solid var(--violet)}
+.ret-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ret-txt{flex:1 1 380px;min-width:0}
+.ret-card .count{display:block}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PubEvi", "alternateName": "PubEvi.com", "url": "https://pubevi.com/", "description": "Free, open index of retracted papers in every field and of the papers, reviews and guidelines that cite them, with a reference-list checker. Updated every night.", "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amos Grünebaum", "honorificSuffix": "MD", "jobTitle": "Professor of Obstetrics and Gynecology and Maternal-Fetal Medicine", "affiliation": [{"@type": "Organization", "name": "Zucker School of Medicine at Hofstra/Northwell"}, {"@type": "Organization", "name": "Northwell Health"}]}, "citation": "Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Zenodo; 2026. doi:10.5281/zenodo.24869648", "sameAs": ["https://doi.org/10.5281/zenodo.24869648", "https://github.com/ObMD2/pubevi"]}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -314,23 +321,27 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
   <div class="wrap">
     <h1 class="home-brand" aria-label="PubEvi"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk2)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PubEvi</span></h1>
     <p class="home-tag">Is the evidence still standing?</p>
-    <p class="home-intro">Peer-reviewed publications are research articles that independent experts evaluated before a journal published them. Clinicians, guideline committees and other researchers rely on them as evidence for decisions about patients. PubEvi, short for Published Evidence, helps you check whether that evidence is still standing.</p>
+    <p class="home-intro">Every clinical decision, guideline and review rests on published evidence: studies that journals accepted after peer review, and the reviews and meta-analyses that combine them. Evidence holds only as long as the papers beneath it hold.</p>
+    <p class="home-intro">When a paper is retracted, the evidence built on it can become unbalanced. Reviews, meta-analyses and guidelines that cite it may still be read and trusted. PubEvi, short for Published Evidence, helps you check whether the evidence you rely on is still standing.</p>
   </div>
 </section>
 
 <div class="wrap home-main">
   <section class="ret-card" aria-labelledby="ret-h">
-    <h2 id="ret-h">Retractions</h2>
-    <p>When a published article turns out to be unreliable, the journal can retract it. PubEvi lists every retracted paper in every field, from the Retraction Watch database, PubMed and publishers' notices, and every paper that still cites one, from original studies to meta-analyses and guidelines.</p>
-    <p class="count pv-upd">Updated every night.</p>
-    <a class="ret-go" href="retractions">Search retracted papers →</a>
+    <div class="ret-row">
+      <div class="ret-txt">
+        <h2 id="ret-h">Retractions</h2>
+        <p>Every retracted paper in every field, and every paper that still cites one. <span class="count pv-upd"></span></p>
+      </div>
+      <a class="ret-go" href="retractions">Search retracted papers →</a>
+    </div>
     <nav class="ret-links" aria-label="Retractions">
       <a href="retractions?retracted=last-30-days">Latest retractions</a>
       <a href="retractions?randomized_trials_only=yes">Retracted trials</a>
       <a href="retractions?view=papers-citing-retractions">Papers citing retractions</a>
-      <a href="retractions?view=reviews-citing-retractions">Reviews and guidelines citing retractions</a>
+      <a href="retractions?view=reviews-citing-retractions">Reviews and guidelines citing them</a>
       <a href="trends">Trends</a>
-      <a href="numbers">PubEvi in numbers</a>
+      <a href="numbers">Numbers</a>
     </nav>
   </section>
 
@@ -347,6 +358,6 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
   </div>
   <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
 </footer>
-<script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); var N = function(v){ return Number(v||0).toLocaleString('en-US'); }; el.forEach(function(e){ e.textContent = N(u.retracted)+' retracted papers, plus '+N(u.withdrawn)+' withdrawn and '+N(u.removed)+' removed papers listed separately. Last updated '+s+'.'; }); }).catch(function(){}); })();</script>
+<script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); var N = function(v){ return Number(v||0).toLocaleString('en-US'); }; el.forEach(function(e){ e.textContent = N(u.retracted)+' retracted papers, updated '+s+'.'; }); }).catch(function(){}); })();</script>
 </body>
 </html>
