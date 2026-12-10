@@ -257,7 +257,7 @@ body{background:#fff}
 .hero .sub{color:var(--muted);font-size:17px}
 .hero .eyebrow{color:var(--violet);background:var(--violet-soft);border-color:#D9D4FF}
 .hero .eyebrow::before{display:none}
-footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 28px}
 footer .trustf p{margin:0 0 14px;line-height:1.55}
 footer .trustf b{color:#fff}
 footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
@@ -281,10 +281,13 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 .ret-go{display:inline-flex;align-items:center;gap:8px;background:var(--violet);color:#fff;font-weight:600;font-size:15.5px;padding:10px 20px;border-radius:999px;white-space:nowrap}
 .ret-go:hover{background:#5B4BEA;text-decoration:none}
 .ret-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500}
-.home-more{max-width:900px;margin:22px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.home-more{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .mini{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;color:var(--text)}
 .mini:hover{border-color:var(--violet2);text-decoration:none}
 .mini b{display:block;font-family:var(--display);font-size:18px;color:var(--ink)}
+.mini-ret{background:var(--violet);border-color:var(--violet)}
+.mini-ret:hover{background:#5B4BEA;border-color:#5B4BEA}
+.mini-ret b,.mini-ret span{color:#fff!important}
 .mini span{display:block;margin-top:4px;font-size:14.5px;color:var(--muted)}
 @media (max-width:640px){.home-hero .wrap{padding-top:32px;padding-bottom:28px;text-align:center}.ret-card{display:block;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 24px 12px;border-left:5px solid var(--violet)}
 .ret-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -327,25 +330,8 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 </section>
 
 <div class="wrap home-main">
-  <section class="ret-card" aria-labelledby="ret-h">
-    <div class="ret-row">
-      <div class="ret-txt">
-        <h2 id="ret-h">Retractions</h2>
-        <p>Every retracted paper in every field, and every paper that still cites one. <span class="count pv-upd"></span></p>
-      </div>
-      <a class="ret-go" href="retractions">Search retracted papers →</a>
-    </div>
-    <nav class="ret-links" aria-label="Retractions">
-      <a href="retractions?retracted=last-30-days">Latest retractions</a>
-      <a href="retractions?randomized_trials_only=yes">Retracted trials</a>
-      <a href="retractions?view=papers-citing-retractions">Papers citing retractions</a>
-      <a href="retractions?view=reviews-citing-retractions">Reviews and guidelines citing them</a>
-      <a href="trends">Trends</a>
-      <a href="numbers">Numbers</a>
-    </nav>
-  </section>
-
   <div class="home-more">
+    <a class="mini mini-ret" href="retractions"><b>Retractions →</b><span>Search every retracted paper in every field, and the papers that still cite them.</span></a>
     <a class="mini" href="check-references"><b>Check a reference list</b><span>Paste a manuscript's references to find retracted papers and references that may not exist.</span></a>
     <a class="mini" href="i-want-to.html"><b>All 27 things you can do</b><span>Every search and check PubEvi offers, one line each.</span></a>
   </div>
