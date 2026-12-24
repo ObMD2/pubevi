@@ -496,6 +496,8 @@ body.nums .numsback{display:block;margin:0 0 48px;font-size:14.5px}
 /* trends pages (pubevi.com/trends and /trends/<name>) */
 body.trn .hero,body.trn .tabs,body.trn .panel:not(#p-trends),body.trn #searchbox,body.trn #one,body.trn .scope,body.trn .active{display:none!important}
 body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
+#nx-f[hidden]{display:none!important}
+@media(max-width:640px){body.trn.nx #tr-list table,body.trn.nx #tr-list tbody,body.trn.nx #tr-list tr,body.trn.nx #tr-list td{display:block;width:auto}body.trn.nx #tr-list thead{display:none}body.trn.nx #tr-list td{border:0;padding:2px 0;overflow-wrap:anywhere}body.trn.nx #tr-list tr{border-bottom:1px solid #ddd;padding:10px 0}}
 .trh1{margin:0;font-size:clamp(28px,3.6vw,40px)}
 .trsub{color:var(--muted);margin:8px 0 22px;font-size:16px;max-width:760px}
 #tr-hub h2.trgh{font-family:var(--body,inherit);font-size:12.5px;line-height:1.2;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
@@ -789,6 +791,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         <a class="trcard" href="trends/citing-after-retraction-by-year"><b>Citing a retraction after it was retracted</b><span>Published after the cited paper was retracted</span></a>
         <a class="trcard" href="trends/citing-retractions-by-journal"><b>Papers citing a retraction, by journal</b><span>Journals that published the most of them</span></a>
       </div>
+      <h2 class="trgh">Nonexistent references</h2>
+      <div class="trgrid">
+        <a class="trcard" href="trends/nonexistent-references-by-year"><b>Papers with nonexistent or unverifiable references</b><span>By year, with search; from the journals' own notices, checked by hand rather than nightly</span></a>
+      </div>
       <h2 class="trgh">All publications</h2>
       <div class="trgrid">
         <a class="trcard" href="trends/publications-by-year"><b>Publications by year</b><span>Journal articles and reviews in every field</span></a>
@@ -798,6 +804,13 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <div id="tr-one" hidden>
       <p class="trback"><a href="trends">&larr; All trends</a></p>
       <h1 class="trh1" id="tr-title"></h1>
+      <form class="filters trf" id="nx-f" onsubmit="return false" hidden>
+        <label>Search<input type="search" id="nx-q" placeholder="Title, first author, journal, DOI or PMID" autocomplete="off"></label>
+        <label>What the notice reports<select id="nx-find"><option value="">Either</option><option value="nonexistent">Nonexistent references</option><option value="unverified">References not found or not verified</option></select></label>
+        <label>What the journal did<select id="nx-act"><option value="">Any action</option><option>Retracted</option><option>Corrected</option><option>Expression of concern</option></select></label>
+        <label>Count by<select id="nx-by"><option value="p">Year the paper was published</option><option value="n">Year of the journal's notice</option></select></label>
+        <label>Year<select id="nx-year"><option value="">All years</option></select></label>
+      </form>
       <form class="filters trf" id="tr-f" onsubmit="return false">
         <label id="tr-subj-l" data-tf="r">Subject<select id="tr-subj"><option value="">All subjects</option></select></label>
         <label data-tf="r">Country (any author)<select id="tr-country"><option value="">All countries</option></select></label>
@@ -2667,7 +2680,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     'retractions-by-country': {t:'Retractions by country (any author)', f:'r j y'},
     'retractions-by-first-author-country': {t:'Retractions by country (first author)', f:'r j y'},
     'retraction-rate-by-country': {t:'Retraction rate by country (first author)', f:'min'},
-    'retraction-rate-by-specialty': {t:'Retraction rate by specialty', f:'f min'}
+    'retraction-rate-by-specialty': {t:'Retraction rate by specialty', f:'f min'},
+    'nonexistent-references-by-year': {t:'Papers with nonexistent or unverifiable references, by year', f:''}
   };
   var TRALL = false, Y0 = 1980, TRFIELD = '', RATES = null, TRJSET = null, CJF = null, CJFLOAD = null, CJLIST = null;
   function trJ(){ return trHas('j') ? $('tr-journal').value.trim() : ''; }
@@ -2786,7 +2800,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     ys.forEach(function(y, i){
       var x=L+i*bw+bw*0.15, w=bw*0.7, h1=sc(val[y]), tip=y+': '+n(val[y])+' '+unit;
       bars+='<rect class="bar" x="'+x+'" y="'+(H-B-h1)+'" width="'+w+'" height="'+h1+'" rx="2" data-tip="'+esc(tip)+'"/><rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-tip="'+esc(tip)+'"/>';
-      if ((i%5===0 && ys.length-1-i>=3) || i===ys.length-1) bars+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>';
+      if (ys.length<=12 || (i%5===0 && ys.length-1-i>=3) || i===ys.length-1) bars+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>';
     });
     $('chart').innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart by year"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#6D5DFC"/></linearGradient></defs><g class="grid axis">'+g+'</g><g class="axis">'+bars+'</g></svg>';
     tipOn($('chart'));
@@ -2817,12 +2831,59 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function trWait(msg){ $('chart').innerHTML = '<p class="cap">'+esc(msg)+'</p>'; $('tr-list').innerHTML = ''; $('chartCap').textContent = ''; }
   function sortCount(o, lab){ return Object.keys(o).map(function(k){ return [lab(k), o[k], k]; }).filter(function(r){ return r[0]; }).sort(function(a, b){ return b[1]-a[1] || (a[0] < b[0] ? -1 : 1); }); }
 
+  // papers whose journals reported nonexistent or unverifiable references (site/nonexistent-references.json, each entry read by hand)
+  var NX = null, NXU = {q:'nx-q', finding:'nx-find', action:'nx-act', count_by:'nx-by', year:'nx-year'};
+  function nxRows(noYear){
+    var w = $('nx-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), f = $('nx-find').value, a = $('nx-act').value, k = $('nx-by').value==='n' ? 'nd' : 'p', y = noYear ? '' : $('nx-year').value;
+    return NX.rows.filter(function(r){
+      if (f && r.f!==f || a && r.k!==a || y && r[k].slice(0, 4)!==y) return false;
+      var h = [r.t, r.a, r.j, r.d, r.m, r.n].join(' ').toLowerCase();
+      return w.every(function(x){ return h.indexOf(x) >= 0; });
+    });
+  }
+  function nxDraw(){
+    var by = $('nx-by').value==='n' ? 'nd' : 'p', all = NX.rows.map(function(r){ return +r[by].slice(0, 4); }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), ys = [], c = {}, ysel = $('nx-year'), keep = ysel.value;
+    for (var y = lo; y <= hi; y++){ ys.push(String(y)); c[y] = 0; }
+    ysel.innerHTML = '<option value="">All years</option>'+ys.slice().reverse().map(function(v){ return '<option>'+v+'</option>'; }).join(''); ysel.value = ys.indexOf(keep) >= 0 ? keep : '';
+    nxRows(true).forEach(function(r){ c[r[by].slice(0, 4)]++; });
+    yearChart(ys, c, 'papers');
+    var L = nxRows();
+    $('chartCap').textContent = n(L.length)+' of '+n(NX.rows.length)+' papers listed'+(ysel.value ? ' (the chart shows every year)' : '')+'. A paper is listed only when its journal published a retraction, correction or expression of concern reporting references that do not exist, or that could not be found or verified. These are known cases, not a rate: most papers have never been checked, and notices follow publication by months or years, so recent years are incomplete. A reference that could not be verified is not proof that it was invented. Notices were found by searching Europe PMC and PubMed, and the wording of each on its references was read before it was listed; notices whose text is not there are missed. Last checked '+NX.checked+'.';
+    $('tr-list').innerHTML = L.length ? '<p class="more"><button type="button" class="btn small" id="nx-csv">Download this list (CSV)</button></p><table><thead><tr><th>Published</th><th>Paper</th><th>The notice reports</th><th>Journal\'s action</th></tr></thead><tbody>'+
+      L.map(function(r){ return '<tr><td>'+esc(r.p.slice(0, 4))+'</td><td><a href="https://doi.org/'+esc(r.d)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a><br><span class="k">'+esc(r.a)+' '+esc(r.j)+'. PMID '+esc(r.m)+'</span></td><td>'+(r.f==='nonexistent' ? 'Nonexistent references' : 'References not found or not verified')+'</td><td>'+esc(r.k)+', '+esc(r.nd.slice(0, 4))+'<br><a href="'+esc(r.n)+'" target="_blank" rel="noopener">Read the notice</a></td></tr>'; }).join('')+'</tbody></table>' : '<p class="cap">No listed paper matches. That does not mean a paper\'s references are all real; you can <a href="check-references">check its reference list</a>.</p>';
+    if ($('nx-csv')) $('nx-csv').onclick = function(){
+      var q = function(v){ return '"'+String(v).replace(/"/g, '""')+'"'; };
+      var t = [['title','first_author','journal','published','doi','pmid','notice_reports','journal_action','notice_date','notice']].concat(L.map(function(r){ return [r.t, r.a, r.j, r.p, r.d, r.m, r.f==='nonexistent' ? 'nonexistent references' : 'references not found or not verified', r.k, r.nd, r.n]; })).map(function(x){ return x.map(q).join(','); }).join('\r\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+t], {type:'text/csv'})); a.download = 'pubevi-nonexistent-references.csv'; a.click();
+    };
+  }
+  function nxPage(){
+    document.body.classList.add('nx');
+    $('tr-f').hidden = true; $('tr-f').style.display = 'none'; $('nx-f').hidden = false;
+    if (NX){ nxDraw(); return; }
+    trWait('Loading…');
+    fetch('/nonexistent-references.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+      NX = d;
+      var q = new URLSearchParams(location.search), yr = q.get('year');
+      Object.keys(NXU).forEach(function(k){ if (k!=='year' && q.get(k)) { $(NXU[k]).value = q.get(k); } });
+      if (!$('nx-by').value) $('nx-by').value = 'p';
+      if (yr && /^\d{4}$/.test(yr)) $('nx-year').innerHTML += '<option selected>'+yr+'</option>';
+      $('nx-f').addEventListener('input', function(){
+        nxDraw();
+        var u = new URLSearchParams(); Object.keys(NXU).forEach(function(k){ var v = $(NXU[k]).value.trim(); if (v && !(k==='count_by' && v==='p')) u.set(k, v); });
+        try { history.replaceState(null, '', location.pathname+(u.toString() ? '?'+u : '')); } catch(e){}
+      });
+      nxDraw();
+    }).catch(function(){ trWait('Could not load the data. Please reload the page.'); });
+  }
+
   function trends(){
     if (!TRENDS) return;
     var d = TRDEF[TSLUG];
     $('tr-hub').hidden = !!d; $('tr-one').hidden = !d;
     if (!d) return;
     $('tr-title').textContent = d.t;
+    if (TSLUG==='nonexistent-references-by-year'){ nxPage(); return; }
     // show only the filters this page can use
     document.querySelectorAll('#tr-f [data-tf]').forEach(function(e){ var on = trHas(e.getAttribute('data-tf')); e.hidden = !on; e.style.display = on ? '' : 'none'; });
     var thisY = String(new Date().getFullYear()), yr = trY();
