@@ -1,0 +1,14 @@
+# Notices already read and NOT listed on /trends/nonexistent-references-by-year (one notice DOI per line).
+# They report irrelevant, invalid or mismatched references, or something else, not nonexistent or unverifiable ones.
+10.1186/s12913-026-15982-1  # DOIs of references do not exist; the references themselves are not said to be nonexistent
+10.1038/s41598-026-49102-0  # "invalid references" only
+10.1007/s00210-026-05228-6
+10.1007/s00210-026-05229-5
+10.1007/s11033-026-11479-6
+10.1038/s41598-026-42629-2
+10.1093/bib/bbag433
+10.3389/fsurg.2026.2059666
+10.3390/nano16231534
+10.3390/molecules31214002
+10.1210/clinem/dgag410
+10.1042/cs20150451_eoc
