@@ -14,6 +14,11 @@ of reasons) and say which sources reported them.
 Every paper also gets a kind: Retracted, Withdrawn or Removed, from the Crossref notice types (for Retraction Watch
 records too). All three count as retractions everywhere on the site; the kind is shown as a label and a filter.
 
+Expressions of concern: papers PubMed links to an expression of concern ("Expression of concern in:") that have no
+expression of concern in Retraction Watch are added too, as notices of their own (RetractionNature "Expression of
+concern", no Kind). They are never counted as retractions. They are collected on their own weekly schedule
+(cache/extra_eoc.json), so a problem there cannot hold up the retractions.
+
 Output: the Retraction Watch CSV with two more columns, Kind and Source, plus one row per added paper, so every
 other script reads one file. Added rows get stable record ids from 9,000,001 up (cache/extra_ids.json).
 OpenAlex ids found here are added to the id caches the other scripts use (doi_to_oa.json, pmid_to_oa.json).
@@ -111,6 +116,15 @@ for r in rw:
             rw_notice.add(ndoi(r[k]))
     if npmid(r.get('RetractionPubMedID')):
         rw_notice.add('pmid:' + npmid(r['RetractionPubMedID']))
+rwe_doi, rwe_pmid, rwe_title = set(), set(), set()   # papers whose expression of concern Retraction Watch lists
+for r in rw:
+    if (r.get('RetractionNature') or '').strip() == 'Expression of concern':
+        rwe_doi.add(ndoi(r['OriginalPaperDOI']))
+        rwe_pmid.add(npmid(r['OriginalPaperPubMedID']))
+        if len(tnorm(r['Title'])) > 30:
+            rwe_title.add(tnorm(r['Title']))
+rwe_doi.discard('')
+rwe_pmid.discard('')
 print('Retraction Watch rows', len(rw), 'retraction DOIs', len(rw_doi), 'PMIDs', len(rw_pmid), flush=True)
 
 NOTICE = re.compile(r'^\s*(retraction( note| notice)?\s*(to|of|for)?\s*[:\-]|notice of retraction|retraction notice|'
@@ -193,6 +207,58 @@ def collect():
         time.sleep(0.4)
     print('PubMed retracted publications', len(pm), flush=True)
     return cr, pm, kind_by_doi
+
+
+def build_eoc():
+    """Papers PubMed links to an expression of concern, with the date and DOI of the notice."""
+    pm = set()
+    for a, b in [(1900, 2009), (2010, 2014), (2015, 2018), (2019, 2021), (2022, 2023), (2024, today.year + 1)]:
+        q = {'db': 'pubmed', 'term': f'hasexpressionofconcernin AND {a}:{b}[dp]', 'retmax': 9999, 'retmode': 'json'}
+        if NCBI_KEY:
+            q['api_key'] = NCBI_KEY
+        r = get('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?' + urllib.parse.urlencode(q))['esearchresult']
+        if int(r['count']) > 9999:
+            raise RuntimeError(f'PubMed span {a}-{b} has more than 9,999 records; split it')
+        pm.update(npmid(x) for x in r['idlist'])
+        time.sleep(0.4)
+    print('PubMed papers with an expression of concern', len(pm), flush=True)
+    if len(pm) < 3000:
+        raise RuntimeError('PubMed returned too few papers with an expression of concern')
+    meta = esummary(sorted(p for p in pm if p not in rwe_pmid))
+    notices = {}
+    for p, x in meta.items():
+        notices[p] = [npmid(ref.get('pmid')) for ref in x.get('references') or []
+                      if (ref.get('reftype') or '').lower().startswith('expression of concern in') and npmid(ref.get('pmid'))]
+    nmeta = esummary(sorted({n for v in notices.values() for n in v}))
+    adoi = lambda x: ndoi(next((a['value'] for a in x.get('articleids', []) if a.get('idtype') == 'doi'), ''))
+    cand = []
+    for p, x in meta.items():
+        d = adoi(x)
+        if d and d in rwe_doi:
+            continue
+        ns = []   # the earliest notice, when a paper has more than one
+        for n in notices[p]:
+            y = nmeta.get(n) or {}
+            dt = (y.get('sortpubdate') or '')[:10].replace('/', '-')
+            ns.append((dt if re.match(r'\d{4}-\d\d-\d\d$', dt) else '9999', n, adoi(y)))
+        dt, n, nd = min(ns) if ns else ('9999', '', '')
+        cand.append((p, d, x, '' if dt == '9999' else dt, n, nd))
+    oa_d = oa_lookup('doi', [c[1] for c in cand if c[1]])
+    oa_p = oa_lookup('pmid', [c[0] for c in cand if not c[1] or c[1] not in oa_d])
+    print('expressions of concern found in OpenAlex', len(oa_d) + len(oa_p), 'of', len(cand), flush=True)
+    rows = []
+    for p, d, x, dt, n, nd in cand:
+        s = oa_d.get(d) or oa_p.get(p) or {}
+        title = x.get('title') or s.get('title') or ''
+        if not title:
+            continue
+        rows.append({'doi': d, 'pmid': p, 'src': ['PubMed'], 'kind': '', 'date': dt, 'notice': nd, 'npmid': n,
+                     'title': MARK.sub('', title).strip(), 'oa': s,
+                     'pm': {'journal': x.get('fulljournalname') or x.get('source') or '',
+                            'date': (x.get('sortpubdate') or '')[:10].replace('/', '-'),
+                            'authors': [a.get('name') for a in x.get('authors') or [] if a.get('name')],
+                            'types': x.get('pubtype') or []}})
+    return rows
 
 
 def oa_slim(w):
@@ -319,6 +385,18 @@ if FORCE or not fresh:
         ok = bool(store.get('rows'))
 rows = store.get('rows', [])
 kind_by_doi = store.get('kind_by_doi', {})
+
+# expressions of concern: their own file and schedule
+eoc_p = os.path.join(CACHE, 'extra_eoc.json')
+eoc_store = jload(eoc_p, {})
+eoc_ok = True
+if FORCE or not eoc_store.get('built') or (today - datetime.date.fromisoformat(eoc_store['built'])).days >= DAYS:
+    try:
+        eoc_store = {'built': today.isoformat(), 'rows': build_eoc()}
+        jsave(eoc_p, eoc_store)
+    except Exception as e:
+        print('Could not collect expressions of concern:', e, '- using last week\'s list if there is one', flush=True)
+        eoc_ok = False
 code2name = jload(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'country_names.json'), {})
 
 # ---------- map OpenAlex subjects to Retraction Watch subjects ----------
@@ -384,28 +462,11 @@ doimap = jload(os.path.join(CACHE, 'doi_to_oa.json'), {})
 pmidmap = jload(os.path.join(CACHE, 'pmid_to_oa.json'), {})
 added, kinds, srcs = [], Counter(), Counter()
 skipped = Counter()
-for r in rows:
-    if (r['doi'] and r['doi'] in rw_doi) or (r['pmid'] and r['pmid'] in rw_pmid):
-        continue
-    # Crossref test deposits (prefix 10.5555) are not papers
-    if r['doi'].startswith('10.5555/') or re.match(r'^\s*test\b', r['title'] or '', re.I):
-        skipped['test records'] += 1
-        continue
-    # Cochrane withdraws most reviews because they are out of date or no longer maintained, which PubEvi leaves
-    # out of its counts; without a recorded reason they cannot be told apart, so they are left to Retraction Watch
-    if r['kind'] == 'Withdrawn' and r['doi'].startswith('10.1002/14651858'):
-        skipped['Cochrane withdrawals'] += 1
-        continue
-    r['title'] = MARK.sub('', r['title']).strip()
-    # the same paper under another form of its DOI (Retraction Watch sometimes records a different or partial DOI)
-    if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rw_title:
-        skipped['same title as a Retraction Watch retraction'] += 1
-        continue
-    if r['date'] and r['date'] > today.isoformat():
-        r['date'] = ''
-    if r['doi'] in rw_notice or ('pmid:' + r['pmid']) in rw_notice:
-        continue
-    key = ('doi:' + r['doi']) if r['doi'] else ('pmid:' + r['pmid'])
+
+
+def add_row(r, key, nature, notes):
+    """One added paper in the Retraction Watch layout, with a stable record id."""
+    global nxt
     if key not in ids:
         ids[key] = nxt
         nxt += 1
@@ -428,12 +489,12 @@ for r in rows:
         'Publisher': s.get('publisher', ''), 'Country': ';'.join(c for c in cc if c) or 'Unknown',
         'Author': ';'.join(s.get('authors') or p.get('authors', [])), 'URLS': ';'.join(urls),
         'ArticleType': ';'.join(types) + ';', 'RetractionDate': mdy(r['date']),
-        'RetractionDOI': r['notice'], 'OriginalPaperDate': mdy(s.get('date') or p.get('date', '')),
-        'OriginalPaperDOI': r['doi'], 'OriginalPaperPubMedID': r['pmid'], 'RetractionNature': 'Retraction',
-        'Reason': '', 'Notes': 'Not in the Retraction Watch database. Reported by: ' + ', '.join(r['src']) + '.',
+        'RetractionDOI': r['notice'], 'RetractionPubMedID': r.get('npmid', ''), 'OriginalPaperDate': mdy(s.get('date') or p.get('date', '')),
+        'OriginalPaperDOI': r['doi'], 'OriginalPaperPubMedID': r['pmid'], 'RetractionNature': nature,
+        'Reason': '', 'Notes': notes,
         'Kind': r['kind'], 'Source': '; '.join(r['src'])})
     added.append(row)
-    kinds[r['kind']] += 1
+    kinds[r['kind'] or nature] += 1
     for x in r['src']:
         srcs[x] += 1
     if s.get('w'):
@@ -441,6 +502,42 @@ for r in rows:
             doimap[r['doi']] = s['w']
         if r['pmid'] and not pmidmap.get(r['pmid']):
             pmidmap[r['pmid']] = s['w']
+
+for r in rows:
+    if (r['doi'] and r['doi'] in rw_doi) or (r['pmid'] and r['pmid'] in rw_pmid):
+        continue
+    # Crossref test deposits (prefix 10.5555) are not papers
+    if r['doi'].startswith('10.5555/') or re.match(r'^\s*test\b', r['title'] or '', re.I):
+        skipped['test records'] += 1
+        continue
+    # Cochrane withdraws most reviews because they are out of date or no longer maintained, which PubEvi leaves
+    # out of its counts; without a recorded reason they cannot be told apart, so they are left to Retraction Watch
+    if r['kind'] == 'Withdrawn' and r['doi'].startswith('10.1002/14651858'):
+        skipped['Cochrane withdrawals'] += 1
+        continue
+    r['title'] = MARK.sub('', r['title']).strip()
+    # the same paper under another form of its DOI (Retraction Watch sometimes records a different or partial DOI)
+    if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rw_title:
+        skipped['same title as a Retraction Watch retraction'] += 1
+        continue
+    if r['date'] and r['date'] > today.isoformat():
+        r['date'] = ''
+    if r['doi'] in rw_notice or ('pmid:' + r['pmid']) in rw_notice:
+        continue
+    key = ('doi:' + r['doi']) if r['doi'] else ('pmid:' + r['pmid'])
+    add_row(r, key, 'Retraction', 'Not in the Retraction Watch database. Reported by: ' + ', '.join(r['src']) + '.')
+n_eoc = 0
+for r in eoc_store.get('rows', []):
+    if (r['doi'] and r['doi'] in rwe_doi) or r['pmid'] in rwe_pmid:
+        continue
+    if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rwe_title:
+        skipped['same title as a Retraction Watch expression of concern'] += 1
+        continue
+    if r['date'] > today.isoformat():
+        r['date'] = ''
+    add_row(r, 'eoc:' + r['pmid'], 'Expression of concern',
+            'Retraction Watch does not list this expression of concern. Reported by: PubMed.')
+    n_eoc += 1
 jsave(os.path.join(CACHE, 'extra_ids.json'), ids)
 jsave(os.path.join(CACHE, 'doi_to_oa.json'), doimap)
 jsave(os.path.join(CACHE, 'pmid_to_oa.json'), pmidmap)
@@ -461,3 +558,5 @@ print('Retraction Watch records by kind', dict(rwkinds), flush=True)
 print('left out', dict(skipped), flush=True)
 print('added papers not in Retraction Watch', len(added), 'by kind', dict(kinds), 'by source', dict(srcs),
       '(sources collected ' + str(store.get('built')) + ')' + ('' if ok else ' COLLECTION FAILED'), flush=True)
+print('added expressions of concern not in Retraction Watch', n_eoc, '(collected ' + str(eoc_store.get('built')) + ')'
+      + ('' if eoc_ok else ' COLLECTION FAILED'), flush=True)

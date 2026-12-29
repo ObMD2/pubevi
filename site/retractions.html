@@ -472,6 +472,7 @@ body{background:#fff}
 .stats{margin:28px 0 22px;box-shadow:none}
 .searching .hero .wrap{padding-top:24px;padding-bottom:24px}
 .searching .hero .hero-brand,.searching .trust{display:none}
+.searching.eeoc .hero .hero-brand,.searching.eeoc .hero .tagline{display:block}
 @media (max-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:8px 6px;font-size:13px;white-space:normal}}
 @media print{.hero{border:0}}
@@ -552,6 +553,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     </a><a class="solo-home" href="./">PubEvi home</a></div>
     <nav class="nav" aria-label="Main">
       <a href="retractions">Retractions</a>
+      <a href="retractions?notice_type=expression-of-concern" title="Editorial expressions of concern" aria-label="EEoC: editorial expressions of concern">EEoC</a>
       <a href="check-references">Check references</a>
       <a href="i-want-to.html">I want to…</a>
       <a href="evidence.html">Sources</a>
@@ -563,8 +565,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 <main>
 <section class="hero">
   <div class="wrap">
-    <h1 class="hero-brand ret-h"><label for="f-q">Search retracted papers</label></h1>
-    <p class="tagline">Every retracted, withdrawn or removed paper, in every field</p>
+    <h1 class="hero-brand ret-h"><label for="f-q" id="hero-h">Search retracted papers</label></h1>
+    <p class="tagline" id="hero-t">Every retracted, withdrawn or removed paper, in every field</p>
     <div class="bigsearch">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input type="search" id="f-q" placeholder="Title, author, journal, DOI or PMID" autocomplete="off" enterkeyhint="search">
@@ -658,7 +660,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
     <div class="listwrap">
       <table>
-        <thead><tr><th>Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
+        <thead><tr><th id="s-dcol">Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -1032,9 +1034,12 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
 
   function srcNames(b){ return [['PubMed',1],['the publisher (Crossref notice)',2],['OpenAlex',4]].filter(function(v){ return b & v[1]; }).map(function(v){ return v[0]; }).join(', '); }
-  function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. Not in the Retraction Watch database, so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
+  function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. '+(isEoc(x)?'Retraction Watch does not list this expression of concern':'Not in the Retraction Watch database')+', so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
   function ppLink(doi, pmid){ var q = doi || pmid; return q ? '<a href="https://pubpeer.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">PubPeer</a>' : ''; }
   function errLink(what){ return '<a href="mailto:PublishedEvidence@gmail.com?subject='+encodeURIComponent('PubEvi error report: '+what)+'&body='+encodeURIComponent('Page: '+location.href+'\nRecord: '+what+'\n\nWhat is wrong:\n')+'">Report an error</a>'; }
+  // a paper with an expression of concern that also has a retraction on record
+  function sinceRet(x){ return isEoc(x) && (BYDOI[x[11]]||[]).concat(BYPMID[x[12]]||[]).some(function(y){ return y[8]===RET; }); }
+  function sincePill(x){ return sinceRet(x) ? '<span class="pill p-ret" title="A retraction of this paper is also on record">Since retracted</span>' : ''; }
   function naturePill(k){
     var t = M.natures[k];
     var c = t==='Retraction'?'p-ret':t==='Expression of concern'?'p-eoc':t==='Reinstatement'?'p-rein':t==='Withdrawal'||t==='Removal'?'p-wd':'p-cor';
@@ -1641,6 +1646,11 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function apply(){
     var qraw = $('f-q').value.trim(), QP = qIsAdvanced(qraw) ? qParse(qraw) : null;
     // like PubMed: once a search or filter is in use, the introduction and headline numbers step aside and results sit right under the box
+    var onE = $('f-nature').value===String(EOC);
+    document.body.classList.toggle('eeoc', onE);
+    $('s-dcol').textContent = $('f-nature').value===String(RET) ? 'Retracted' : 'Notice date';
+    $('hero-h').textContent = onE ? 'Search editorial expressions of concern (EEoC)' : 'Search retracted papers';
+    $('hero-t').textContent = onE ? 'Papers a journal has warned readers about, from Retraction Watch and PubMed. An expression of concern is not a retraction.' : 'Every retracted, withdrawn or removed paper, in every field';
     document.body.classList.toggle('searching', !!qraw || activeFilters().length > 0);
     var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), qau = QP ? [] : ntok(qraw), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
@@ -1819,7 +1829,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (nany) cit = '<button type="button" class="pill p-eoc" data-citers="'+x[0]+'" title="See the papers citing it'+(nrev?' (including '+nrev+' review'+(nrev>1?'s':'')+' or guideline'+(nrev>1?'s':'')+')':'')+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(nany)+' paper'+(nany>1?'s':'')+'</button>';
     else if (nrev) cit = '<span class="pill p-eoc">Cited by '+nrev+' review'+(nrev>1?'s':'')+'</span>';
     var extra = srcPill(x) + (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + cit;
-    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8]):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+(x[16] && !x[13].length ? '<span class="count">Not recorded (not in Retraction Watch)</span>' : esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):''))+'</span></td></tr>';
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8])+sincePill(x):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+(x[16] && !x[13].length ? '<span class="count">Not recorded (not in Retraction Watch)</span>' : esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):''))+'</span></td></tr>';
   }
   function render(){
     var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
@@ -1882,14 +1892,14 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (!x) return;
     $('dlg-title').textContent = x[1];
     $('dlg-co').textContent = M.journals[x[3]] + (M.publishers[x[4]] ? ' · '+M.publishers[x[4]] : '');
-    var h = '<div>'+naturePill(x[8])+srcPill(x)+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
+    var h = '<div>'+naturePill(x[8])+sincePill(x)+srcPill(x)+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
     h += '<dl class="kv">'+
       '<dt>Authors</dt><dd id="dlg-auth" class="auth" style="max-width:none">'+authCellAll(x)+'</dd>'+
       '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
       '<dt>Published</dt><dd>'+(x[10]?fd(x[10]):'Not recorded')+'</dd>'+
       '<dt>'+esc(M.natures[x[8]])+' date</dt><dd>'+(x[9]?fd(x[9]):'Not recorded')+'</dd>'+
-      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+'. This paper is not in the Retraction Watch database.' : 'Retraction Watch database')+'</dd>'+
-      '<dt>Reasons recorded by Retraction Watch</dt><dd>'+(x[16] && !x[13].length ? 'Not recorded: Retraction Watch has not listed this paper. Read the publisher\'s notice.' : esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded'))+'</dd>'+
+      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+(isEoc(x) ? '. Retraction Watch does not list this expression of concern.' : '. This paper is not in the Retraction Watch database.') : 'Retraction Watch database')+'</dd>'+
+      '<dt>Reasons recorded by Retraction Watch</dt><dd>'+(x[16] && !x[13].length ? 'Not recorded: Retraction Watch has not listed this '+(isEoc(x)?'expression of concern':'paper')+'. Read the publisher\'s notice.' : esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded'))+'</dd>'+
       '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
       '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
       '<dt>Country</dt><dd>'+esc(x[5].map(function(s){ return M.countries[s]; }).join('; '))+'</dd>'+

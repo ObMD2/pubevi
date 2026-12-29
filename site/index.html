@@ -293,6 +293,7 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 .ret-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ret-txt{flex:1 1 380px;min-width:0}
 .ret-card .count{display:block}}
+@media (min-width:641px){.home-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PubEvi", "alternateName": "PubEvi.com", "url": "https://pubevi.com/", "description": "Free, open index of retracted papers in every field and of the papers, reviews and guidelines that cite them, with a reference-list checker. Updated every night.", "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amos Grünebaum", "honorificSuffix": "MD", "jobTitle": "Professor of Obstetrics and Gynecology and Maternal-Fetal Medicine", "affiliation": [{"@type": "Organization", "name": "Zucker School of Medicine at Hofstra/Northwell"}, {"@type": "Organization", "name": "Northwell Health"}]}, "citation": "Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Zenodo; 2026. doi:10.5281/zenodo.24869648", "sameAs": ["https://doi.org/10.5281/zenodo.24869648", "https://github.com/ObMD2/pubevi"]}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -311,6 +312,7 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
     </a>
     <nav class="nav" aria-label="Main">
       <a href="retractions">Retractions</a>
+      <a href="retractions?notice_type=expression-of-concern" title="Editorial expressions of concern" aria-label="EEoC: editorial expressions of concern">EEoC</a>
       <a href="check-references">Check references</a>
       <a href="i-want-to.html">I want to…</a>
       <a href="evidence.html">Sources</a>
@@ -332,6 +334,7 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 <div class="wrap home-main">
   <div class="home-more">
     <a class="mini mini-ret" href="retractions"><b>Retractions →</b><span>Search every retracted paper in every field, and the papers that still cite them.</span></a>
+    <a class="mini" href="retractions?notice_type=expression-of-concern"><b>Editorial expressions of concern (EEoC)</b><span>Search papers a journal has warned readers about, from Retraction Watch and PubMed.</span></a>
     <a class="mini" href="check-references"><b>Check a reference list</b><span>Paste a manuscript's references to find retracted papers and references that may not exist.</span></a>
     <a class="mini" href="i-want-to.html"><b>All 27 things you can do</b><span>Every search and check PubEvi offers, one line each.</span></a>
   </div>
