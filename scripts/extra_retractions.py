@@ -14,8 +14,8 @@ of reasons) and say which sources reported them.
 Every paper also gets a kind: Retracted, Withdrawn or Removed, from the Crossref notice types (for Retraction Watch
 records too). All three count as retractions everywhere on the site; the kind is shown as a label and a filter.
 
-Expressions of concern: papers PubMed links to an expression of concern ("Expression of concern in:") that have no
-expression of concern in Retraction Watch are added too, as notices of their own (RetractionNature "Expression of
+Expressions of concern: papers that PubMed links to an expression of concern ("Expression of concern in:"), or that a
+publisher's Crossref notice names, and that have no expression of concern in Retraction Watch, are added too, as notices of their own (RetractionNature "Expression of
 concern", no Kind). They are never counted as retractions. They are collected on their own weekly schedule
 (cache/extra_eoc.json), so a problem there cannot hold up the retractions.
 
@@ -209,8 +209,37 @@ def collect():
     return cr, pm, kind_by_doi
 
 
+def crossref_eoc():
+    """Paper DOI -> earliest expression of concern a publisher registered with Crossref (date, notice DOI)."""
+    out, seen = {}, 0
+    for t in ('expression_of_concern', 'expression-of-concern'):
+        cursor = '*'
+        while True:
+            q = urllib.parse.urlencode({'filter': f'update-type:{t}', 'select': 'DOI,update-to', 'rows': 1000,
+                                        'cursor': cursor, 'mailto': MAILTO})
+            m = get('https://api.crossref.org/works?' + q)['message']
+            for it in m.get('items', []):
+                seen += 1
+                for u in it.get('update-to') or []:
+                    d, nd = ndoi(u.get('DOI')), ndoi(it.get('DOI'))
+                    if u.get('type') != t or u.get('source') != 'publisher' or not d or d == nd or d.startswith('10.5555/'):
+                        continue
+                    dt = cr_date(u)
+                    if d not in out or (dt or '9999') < (out[d][0] or '9999'):
+                        out[d] = (dt, nd)
+            cursor = m.get('next-cursor')
+            if not m.get('items') or not cursor:
+                break
+            time.sleep(0.4)
+    print('Crossref expression of concern notices', seen, 'papers', len(out), flush=True)
+    if len(out) < 3000:
+        raise RuntimeError('Crossref returned too few expressions of concern')
+    return out
+
+
 def build_eoc():
-    """Papers PubMed links to an expression of concern, with the date and DOI of the notice."""
+    """Papers with an expression of concern in PubMed or in a publisher's Crossref notice, with its date and DOI."""
+    cr = crossref_eoc()
     pm = set()
     for a, b in [(1900, 2009), (2010, 2014), (2015, 2018), (2019, 2021), (2022, 2023), (2024, today.year + 1)]:
         q = {'db': 'pubmed', 'term': f'hasexpressionofconcernin AND {a}:{b}[dp]', 'retmax': 9999, 'retmode': 'json'}
@@ -252,12 +281,35 @@ def build_eoc():
         title = x.get('title') or s.get('title') or ''
         if not title:
             continue
-        rows.append({'doi': d, 'pmid': p, 'src': ['PubMed'], 'kind': '', 'date': dt, 'notice': nd, 'npmid': n,
+        rows.append({'doi': d, 'pmid': p, 'src': ['PubMed'] + (['Crossref (publisher notice)'] if d in cr else []), 'kind': '', 'date': dt, 'notice': nd, 'npmid': n,
                      'title': MARK.sub('', title).strip(), 'oa': s,
                      'pm': {'journal': x.get('fulljournalname') or x.get('source') or '',
                             'date': (x.get('sortpubdate') or '')[:10].replace('/', '-'),
                             'authors': [a.get('name') for a in x.get('authors') or [] if a.get('name')],
                             'types': x.get('pubtype') or []}})
+    # publishers' Crossref notices for papers PubMed does not link to an expression of concern
+    mine = {r['doi'] for r in rows}
+    left = sorted(d for d in cr if d not in rwe_doi and d not in mine)
+    oa_c = oa_lookup('doi', left)
+    notitle = 0
+    for d in left:
+        w = oa_c.get(d) or {}
+        if w.get('pmid') and (w['pmid'] in pm or w['pmid'] in rwe_pmid):
+            continue
+        x = {}
+        if not w.get('title'):
+            x = (get('https://api.crossref.org/works/' + urllib.parse.quote(d, safe='/')) or {}).get('message') or {}
+            time.sleep(0.2)
+        title = w.get('title') or re.sub(r'<[^>]+>', '', (x.get('title') or [''])[0])
+        if not title or NOTICE.match(title) or w.get('type') in ('retraction', 'erratum', 'paratext'):
+            notitle += 1
+            continue
+        rows.append({'doi': d, 'pmid': w.get('pmid', ''), 'src': ['Crossref (publisher notice)'], 'kind': '', 'date': cr[d][0],
+                     'notice': cr[d][1], 'npmid': '', 'title': MARK.sub('', title).strip(), 'oa': w,
+                     'pm': {'journal': (x.get('container-title') or [''])[0],
+                            'authors': [' '.join(v for v in (z.get('given'), z.get('family')) if v) for z in x.get('author') or []]}
+                     if x else {}})
+    print('Crossref-only papers', len(left), 'left out (no title, or the record is itself a notice)', notitle, flush=True)
     return rows
 
 
@@ -390,9 +442,9 @@ kind_by_doi = store.get('kind_by_doi', {})
 eoc_p = os.path.join(CACHE, 'extra_eoc.json')
 eoc_store = jload(eoc_p, {})
 eoc_ok = True
-if FORCE or not eoc_store.get('built') or (today - datetime.date.fromisoformat(eoc_store['built'])).days >= DAYS:
+if FORCE or not eoc_store.get('built') or eoc_store.get('v') != 2 or (today - datetime.date.fromisoformat(eoc_store['built'])).days >= DAYS:
     try:
-        eoc_store = {'built': today.isoformat(), 'rows': build_eoc()}
+        eoc_store = {'built': today.isoformat(), 'v': 2, 'rows': build_eoc()}
         jsave(eoc_p, eoc_store)
     except Exception as e:
         print('Could not collect expressions of concern:', e, '- using last week\'s list if there is one', flush=True)
@@ -528,15 +580,17 @@ for r in rows:
     add_row(r, key, 'Retraction', 'Not in the Retraction Watch database. Reported by: ' + ', '.join(r['src']) + '.')
 n_eoc = 0
 for r in eoc_store.get('rows', []):
-    if (r['doi'] and r['doi'] in rwe_doi) or r['pmid'] in rwe_pmid:
+    if (r['doi'] and r['doi'] in rwe_doi) or (r['pmid'] and r['pmid'] in rwe_pmid):
         continue
     if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rwe_title:
         skipped['same title as a Retraction Watch expression of concern'] += 1
         continue
     if r['date'] > today.isoformat():
         r['date'] = ''
-    add_row(r, 'eoc:' + r['pmid'], 'Expression of concern',
-            'Retraction Watch does not list this expression of concern. Reported by: PubMed.')
+    # keep the same record id when a second source or a PMID turns up later
+    keys = (['eoc:' + r['pmid']] if r['pmid'] else []) + (['eoc:doi:' + r['doi']] if r['doi'] else [])
+    add_row(r, next((k for k in keys if k in ids), keys[0]), 'Expression of concern',
+            'Retraction Watch does not list this expression of concern. Reported by: ' + ', '.join(r['src']) + '.')
     n_eoc += 1
 jsave(os.path.join(CACHE, 'extra_ids.json'), ids)
 jsave(os.path.join(CACHE, 'doi_to_oa.json'), doimap)

@@ -1650,7 +1650,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     document.body.classList.toggle('eeoc', onE);
     $('s-dcol').textContent = $('f-nature').value===String(RET) ? 'Retracted' : 'Notice date';
     $('hero-h').textContent = onE ? 'Search editorial expressions of concern (EEoC)' : 'Search retracted papers';
-    $('hero-t').textContent = onE ? 'Papers a journal has warned readers about, from Retraction Watch and PubMed. An expression of concern is not a retraction.' : 'Every retracted, withdrawn or removed paper, in every field';
+    $('hero-t').textContent = onE ? 'Papers a journal has warned readers about, from Retraction Watch, PubMed and publishers\' Crossref notices. An expression of concern is not a retraction.' : 'Every retracted, withdrawn or removed paper, in every field';
     document.body.classList.toggle('searching', !!qraw || activeFilters().length > 0);
     var qs = QP ? [] : qraw.toLowerCase().split(/\s+/).filter(Boolean), qau = QP ? [] : ntok(qraw), sj=$('f-subj').value, rs=$('f-reason').value, nt=$('f-nature').value,
         co=$('f-country').value, fr=$('f-from').value, to=$('f-to').value+'-12-31', rct=$('f-rct').checked, cited=$('f-cited').checked,
