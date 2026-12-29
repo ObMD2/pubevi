@@ -472,6 +472,28 @@ body{background:#fff}
 .stats{margin:28px 0 22px;box-shadow:none}
 .searching .hero .wrap{padding-top:24px;padding-bottom:24px}
 .searching .hero .hero-brand,.searching .trust{display:none}
+.yg{margin:0 0 18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 20px 12px;--yc:#6D5DFC}
+.yg.e{--yc:#B45309}
+.yg-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.yg figcaption{font-family:var(--display);font-weight:600;font-size:17px;color:var(--ink)}
+.yg-b{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px}
+.yg-b button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:5px 14px;border-radius:999px;cursor:pointer}
+.yg-b button[aria-pressed=true]{background:var(--ink);color:#fff}
+.yg-p{position:relative;height:190px;margin:38px 0 24px 46px}
+.yg-g div{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.yg-g span{position:absolute;right:100%;margin-right:8px;top:-9px;font-size:11.5px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.yg-c{position:absolute;inset:0;display:flex}
+.yg-c button{font-family:inherit;position:relative;flex:1 1 0;min-width:0;border:0;background:none;padding:0;cursor:pointer;height:100%}
+.yg-c i{position:absolute;left:1px;right:1px;bottom:0;max-width:24px;margin:0 auto;background:var(--yc);border-radius:4px 4px 0 0}
+.yg-c button:hover,.yg-c button:focus-visible{background:rgba(11,16,36,.05)}
+.yg-c .off i{opacity:.28}
+.yg-c b{position:absolute;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.yg-c em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-style:normal;font-size:11.5px;color:var(--muted)}
+.yg-tip{position:absolute;bottom:100%;margin-bottom:2px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:3}
+.yg-n{margin:0;font-size:12.5px}
+.yg-d{font-size:13px;margin-top:4px}.yg-d summary{cursor:pointer;color:var(--violet)}
+.yg-d>div{max-height:240px;overflow:auto;margin-top:6px}.yg-d table{width:auto;min-width:220px}.yg-d td,.yg-d th{padding:3px 14px 3px 0;text-align:left}
+@media (max-width:640px){.yg{padding:14px 14px 10px}.yg-p{height:150px;margin-left:40px}.yg-c i{left:.5px;right:.5px;border-radius:2px 2px 0 0}}
 .searching.eeoc .hero .hero-brand,.searching.eeoc .hero .tagline{display:block}
 @media (max-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hero .wrap{padding-top:34px}.task{padding:8px 6px;font-size:13px;white-space:normal}}
@@ -641,7 +663,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
-      <label>Source<select id="f-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch (PubMed, publisher, OpenAlex)</option></select></label>
+      <label>Source<select id="f-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch: all</option><option value="pubmed">Not in Retraction Watch: from PubMed</option><option value="crossref">Not in Retraction Watch: from Crossref</option></select></label>
       <label>Country (any author)<select id="f-country"><option value="">All countries</option></select></label>
       <label>Country of the first author<select id="f-facountry"><option value="">All countries</option></select></label>
       <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
@@ -655,6 +677,12 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 
   <!-- SEARCH RESULTS -->
   <section class="panel" id="p-search" role="tabpanel" aria-labelledby="t-search">
+    <figure class="yg" id="yg" hidden>
+      <div class="yg-h"><figcaption id="yg-t"></figcaption><span class="yg-b" role="group" aria-label="Choose the graph"><button type="button" data-yk="ret">Retractions</button><button type="button" data-yk="eoc" title="Editorial expressions of concern">EEoC</button></span></div>
+      <div class="yg-p"><div class="yg-g" id="yg-g" aria-hidden="true"></div><div class="yg-c" id="yg-c"></div><div class="yg-tip" id="yg-tip" hidden></div></div>
+      <p class="count yg-n" id="yg-n"></p>
+      <details class="yg-d"><summary>Show the numbers</summary><div id="yg-tab"></div></details>
+    </figure>
     <div class="active" id="active"></div>
     <div class="who" id="who"></div>
     <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
@@ -880,7 +908,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function fd(s){ if(!s) return 'date unknown'; var a=s.split('-'); return MON[+a[1]-1]+' '+(+a[2])+', '+a[0]; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function n(x){ return Number(x).toLocaleString('en-US'); }
-  function get(f){ return fetch(DATA + f).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
+  function get(f){ return fetch(DATA + f, {cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(f); return r.json(); }); }
   function norm(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/<[^>]+>/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
 
   // Record fields: 0 id,1 title,2 authors(idx),3 journal,4 publisher,5 countries,6 subjects,7 types,8 nature,9 retracted,10 published,11 doi,12 pmid,13 reasons
@@ -1010,13 +1038,13 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if ($('f-reason').value!=='') add('Reason: '+$('f-reason').options[$('f-reason').selectedIndex].text.replace(/\s*\(\d[\d,]*\)$/,''), function(){ $('f-reason').value=''; });
     if ($('f-nature').value!==String(RET)) add('Notice type: '+$('f-nature').options[$('f-nature').selectedIndex].text, function(){ $('f-nature').value=String(RET); });
     if ($('f-country').value!=='') add('Country: '+$('f-country').options[$('f-country').selectedIndex].text, function(){ $('f-country').value=''; });
-    if (!recentOnly && ($('f-from').selectedIndex>0 || $('f-to').selectedIndex>0)) add('Retracted '+$('f-from').value+' to '+$('f-to').value, function(){ $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; });
+    if (!recentOnly && ($('f-from').selectedIndex>0 || $('f-to').selectedIndex>0)) add(($('f-nature').value===String(RET) ? 'Retracted ' : 'Notice ')+($('f-from').value===$('f-to').value ? 'in '+$('f-to').value : $('f-from').value+' to '+$('f-to').value), function(){ $('f-from').selectedIndex=0; $('f-to').selectedIndex=0; });
     if (recentOnly) add('Last 30 days', function(){ recentOnly=''; $('f-from').selectedIndex=0; });
     if ($('f-rct').checked) add('Randomized trials only', function(){ $('f-rct').checked=false; });
     if ($('f-cited').checked) add('Cited by a review or guideline', function(){ $('f-cited').checked=false; });
     if ($('f-anycited').checked) add('Cited by any publication', function(){ $('f-anycited').checked=false; });
     if ($('f-sr').checked) add('Meta-analyses and systematic reviews', function(){ $('f-sr').checked=false; });
-    if ($('f-src').value) add($('f-src').value==='rw' ? 'Source: Retraction Watch' : 'Source: not in Retraction Watch', function(){ $('f-src').value=''; });
+    if ($('f-src').value) add('Source: '+SRCLAB[$('f-src').value], function(){ $('f-src').value=''; });
     if ($('f-facountry').value) add('First author: '+$('f-facountry').value, function(){ $('f-facountry').value=''; });
     return out;
   }
@@ -1033,6 +1061,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       (l.length > lim ? ' <button type="button" class="more" data-more="'+x[0]+'">+'+(l.length-lim)+' more</button>' : '');
   }
 
+  var SRCLAB = {rw:'Retraction Watch', other:'not in Retraction Watch', pubmed:'PubMed, not in Retraction Watch', crossref:'Crossref, not in Retraction Watch'};
+  var SRCURL = {rw:'retraction-watch', other:'not-retraction-watch', pubmed:'pubmed', crossref:'crossref'};
   function srcNames(b){ return [['PubMed',1],['the publisher (Crossref notice)',2],['OpenAlex',4]].filter(function(v){ return b & v[1]; }).map(function(v){ return v[0]; }).join(', '); }
   function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. '+(isEoc(x)?'Retraction Watch does not list this expression of concern':'Not in the Retraction Watch database')+', so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
   function ppLink(doi, pmid){ var q = doi || pmid; return q ? '<a href="https://pubpeer.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">PubPeer</a>' : ''; }
@@ -1352,7 +1382,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if ($('f-cited').checked) p.set('cited', '1');
       if ($('f-anycited').checked) p.set('anycited', '1');
       if ($('f-sr').checked) p.set('sr', '1');
-      if ($('f-src').value) p.set('source', $('f-src').value==='rw' ? 'retraction-watch' : 'not-retraction-watch');
+      if ($('f-src').value) p.set('source', SRCURL[$('f-src').value]);
       if ($('f-facountry').value || FCPEND) p.set('first_author_country', $('f-facountry').value || FCPEND);
     }
     if (tb !== 'search') p.set('view', VIEWNAME[tb] || tb);
@@ -1416,7 +1446,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (q.get('cited')==='1') $('f-cited').checked = true;
     if (q.get('anycited')==='1') $('f-anycited').checked = true;
     if (q.get('sr')==='1') $('f-sr').checked = true;
-    if (q.get('source')==='retraction-watch') $('f-src').value = 'rw'; else if (q.get('source')==='not-retraction-watch') $('f-src').value = 'other';
+    Object.keys(SRCURL).forEach(function(k){ if (SRCURL[k]===q.get('source')) $('f-src').value = k; });
     if (q.get('first_author_country')){ FCPEND = q.get('first_author_country'); loadFC(); }
     if ($('f-orcid').value) loadOrc();
     if (q.get('aq')) $('a-q').value = q.get('aq');
@@ -1673,13 +1703,11 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked, fac = $('f-facountry').value || FCPEND || '';
     if (fac && !FC){ loadFC(); wait.push('first-author countries'); } if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
     if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
-    view = [];
+    view = []; var YC = {}, yset = $('f-from').selectedIndex>0 || $('f-to').selectedIndex>0;
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
     for (var i=0; i<R.length; i++){
       var x = R[i];
       if (nt!=='' && x[8]!==+nt) continue;
-      if (recentOnly && x[9]<recentOnly) continue;
-      if (x[9] && (x[9]<fr || x[9]>to)) continue;
       if (sj && !subjMatch(x, sj)) continue;
       if (rs!=='' && x[13].indexOf(+rs)<0) continue;
       if (co!=='' && x[5].indexOf(+co)<0) continue;
@@ -1690,6 +1718,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (fac && FC && !faHas(x, fac)) continue;
       if (sc==='rw' && x[16]) continue;
       if (sc==='other' && !x[16]) continue;
+      if (sc==='pubmed' && !(x[16] & 1)) continue;
+      if (sc==='crossref' && !(x[16] & 2)) continue;
       if (orcSet && !orcSet[x[0]]) continue;
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
@@ -1702,6 +1732,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         if (!ok && qau.length > 1 && AUTHLOW && AUTHLOW[i]){ var al2 = AUTHLOW[i]; for (var a2=0; a2<al2.length; a2++){ if (nameMatch(al2[a2], qau)){ ok=true; break; } } }
         if (!ok) continue;
       }
+      // the graph counts every year of the search; the year filter only marks which years are listed
+      var yk = (x[9]||'').slice(0,4); YC[yk] = (YC[yk]||0) + 1;
+      if (recentOnly && x[9]<recentOnly) continue;
+      if (x[9] ? (x[9]<fr || x[9]>to) : yset) continue;
       view.push(x);
     }
     $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
@@ -1714,11 +1748,59 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
     $('who').innerHTML = who;
     renderActive();
+    yearGraph(YC, nt);
     if (!au.length) PICK = null;
     othersUpdate(au, oc);
     syncURL();
     render();
   }
+
+  // GRAPH: notices per year for the current search; a click on a year lists that year
+  var YG0 = 1990;
+  function yearGraph(yc, nt){
+    var e = nt===String(EOC), r = nt===String(RET), box = $('yg'), nowY = new Date().getFullYear();
+    var ys = Object.keys(yc).filter(Boolean).map(Number), tot = 0, early = 0;
+    ys.forEach(function(y){ tot += yc[y]; if (y < YG0) early += yc[y]; });
+    box.hidden = !tot;
+    if (!tot) return;
+    var what = e ? 'Editorial expressions of concern (EEoC)' : r ? 'Retractions' : nt==='' ? 'All notices' : M.natures[+nt]+'s';
+    var one = e ? 'expression of concern' : r ? 'retraction' : 'notice', filt = activeFilters().some(function(a){ return !/^(Notice type: |Retracted (in )?\d|Notice (in )?\d|Last 30 days)/.test(a[0]); }) || $('f-q').value.trim();
+    box.classList.toggle('e', e);
+    $('yg-t').textContent = what+' by year'+(filt ? ', this search' : '');
+    box.querySelectorAll('[data-yk]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.yk==='eoc' ? e : r)); });
+    var a = Math.max(YG0, Math.min.apply(null, ys)), z = Math.max(nowY, Math.max.apply(null, ys)); if (z-a < 14) a = z-14;
+    var mx = 1, pk = z; for (var y=a; y<=z; y++) if ((yc[y]||0) > mx || (yc[y] && mx===1 && pk===z)){ mx = yc[y]; pk = y; }
+    var st = Math.pow(10, Math.floor(Math.log(mx)/Math.LN10)); st = Math.max(1, mx/st >= 5 ? st*2 : mx/st >= 2 ? st : st/2); st = Math.ceil(st);
+    var top = Math.ceil(mx/st)*st, g = '', c = '', t = '';
+    for (var v=0; v<=top; v+=st) g += '<div style="bottom:'+(v/top*100)+'%"><span>'+n(v)+'</span></div>';
+    var f = +$('f-from').value, l = +$('f-to').value, cut = recentOnly || $('f-from').selectedIndex>0 || $('f-to').selectedIndex>0, narrow = window.innerWidth < 640;
+    for (y=a; y<=z; y++){
+      var k = yc[y]||0, h = k/top*100, lab = y%(narrow?10:5)===0 && z-y>1 || y===z;
+      c += '<button type="button" data-y="'+y+'"'+(cut && (y<f || y>l) ? ' class="off"' : '')+' aria-label="'+y+': '+n(k)+' '+(k===1 ? one : e ? 'expressions of concern' : one+'s')+'"><i style="height:'+(k ? 'max(2px,'+h+'%)' : '0')+'"></i>'+(y===pk ? '<b style="bottom:calc('+h+'% + 3px)">'+n(k)+'</b>' : '')+(lab ? '<em>'+y+'</em>' : '')+'</button>';
+      t = '<tr><td>'+y+(y===nowY?' (to date)':'')+'</td><td>'+n(k)+'</td></tr>' + t;
+    }
+    $('yg-g').innerHTML = g; $('yg-c').innerHTML = c; $('yg-tip').hidden = true;
+    $('yg-tab').innerHTML = '<table><thead><tr><th>Year of notice</th><th>Number</th></tr></thead><tbody>'+t+'</tbody></table>';
+    $('yg-n').textContent = 'By the year of the notice, not the year the paper was published. '+nowY+' is to date. Select a year to list its papers.'+(early ? ' '+n(early)+' before '+YG0+' not shown.' : '')+(yc[''] ? ' '+n(yc[''])+' without a date not shown.' : '');
+  }
+  (function(){
+    var c = $('yg-c'), tip = $('yg-tip');
+    var show = function(ev){ var b = ev.target.closest('button'); if (!b){ tip.hidden = true; return; } tip.textContent = b.getAttribute('aria-label'); tip.hidden = false; var w = c.clientWidth, m = tip.offsetWidth/2; tip.style.left = Math.min(w-m, Math.max(m-30, b.offsetLeft+b.offsetWidth/2))+'px'; };
+    c.addEventListener('mouseover', show); c.addEventListener('focusin', show);
+    c.addEventListener('mouseleave', function(){ tip.hidden = true; }); c.addEventListener('focusout', function(){ tip.hidden = true; });
+    c.addEventListener('click', function(ev){
+      var b = ev.target.closest('button'); if (!b) return;
+      var y = b.dataset.y, f = $('f-from'), l = $('f-to'), same = !recentOnly && f.value===y && l.value===y;
+      recentOnly = ''; page = 0;
+      if (same){ f.selectedIndex = 0; l.selectedIndex = 0; } else { f.value = y; l.value = y; }
+      apply();
+      var nb = c.querySelector('[data-y="'+y+'"]'); if (nb) nb.focus({preventScroll:true});
+    });
+    $('yg').querySelector('.yg-b').addEventListener('click', function(ev){
+      var b = ev.target.closest('button'); if (!b) return;
+      $('f-nature').value = String(b.dataset.yk==='eoc' ? EOC : RET); page = 0; apply();
+    });
+  })();
 
   // OTHER PAPERS BY THE SAME AUTHOR (live from OpenAlex, by ORCID only, so namesakes are left out)
   var PICK = null, OTH = {key:'', orcid:'', name:'', list:[], count:0, page:0, busy:false, err:'', seq:0};
