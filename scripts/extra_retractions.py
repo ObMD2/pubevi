@@ -19,7 +19,11 @@ publisher's Crossref notice names, and that have no expression of concern in Ret
 concern", no Kind). They are never counted as retractions. They are collected on their own weekly schedule
 (cache/extra_eoc.json), so a problem there cannot hold up the retractions.
 
-Output: the Retraction Watch CSV with two more columns, Kind and Source, plus one row per added paper, so every
+Overlap: a paper reported by several sources is one row. Source says where the row came from; for a Retraction Watch
+row, Also names the other sources (PubMed, publisher's Crossref notice) that report the same notice. A paper that
+Retraction Watch lists twice under the same notice type is merged into one row, dated by its first notice.
+
+Output: the Retraction Watch CSV with three more columns, Kind, Source and Also, plus one row per added paper, so every
 other script reads one file. Added rows get stable record ids from 9,000,001 up (cache/extra_ids.json).
 OpenAlex ids found here are added to the id caches the other scripts use (doi_to_oa.json, pmid_to_oa.json).
 
@@ -100,7 +104,7 @@ with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
     rd = csv.DictReader(f)
     header = list(rd.fieldnames)
     rw = list(rd)
-fields = [h for h in header if h] + ['Kind', 'Source']
+fields = [h for h in header if h] + ['Kind', 'Source', 'Also']
 rw_doi, rw_pmid, rw_notice, rw_title = set(), set(), set(), set()
 tnorm = lambda t: re.sub(r'[^a-z0-9]', '', (t or '').lower())[:80]
 for r in rw:
@@ -309,8 +313,9 @@ def build_eoc():
                      'pm': {'journal': (x.get('container-title') or [''])[0],
                             'authors': [' '.join(v for v in (z.get('given'), z.get('family')) if v) for z in x.get('author') or []]}
                      if x else {}})
+    seen_in = {'pm': sorted(pm), 'cr': sorted(cr), 'pm_doi': sorted({adoi(x) for x in meta.values()} - {''})}
     print('Crossref-only papers', len(left), 'left out (no title, or the record is itself a notice)', notitle, flush=True)
-    return rows
+    return rows, seen_in
 
 
 def oa_slim(w):
@@ -419,18 +424,20 @@ def build():
                             'authors': [a.get('name') for a in x.get('authors') or [] if a.get('name')],
                             'types': x.get('pubtype') or []} if x else {}})
     print('candidate papers from the other sources', len(rows), flush=True)
-    return rows, kind_by_doi
+    seen_in = {'pm': sorted(pm), 'cr': sorted(cr), 'pm_doi': sorted({ndoi(a['value']) for x in pmeta.values()
+               for a in x.get('articleids', []) if a.get('idtype') == 'doi'} - {''})}
+    return rows, kind_by_doi, seen_in
 
 
 # ---------- weekly collection, reused in between ----------
 store_p = os.path.join(CACHE, 'extra_sources.json')
 store = jload(store_p, {})
-fresh = store.get('built') and (today - datetime.date.fromisoformat(store['built'])).days < DAYS
+fresh = store.get('built') and store.get('v') == 2 and (today - datetime.date.fromisoformat(store['built'])).days < DAYS
 ok = True
 if FORCE or not fresh:
     try:
-        rows, kind_by_doi = build()
-        store = {'built': today.isoformat(), 'rows': rows, 'kind_by_doi': kind_by_doi}
+        rows, kind_by_doi, seen_in = build()
+        store = {'built': today.isoformat(), 'v': 2, 'rows': rows, 'kind_by_doi': kind_by_doi, 'seen_in': seen_in}
         jsave(store_p, store)
     except Exception as e:
         print('Could not collect the other sources:', e, '- using last week\'s list if there is one', flush=True)
@@ -442,9 +449,10 @@ kind_by_doi = store.get('kind_by_doi', {})
 eoc_p = os.path.join(CACHE, 'extra_eoc.json')
 eoc_store = jload(eoc_p, {})
 eoc_ok = True
-if FORCE or not eoc_store.get('built') or eoc_store.get('v') != 2 or (today - datetime.date.fromisoformat(eoc_store['built'])).days >= DAYS:
+if FORCE or not eoc_store.get('built') or eoc_store.get('v') != 3 or (today - datetime.date.fromisoformat(eoc_store['built'])).days >= DAYS:
     try:
-        eoc_store = {'built': today.isoformat(), 'v': 2, 'rows': build_eoc()}
+        eoc_rows, eoc_seen = build_eoc()
+        eoc_store = {'built': today.isoformat(), 'v': 3, 'rows': eoc_rows, 'seen_in': eoc_seen}
         jsave(eoc_p, eoc_store)
     except Exception as e:
         print('Could not collect expressions of concern:', e, '- using last week\'s list if there is one', flush=True)
@@ -514,6 +522,7 @@ doimap = jload(os.path.join(CACHE, 'doi_to_oa.json'), {})
 pmidmap = jload(os.path.join(CACHE, 'pmid_to_oa.json'), {})
 added, kinds, srcs = [], Counter(), Counter()
 skipped = Counter()
+by_title = {'Retraction': defaultdict(set), 'Expression of concern': defaultdict(set)}   # same paper, other DOI
 
 
 def add_row(r, key, nature, notes):
@@ -571,6 +580,7 @@ for r in rows:
     # the same paper under another form of its DOI (Retraction Watch sometimes records a different or partial DOI)
     if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rw_title:
         skipped['same title as a Retraction Watch retraction'] += 1
+        by_title['Retraction'][tnorm(r['title'])].update(r['src'])
         continue
     if r['date'] and r['date'] > today.isoformat():
         r['date'] = ''
@@ -584,6 +594,7 @@ for r in eoc_store.get('rows', []):
         continue
     if len(tnorm(r['title'])) > 30 and tnorm(r['title']) in rwe_title:
         skipped['same title as a Retraction Watch expression of concern'] += 1
+        by_title['Expression of concern'][tnorm(r['title'])].update(r['src'])
         continue
     if r['date'] > today.isoformat():
         r['date'] = ''
@@ -596,7 +607,60 @@ jsave(os.path.join(CACHE, 'extra_ids.json'), ids)
 jsave(os.path.join(CACHE, 'doi_to_oa.json'), doimap)
 jsave(os.path.join(CACHE, 'pmid_to_oa.json'), pmidmap)
 
-rwkinds = Counter()
+seen = {k: {x: set(v) for x, v in (st.get('seen_in') or {}).items()}
+        for k, st in (('Retraction', store), ('Expression of concern', eoc_store))}
+CRNAME = 'Crossref (publisher notice)'
+
+
+def also(r):
+    """The other sources that report the same notice as this Retraction Watch row."""
+    k = (r.get('RetractionNature') or '').strip()
+    if k not in seen:
+        return set()
+    z, d, p = seen[k], ndoi(r['OriginalPaperDOI']), npmid(r['OriginalPaperPubMedID'])
+    out = set(by_title[k].get(tnorm(r['Title']), ()))
+    if (p and p in z.get('pm', ())) or (d and d in z.get('pm_doi', ())):
+        out.add('PubMed')
+    if d and d in z.get('cr', ()):
+        out.add(CRNAME)
+    return out
+
+
+def iso(s):
+    try:
+        return datetime.datetime.strptime((s or '').split(' ')[0], '%m/%d/%Y').strftime('%Y-%m-%d')
+    except ValueError:
+        return '9999'
+
+
+def merge_repeats(rows):
+    """One row per paper and notice type: same type, same title, and the same DOI or PMID."""
+    first, out, n = {}, [], 0
+    for r in rows:
+        nat, t = (r.get('RetractionNature') or '').strip(), tnorm(r['Title'])
+        ks = [(nat, r['Kind'], t, v) for v in (ndoi(r['OriginalPaperDOI']), npmid(r['OriginalPaperPubMedID'])) if v and t]
+        o = next((first[k] for k in ks if k in first), None) if nat in seen else None
+        if o is None:
+            out.append(r)
+            o = r
+        else:
+            n += 1
+            srcs_ = set(filter(None, (o['Also'] + ';' + r['Also'] + ';' + o['Source'] + ';' + r['Source']).replace('; ', ';').split(';')))
+            reasons = list(dict.fromkeys(x.strip() for x in ((o['Reason'] or '') + ';' + (r['Reason'] or '')).split(';') if x.strip()))
+            if iso(r['RetractionDate']) < iso(o['RetractionDate']):
+                o.update({k: v for k, v in r.items() if k != 'Record ID' or 'Retraction Watch' not in o['Source']})
+            o['Reason'] = ';'.join(reasons) + (';' if reasons else '')
+            if 'Retraction Watch' in srcs_:
+                o['Source'], o['Also'] = 'Retraction Watch', '; '.join(sorted(srcs_ - {'Retraction Watch'}))
+            else:
+                o['Source'], o['Also'] = '; '.join(sorted(srcs_)), ''
+        for k in ks:
+            first.setdefault(k, o)
+    print('repeated records merged', n, flush=True)
+    return out
+
+
+rwkinds, allrows = Counter(), []
 with open(OUT, 'w', encoding='utf-8', newline='') as f:
     w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
     w.writeheader()
@@ -604,9 +668,10 @@ with open(OUT, 'w', encoding='utf-8', newline='') as f:
         r = dict(r)
         r['Kind'] = kind_by_doi.get(ndoi(r['OriginalPaperDOI']), 'Retracted') if (r.get('RetractionNature') or '').strip() == 'Retraction' else ''
         r['Source'] = 'Retraction Watch'
+        r['Also'] = '; '.join(sorted(also(r)))
         rwkinds[r['Kind']] += 1
-        w.writerow(r)
-    for r in added:
+        allrows.append(r)
+    for r in merge_repeats(allrows + added):
         w.writerow(r)
 print('Retraction Watch records by kind', dict(rwkinds), flush=True)
 print('left out', dict(skipped), flush=True)

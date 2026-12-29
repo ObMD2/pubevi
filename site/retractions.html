@@ -663,7 +663,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <label>Subject<select id="f-subj"><option value="">All subjects</option></select></label>
       <label>Reason<select id="f-reason"><option value="">All reasons</option></select></label>
       <label>Notice type<select id="f-nature"></select></label>
-      <label>Source<select id="f-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch: all</option><option value="pubmed">Not in Retraction Watch: from PubMed</option><option value="crossref">Not in Retraction Watch: from Crossref</option></select></label>
+      <label>Source<select id="f-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="pubmed">PubMed</option><option value="crossref">Crossref (publishers' notices)</option><option value="other">Not in Retraction Watch</option></select></label>
       <label>Country (any author)<select id="f-country"><option value="">All countries</option></select></label>
       <label>Country of the first author<select id="f-facountry"><option value="">All countries</option></select></label>
       <div class="range"><span class="rl">Retracted between</span><div class="rr"><label class="sr" for="f-from">From year</label><select id="f-from"></select><span class="dash">to</span><label class="sr" for="f-to">To year</label><select id="f-to"></select></div></div>
@@ -847,7 +847,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         <label data-tf="r">Country of the first author<select id="tr-fac"><option value="">All countries</option></select></label>
         <label class="ac" data-tf="j"><span id="tr-jl">Journal</span><input type="search" id="tr-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
         <label data-tf="r">Reason<select id="tr-reason"><option value="">All reasons</option></select></label>
-        <label data-tf="r">Source<select id="tr-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="other">Not in Retraction Watch (PubMed, publisher, OpenAlex)</option></select></label>
+        <label data-tf="r">Source<select id="tr-src"><option value="">All sources</option><option value="rw">Retraction Watch</option><option value="pubmed">PubMed</option><option value="crossref">Crossref (publishers' notices)</option><option value="other">Not in Retraction Watch</option></select></label>
         <label data-tf="c">Field of the citing paper<select id="tr-cfield"><option value="">All fields</option></select></label>
         <label data-tf="c">Type of the citing paper<select id="tr-ctype"><option value="">All types</option></select></label>
         <label data-tf="jc">Count<select id="tr-jcount"><option value="1">All papers citing a retraction</option><option value="2">Reviews and guidelines only</option><option value="3">Published after the retraction only</option></select></label>
@@ -1061,8 +1061,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       (l.length > lim ? ' <button type="button" class="more" data-more="'+x[0]+'">+'+(l.length-lim)+' more</button>' : '');
   }
 
-  var SRCLAB = {rw:'Retraction Watch', other:'not in Retraction Watch', pubmed:'PubMed, not in Retraction Watch', crossref:'Crossref, not in Retraction Watch'};
+  var SRCLAB = {rw:'Retraction Watch', other:'not in Retraction Watch', pubmed:'PubMed', crossref:'Crossref (publishers\' notices)'};
   var SRCURL = {rw:'retraction-watch', other:'not-retraction-watch', pubmed:'pubmed', crossref:'crossref'};
+  // does this source report the notice? A paper reported by several sources is one record and matches each of them
+  function inSrc(x, sc){ return !sc || (sc==='rw' ? !x[16] : sc==='other' ? !!x[16] : !!((x[16] | x[17] | 0) & (sc==='pubmed' ? 1 : 2))); }
   function srcNames(b){ return [['PubMed',1],['the publisher (Crossref notice)',2],['OpenAlex',4]].filter(function(v){ return b & v[1]; }).map(function(v){ return v[0]; }).join(', '); }
   function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. '+(isEoc(x)?'Retraction Watch does not list this expression of concern':'Not in the Retraction Watch database')+', so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
   function ppLink(doi, pmid){ var q = doi || pmid; return q ? '<a href="https://pubpeer.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">PubPeer</a>' : ''; }
@@ -1716,10 +1718,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (anyc && !CANY[x[0]]) continue;
       if (srOnly && !isSR(x)) continue;
       if (fac && FC && !faHas(x, fac)) continue;
-      if (sc==='rw' && x[16]) continue;
-      if (sc==='other' && !x[16]) continue;
-      if (sc==='pubmed' && !(x[16] & 1)) continue;
-      if (sc==='crossref' && !(x[16] & 2)) continue;
+      if (!inSrc(x, sc)) continue;
       if (orcSet && !orcSet[x[0]]) continue;
       if (jset && !jset[x[3]]) continue;
       if (au.length){ var al = AUTHLOW[i], hit = false; for (var a=0; a<al.length; a++){ if (nameMatch(al[a], au)){ hit=true; break; } } if (!hit) continue; }
@@ -1980,7 +1979,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
       '<dt>Published</dt><dd>'+(x[10]?fd(x[10]):'Not recorded')+'</dd>'+
       '<dt>'+esc(M.natures[x[8]])+' date</dt><dd>'+(x[9]?fd(x[9]):'Not recorded')+'</dd>'+
-      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+(isEoc(x) ? '. Retraction Watch does not list this expression of concern.' : '. This paper is not in the Retraction Watch database.') : 'Retraction Watch database')+'</dd>'+
+      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+(isEoc(x) ? '. Retraction Watch does not list this expression of concern.' : '. This paper is not in the Retraction Watch database.') : 'Retraction Watch database'+(x[17] ? ', '+esc(srcNames(x[17])) : ''))+'</dd>'+
       '<dt>Reasons recorded by Retraction Watch</dt><dd>'+(x[16] && !x[13].length ? 'Not recorded: Retraction Watch has not listed this '+(isEoc(x)?'expression of concern':'paper')+'. Read the publisher\'s notice.' : esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded'))+'</dd>'+
       '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
       '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
@@ -2840,7 +2839,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (sj && !subjMatch(x, sj)) return false;
     var co = $('tr-country').value; if (co !== '' && x[5].indexOf(+co) < 0) return false;
     var rs = $('tr-reason').value; if (rs !== '' && x[13].indexOf(+rs) < 0) return false;
-    var sc = $('tr-src').value; if (sc==='rw' && x[16]) return false; if (sc==='other' && !x[16]) return false;
+    if (!inSrc(x, $('tr-src').value)) return false;
     if ($('tr-rct').checked && !RCT[x[0]]) return false;
     if ($('tr-sr').checked && !isSR(x)) return false;
     if ($('tr-cited').checked && !CITEDBY[x[0]]) return false;
@@ -2855,7 +2854,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (sp) q.set('subject', sp);
     if ($('tr-country').value) q.set('country', M.countries[+$('tr-country').value]);
     if ($('tr-reason').value) q.set('reason', M.reasons[+$('tr-reason').value]);
-    if ($('tr-src').value) q.set('source', $('tr-src').value==='rw' ? 'retraction-watch' : 'not-retraction-watch');
+    if ($('tr-src').value) q.set('source', SRCURL[$('tr-src').value]);
     if ($('tr-fac').value) q.set('first_author_country', $('tr-fac').value);
     if (trJ()) q.set('journal', trJ());
     if ($('tr-rct').checked) q.set('randomized_trials_only', '1');

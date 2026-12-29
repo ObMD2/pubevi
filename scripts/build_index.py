@@ -32,6 +32,9 @@ def nature(r):
 def srcbits(s):
     s = (s or '').lower()
     if not s or 'retraction watch' in s: return 0
+    return bits(s)
+def bits(s):
+    s = (s or '').lower()
     return (1 if 'pubmed' in s else 0) | (2 if 'crossref' in s else 0) | (4 if 'openalex' in s else 0)
 
 def doi(s):
@@ -69,6 +72,7 @@ for r in rows:
         0,  # place kept for the page (it stores each row's position here)
         0,  # place kept for the page (it stores the reason group here)
         srcbits(r.get('Source')),  # 0 = Retraction Watch; otherwise 1 PubMed, 2 Crossref publisher notice, 4 OpenAlex
+        bits(r.get('Also')),  # for Retraction Watch records: the other sources that report the same notice
     ]
     idx.append(rec)
     detail[rid] = {
@@ -84,7 +88,7 @@ idx.sort(key=lambda x: x[9], reverse=True)
 
 def inv(t): return [k for k, _ in sorted(t.items(), key=lambda kv: kv[1])]
 meta = {
-    'fields': ['id','title','authors','journal','publisher','countries','subjects','types','nature','retracted','published','doi','pmid','reasons','(page use)','(page use)','source'],
+    'fields': ['id','title','authors','journal','publisher','countries','subjects','types','nature','retracted','published','doi','pmid','reasons','(page use)','(page use)','source','also reported by'],
     'source_bits': {'PubMed': 1, 'Crossref (publisher notice)': 2, 'OpenAlex': 4},
     'subjects': inv(subjects), 'reasons': inv(reasons), 'natures': inv(natures),
     'types': inv(types), 'countries': inv(countries),
