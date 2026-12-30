@@ -223,7 +223,7 @@ def cite_batch(ws, flt=TITLE_FILTER):
     return ws, out
 
 
-with ThreadPoolExecutor(6) as ex:
+with ThreadPoolExecutor(3) as ex:   # title searches are throttled sooner than lists
     for n, (ws, out) in enumerate(ex.map(cite_batch, batches)):
         if out is None:
             continue

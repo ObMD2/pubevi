@@ -144,13 +144,14 @@ def is_retraction(r):
     return (r.get('RetractionNature') or '').strip() == 'Retraction' and (r.get('Kind') or '').strip() not in ('Withdrawn', 'Removed')
 
 
-ws, nret = set(), 0
+ws, nret, seen_doi = set(), 0, set()   # records that share a DOI are one publication
 with open(SRC, encoding='utf-8', errors='replace', newline='') as f:
     for r in csv.DictReader(f):
         if not is_retraction(r):
             continue
-        nret += 1
         d = (r['OriginalPaperDOI'] or '').strip().lower()
+        nret += not (d.startswith('10.') and d in seen_doi)
+        seen_doi.add(d)
         pm = (r['OriginalPaperPubMedID'] or '').strip()
         w = doimap.get(d) if d.startswith('10.') else None
         w = w or (pmidmap.get(pm) if pm not in ('', '0') else None)

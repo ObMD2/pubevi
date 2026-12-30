@@ -294,6 +294,7 @@ marked = {r[0]: set(r[9]) for r in contam.get('rows', []) if len(r) > 9 and r[9]
 rct_rids = set(contam.get('rct', []))
 rid_date = {r['rid']: r['rdate'] for r in recs}
 rid_S = {r['rid'] for r in recs if r['S']}
+rid_pub = {r['rid']: (r['eoc'], r['doi']) if r['doi'] else r['rid'] for r in recs}
 # a citing paper is itself retracted when OpenAlex says so, or when the Retraction Watch database lists it as retracted
 # (by OpenAlex id, DOI or PMID); OpenAlex's own flag is missing for many retracted papers
 ret_doi = {r['doi'] for r in recs if not r['eoc'] and r['doi']}
@@ -467,7 +468,8 @@ meta = {'built': today.isoformat(), 'total': len(rows),
         'subject_fields': fields, 'types': types, 'files': files,
         'facet': facet,  # "year,field,type,flags" -> count
         'progress': {'searched': sum(1 for w in allw if w in done), 'of': len(allw)},
-        'retracted_cited': len({rid for r in rows for rid in r[8]})}
+        # records that share a DOI are one publication
+        'retracted_cited': len({rid_pub[rid] for r in rows for rid in r[8]})}
 jsave(os.path.join(OUT, 'meta.json'), meta)
 # retracted record id -> number of papers citing it, for the "Cited by any publication" check on the search tab
 cited = {}

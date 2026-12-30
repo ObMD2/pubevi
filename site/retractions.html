@@ -516,6 +516,8 @@ body.nums .numshead h1{margin:0;font-size:clamp(30px,4vw,42px)}
 body.nums .numshead .sub{color:var(--muted);margin:8px 0 0;font-size:16px}
 body.nums .numsback{display:block;margin:0 0 48px;font-size:14.5px}
 
+small.incl{color:var(--ink)}
+.memlist{padding-left:28px;font-size:14px}.memlist li{margin:0 0 8px}.memlist small{display:block;color:var(--muted)}.memlist li.on{font-weight:600}
 /* trends pages (pubevi.com/trends and /trends/<name>) */
 body.trn .hero,body.trn .tabs,body.trn .panel:not(#p-trends),body.trn #searchbox,body.trn #one,body.trn .scope,body.trn .active{display:none!important}
 body.trn #p-trends{display:block!important;padding-top:36px;padding-bottom:48px}
@@ -814,6 +816,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <h2 class="trgh">Retraction rates</h2>
       <div class="trgrid">
         <a class="trcard" href="trends/retraction-rate-by-country"><b>Retraction rate by country</b><span>Retractions per 10,000 publications whose first author is in the country</span></a>
+        <a class="trcard" href="trends/top-countries-by-retraction-percentage"><b>Top 20 countries: % of publications retracted</b><span>Number of retractions divided by number of publications</span></a>
         <a class="trcard" href="trends/retraction-rate-by-specialty"><b>Retraction rate by specialty</b><span>Retractions per 10,000 publications in the specialty</span></a>
       </div>
       <h2 class="trgh">Papers citing retractions</h2>
@@ -854,6 +857,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         <label data-tf="jc">Count<select id="tr-jcount"><option value="1">All papers citing a retraction</option><option value="2">Reviews and guidelines only</option><option value="3">Published after the retraction only</option></select></label>
         <label id="tr-field-l" data-tf="f">Field<select id="tr-field"><option value="">All fields</option></select></label>
         <label data-tf="min">Minimum publications<select id="tr-min"><option value="">Any</option><option value="50000">50,000</option><option value="100000">100,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option></select></label>
+        <label data-tf="rank">Show the 20 countries with<select id="tr-rank"><option value="percent">The highest % of publications retracted</option><option value="retractions">The most retractions</option><option value="publications">The most publications</option></select></label>
         <label id="tr-by-l" data-tf="by">Count by<select id="tr-by"><option value="r">Year of retraction</option><option value="p">Year of publication</option></select></label>
         <div class="range" data-tf="y"><span class="rl" id="tr-yl">Years</span><div class="rr"><label class="sr" for="tr-y0">From year</label><select id="tr-y0"><option value="">Earliest</option></select><span class="dash">to</span><label class="sr" for="tr-y1">To year</label><select id="tr-y1"><option value="">Latest</option></select></div></div>
         <label class="chk" data-tf="r"><input type="checkbox" id="tr-rct"> Randomized trials only</label>
@@ -949,14 +953,43 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function flabel(b){ var open = !$(b.dataset.ftoggle).hidden, nf = FNUM[b.dataset.ftoggle.charAt(0)] || 0; b.textContent = (open ? 'Hide' : 'Show')+' advanced search'+(nf ? ' ('+nf+' in use)' : ''); b.setAttribute('aria-expanded', String(open)); }
   function scopeShow(id){ var el = $(id); el.hidden = !SSET; el.innerHTML = SSET ? scopeHTML() : ''; }
   function refsFor(c, nt, why){
-    return c[7].map(function(id){ return BYID[id]; }).filter(function(x){
-      if (!x || !inNotice(x, nt)) return false;
+    return pubsOf(c[7]).filter(function(x){
+      if (!inNotice(x, nt)) return false;
       var g = rgroup(x);
       return why==='all' ? true : why ? g===why : g!=='S';
     });
   }
   function counted(c){ return c[6]!=='RV' && refsFor(c, '', '').length > 0; }
   function isEoc(x){ return x[8]===EOC; }
+  // PUBLICATIONS: records of the same notice type that share a DOI are one publication (for example the abstracts of a
+  // conference supplement, which Retraction Watch lists one by one). R keeps every record; P has one entry per publication,
+  // and everything PubEvi counts or lists uses P. A merged entry has the id of its earliest record, every country, subject,
+  // type and reason of its records, and the records themselves in .mem. scripts/build_index.py applies the same rule.
+  var P = [], HIT = {}, HITN = {};
+  function buildPubs(){
+    var g = {}, ks = [];
+    R.forEach(function(x){ var k = x[11] ? x[8]+'|'+x[11] : 'r'+x[0]; if (!g[k]){ g[k] = []; ks.push(k); } g[k].push(x); });
+    P = ks.map(function(k){
+      var l = g[k]; if (l.length < 2) return l[0];
+      l = l.slice().sort(function(a, b){ return (a[9]||'9') < (b[9]||'9') ? -1 : (a[9]||'9') > (b[9]||'9') ? 1 : a[0]-b[0]; });
+      var p = l[0].slice(), uni = function(c){ var o = []; l.forEach(function(x){ x[c].forEach(function(v){ if (o.indexOf(v) < 0) o.push(v); }); }); return o; };
+      p.mem = l; p[15] = 0;
+      [5, 6, 7, 13].forEach(function(c){ p[c] = uni(c); });
+      p.same = l.every(function(x){ return norm(x[1])===norm(l[0][1]); });
+      if (!p.same) p[1] = n(l.length)+' abstracts or items under one DOI, including: '+l[0][1];
+      var pm = {}; l.forEach(function(x){ if (x[12]) pm[x[12]] = (pm[x[12]]||0) + 1; });
+      p[12] = Object.keys(pm).sort(function(a, b){ return pm[b]-pm[a]; })[0] || '';
+      var all = l.reduce(function(b, x){ return b | x[16] | x[17]; }, 0), rw = l.some(function(x){ return !x[16]; });
+      p[16] = rw ? 0 : all; p[17] = rw ? all : 0;
+      l.forEach(function(x){ BYID[x[0]] = p; });
+      return p;
+    });
+    P.sort(function(a, b){ return a[9] < b[9] ? 1 : a[9] > b[9] ? -1 : 0; });
+  }
+  function mem(x){ return x.mem || [x]; }
+  function anyRec(x, test){ return x.mem ? x.mem.some(test) : test(x); }
+  function pubsOf(ids){ var seen = {}, o = []; ids.forEach(function(id){ var x = BYID[id]; if (x && !seen[x[0]]){ seen[x[0]] = 1; o.push(x); } }); return o; }
+  function incl(x){ return 'Includes '+n(x.mem.length)+(x.same ? ' notices' : ' abstracts or items'); }
 
   Promise.all([get('index.json'), get('contam.json').catch(function(){ return {rows:[], rct:[], built:''}; })])
   .then(function(r){
@@ -964,14 +997,21 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     RET = M.natures.indexOf('Retraction'); EOC = M.natures.indexOf('Expression of concern'); WDR = M.natures.indexOf('Withdrawal'); RMV = M.natures.indexOf('Removal');
     R.forEach(function(x, i){
       BYID[x[0]] = x; x[14] = i;
-      if (x[11]) BYDOI[x[11]] = (BYDOI[x[11]]||[]).concat([x]);
-      if (x[12]) BYPMID[x[12]] = (BYPMID[x[12]]||[]).concat([x]);
       HAY[i] = (x[1]+' '+M.journals[x[3]]+' '+x[11]+' '+x[12]).toLowerCase();
+    });
+    buildPubs();
+    P.forEach(function(p){
+      if (p[11]) BYDOI[p[11]] = (BYDOI[p[11]]||[]).concat([p]);
+      mem(p).forEach(function(x){ var o = x[12] && (BYPMID[x[12]]||[]); if (o && o.indexOf(p) < 0) BYPMID[x[12]] = o.concat([p]); });
     });
     C.rct.forEach(function(id){ RCT[id]=1; });
     if (C.sr) C.sr.forEach(function(id){ SRSET[id]=1; });
     else R.forEach(function(x){ if (x[7].some(function(k){ return M.types[k]==='Meta-Analysis'; }) || /meta-?analy|systematic review/i.test(x[1])) SRSET[x[0]]=1; });
     C.rows.forEach(function(c){ CW[c[0]]=c; c[7].forEach(function(id){ (CITEDBY[id]=CITEDBY[id]||[]).push(c); }); });
+    P.forEach(function(p){ if (!p.mem) return;
+      if (p.mem.some(function(x){ return RCT[x[0]]; })) RCT[p[0]] = 1;
+      if (p.mem.some(function(x){ return SRSET[x[0]]; })) SRSET[p[0]] = 1;
+      var cs = []; p.mem.forEach(function(x){ (CITEDBY[x[0]]||[]).forEach(function(c){ if (cs.indexOf(c) < 0) cs.push(c); }); }); if (cs.length) CITEDBY[p[0]] = cs; });
     init(); loadJab(); loadCany(); loadFC();
     get('authors.json').then(function(a){ AUTHRAW = a; AUTHLIST = a.map(function(s){ return String(s||'').split(';').map(function(x){ return x.trim(); }).filter(Boolean); }); AUTHLOW = AUTHLIST.map(function(l){ return l.map(function(x){ return ntok(x); }); });
       // let the main search box find author names too, with or without accents (Grünebaum or Grunebaum)
@@ -984,13 +1024,14 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   var FC = null, FCLOAD = false, FCPEND = null, FCMISS = false;
   function loadFC(){ if (FC || FCLOAD) return; FCLOAD = true;
     get('firstcountry.json').then(function(d){ FC = d; FC.ix = {}; d.countries.forEach(function(c, i){ FC.ix[c] = i; });
-      var cnt = {}; Object.keys(d.r).forEach(function(rid){ var v = d.r[rid]; (typeof v === 'number' ? [v] : v).forEach(function(i){ cnt[i] = (cnt[i]||0) + 1; }); });
+      var cnt = {}; P.forEach(function(x){ faIdx(x).forEach(function(i){ cnt[i] = (cnt[i]||0) + 1; }); });
       d.countries.map(function(c, i){ return [c, i]; }).sort(function(a, b){ return a[0] < b[0] ? -1 : 1; }).forEach(function(c){ $('f-facountry').insertAdjacentHTML('beforeend', '<option value="'+esc(c[0])+'">'+esc(c[0])+' ('+n(cnt[c[1]]||0)+')</option>'); });
       if (FCPEND){ $('f-facountry').value = FCPEND; FCPEND = null; }
       apply(); if ($('t-trends').getAttribute('aria-selected')==='true') trends(); })
     .catch(function(){ FC = {countries:[], r:{}, ix:{}}; FCMISS = true; apply(); if ($('t-trends').getAttribute('aria-selected')==='true') trends(); }); }
-  function faHas(x, name){ var i = FC && FC.ix[name]; if (i === undefined || i === null) return false; var v = FC.r[x[0]]; return v === i || (Array.isArray(v) && v.indexOf(i) >= 0); }
-  function faNames(x){ var v = FC && FC.r[x[0]]; if (v === undefined) return []; return (typeof v === 'number' ? [v] : v).map(function(i){ return FC.countries[i]; }); }
+  function faIdx(x){ var o = []; mem(x).forEach(function(y){ var v = FC && FC.r[y[0]]; if (v === undefined || v === null) return; (typeof v === 'number' ? [v] : v).forEach(function(i){ if (o.indexOf(i) < 0) o.push(i); }); }); return o; }
+  function faHas(x, name){ var i = FC && FC.ix[name]; return i !== undefined && i !== null && faIdx(x).indexOf(i) >= 0; }
+  function faNames(x){ return faIdx(x).map(function(i){ return FC.countries[i]; }); }
   // journal abbreviations (NLM, as in PubMed); full name on hover. Loaded after the page appears.
   var JAB = {};
   function jab(name){ var a = JAB[name]; return a ? '<span title="'+esc(name)+'">'+esc(a)+'</span>' : esc(name); }
@@ -1055,6 +1096,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     $('active').innerHTML = ACTIVE.length ? '<span class="lab">Filters:</span>'+ACTIVE.map(function(f, i){ return '<span class="fchip">'+esc(f[0])+'<button type="button" data-rm="'+i+'" aria-label="Remove filter '+esc(f[0])+'">×</button></span>'; }).join('')+(ACTIVE.length>1?'<button type="button" class="linkbtn" data-rm="all">Clear all filters</button>':'') : '';
   }
   function authCell(x){
+    if (x.mem) x = HIT[x[0]] || x.mem[0];   // the authors of the abstract or item shown in the list
     if (!AUTHLIST) return '<span class="count">Loading…</span>';
     var l = AUTHLIST[x[14]], lim = MOREOPEN[x[0]] ? l.length : 3;
     if (!l.length) return '<span class="count">Not recorded</span>';
@@ -1098,7 +1140,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 
   function init(){
     $('loadbar').remove();
-    var ret = R.filter(function(x){ return x[8]===RET; });
+    var ret = P.filter(function(x){ return x[8]===RET; });
     var latest = ret.reduce(function(m,x){ return x[9]>m?x[9]:m; }, '');
     var d30 = new Date(Date.now()-30*864e5).toISOString().slice(0,10);
     var recent = ret.filter(function(x){ return x[9]>=d30; }).length;
@@ -1111,8 +1153,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       stat(ret.length, 'retracted papers in every field', 'all') +
       stat(recent, 'retractions in the last 30 days', 'recent') +
       (ret.some(function(x){ return x[16]; }) ? stat(ret.filter(function(x){ return x[16]; }).length, 'of the retracted papers are not in the Retraction Watch database (reported by PubMed or by the publisher in a Crossref notice)', 'other') : '') +
-      (WDR >= 0 ? stat(R.filter(function(x){ return x[8]===WDR; }).length, 'withdrawn papers, listed separately and not counted as retractions (mostly articles taken down before final publication)', 'withdrawn') : '') +
-      (RMV >= 0 ? stat(R.filter(function(x){ return x[8]===RMV; }).length, 'removed papers, listed separately and not counted as retractions (text taken down, usually for legal reasons)', 'removed') : '') +
+      (WDR >= 0 ? stat(P.filter(function(x){ return x[8]===WDR; }).length, 'withdrawn papers, listed separately and not counted as retractions (mostly articles taken down before final publication)', 'withdrawn') : '') +
+      (RMV >= 0 ? stat(P.filter(function(x){ return x[8]===RMV; }).length, 'removed papers, listed separately and not counted as retractions (text taken down, usually for legal reasons)', 'removed') : '') +
       '<li class="stat"><span class="n">CSV</span><span class="l">the full list of retracted papers, plus withdrawn and removed papers marked as such (DOI, PMID, title, journal, dates, reasons), to check reference lists against</span><a class="btn small" href="data/pubevi-retracted.csv" download>Download</a></li>' +
       stat(ret.filter(isSR).length, 'meta-analyses and systematic reviews retracted overall', 'sr') +
       '<li class="stat"><span class="n">'+SPEC.length+'</span><span class="l">medical specialties: retractions as a % of each specialty\'s publications</span><button type="button" data-go="spec">Show</button></li>' +
@@ -1163,10 +1205,10 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     fillSubjects($('f-subj')); fillSubjects($('g-subj')); fillSubjects($('tr-subj')); fillSubjects($('a-rsubj'));
     var rc = {}; ret.forEach(function(x){ x[13].forEach(function(k){ rc[k]=(rc[k]||0)+1; }); });
     Object.keys(rc).sort(function(a,b){ return M.reasons[a]<M.reasons[b]?-1:1; }).forEach(function(k){ $('f-reason').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(M.reasons[k])+' ('+n(rc[k])+')</option>'); });
-    var jc0 = {}; R.forEach(function(x){ if (x[8]===RET) jc0[x[3]] = (jc0[x[3]]||0) + 1; });
+    var jc0 = {}; P.forEach(function(x){ if (x[8]===RET) jc0[x[3]] = (jc0[x[3]]||0) + 1; });
     var jm = {}; Object.keys(jc0).forEach(function(k){ if (M.journals[k]) jm[M.journals[k]] = (jm[M.journals[k]]||0) + jc0[k]; });
     JLIST = jmerge(jm);
-    var gj = {}; C.rows.forEach(function(c){ if (c[5]) gj[c[5]] = (gj[c[5]]||0) + 1; c[7].forEach(function(id){ var x = BYID[id]; if (x){ var nm = M.journals[x[3]]; if (nm) gj[nm] = (gj[nm]||0) + 1; } }); });
+    var gj = {}; C.rows.forEach(function(c){ if (c[5]) gj[c[5]] = (gj[c[5]]||0) + 1; pubsOf(c[7]).forEach(function(x){ var nm = M.journals[x[3]]; if (nm) gj[nm] = (gj[nm]||0) + 1; }); });
     GJLIST = jmerge(gj);
     attachSuggest($('f-journal'), function(){ return JLIST; }, 'retractions');
     attachSuggest($('g-journal'), function(){ return GJLIST; }, 'listings');
@@ -1279,7 +1321,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (tsj){ if (/^group:/i.test(tsj)) $('tr-subj').value = 'g:'+tsj.slice(6).toUpperCase(); else { var tsi = M.subjects.findIndex(function(s){ return subjLabel(s).toLowerCase()===tsj.toLowerCase(); }); if (tsi>=0) $('tr-subj').value = String(tsi); } }
       if (q.get('by')==='published') $('tr-by').value = 'p';
       if (q.get('journal')) $('tr-journal').value = q.get('journal');
-      ['tr-src','tr-jcount','tr-min'].forEach(function(id){ Object.keys(TRURLK).forEach(function(k){ if (TRURLK[k]===id && q.get(k)) $(id).value = q.get(k); }); });
+      ['tr-src','tr-jcount','tr-min','tr-rank'].forEach(function(id){ Object.keys(TRURLK).forEach(function(k){ if (TRURLK[k]===id && q.get(k)) $(id).value = q.get(k); }); });
       Object.keys(TRCHK).forEach(function(k){ if (q.get(k)==='1') $(TRCHK[k]).checked = true; });
       if (q.get('field')) TRFIELD = q.get('field');
       tab('t-trends');
@@ -1473,19 +1515,19 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function peopleList(au){
     if (!ORC && !ORCLOADING) loadOrc();
     var people = {}, order = [];
-    view.forEach(function(x){
+    view.forEach(function(p){ var once = {}; mem(p).forEach(function(x){
       var l = AUTHLIST[x[14]], lw = AUTHLOW[x[14]];
       for (var a=0; a<l.length; a++){
         if (!nameMatch(lw[a], au)) continue;
         var key = l[a];
         if (!people[key]){ people[key] = {n:0, orc:{}}; order.push(key); }
-        people[key].n++;
+        if (!once[key]){ once[key] = 1; people[key].n++; }
         if (ORC && ORC[x[0]]){
           var last = lw[a][lw[a].length-1], first = lw[a][0].charAt(0);
           ORC[x[0]].forEach(function(p){ if (!p[1]) return; var t = ntok(p[0]); if (t.length && t[t.length-1]===last && t[0].charAt(0)===first) people[key].orc[p[1]] = (people[key].orc[p[1]]||0) + 1; });
         }
       }
-    });
+    }); });
     order.sort(function(a,b){ return people[b].n - people[a].n || (a<b?-1:1); });
     var typed = $('f-author').value.trim(), exact = order.length===1 && order[0].toLowerCase()===typed.toLowerCase();
     var h = '<b>Author: '+esc(typed)+'</b>';
@@ -1606,7 +1648,8 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     }
     return false;
   }
-  function qIsAdvanced(s){ return /\[[a-z ]+\]|\b(AND|OR|NOT)\b|[()"]/.test(s); }
+  // a DOI on its own is not a search formula, even when it contains parentheses, such as 10.1016/s1873-9946(10)00006-1
+  function qIsAdvanced(s){ return !/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/[^\s\[\]"]+$/i.test(s) && /\[[a-z ]+\]|\b(AND|OR|NOT)\b|[()"]/.test(s); }
   function qParse(s){
     if (QCACHE.s === s) return QCACHE.q;
     var toks = [], re = /\s*(\(|\)|"[^"]*"(?:\[[^\]]*\])?|[^\s()"]+(?:\[[^\]]*\])?)/g, m;
@@ -1706,8 +1749,9 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     var srOnly = $('f-sr').checked, anyc = $('f-anycited').checked, fac = $('f-facountry').value || FCPEND || '';
     if (fac && !FC){ loadFC(); wait.push('first-author countries'); } if (anyc && !CANY){ loadCany(); wait.push('the list of citing papers'); }
     if (jq){ var ns = journalSet(JLIST, jq) || {}; jset = {}; M.journals.forEach(function(j, k){ if (ns[jnorm(j)]) jset[k] = 1; }); }
-    view = []; var YC = {}, yset = $('f-from').selectedIndex>0 || $('f-to').selectedIndex>0;
+    view = []; HIT = {}; HITN = {}; var YC = {}, textQ = !!(qs.length || QP || au.length || ins.length || oc), yset = $('f-from').selectedIndex>0 || $('f-to').selectedIndex>0;
     if (wait.length){ $('count').textContent = 'Waiting for '+wait.join(' and ')+'…'; $('rows').innerHTML=''; $('pager').innerHTML=''; $('who').innerHTML=''; return; }
+    var resort = false;
     for (var i=0; i<R.length; i++){
       var x = R[i];
       if (nt!=='' && x[8]!==+nt) continue;
@@ -1732,17 +1776,25 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         if (!ok && qau.length > 1 && AUTHLOW && AUTHLOW[i]){ var al2 = AUTHLOW[i]; for (var a2=0; a2<al2.length; a2++){ if (nameMatch(al2[a2], qau)){ ok=true; break; } } }
         if (!ok) continue;
       }
+      // a record that shares its DOI with others: the publication is counted and listed once, with the first record found
+      if (BYID[x[0]].mem){
+        x = BYID[x[0]];
+        if (textQ) HITN[x[0]] = (HITN[x[0]]||0) + 1;
+        if (HIT[x[0]]) continue;
+        HIT[x[0]] = textQ ? R[i] : x.mem[0]; resort = true;
+      }
       // the graph counts every year of the search; the year filter only marks which years are listed
       var yk = (x[9]||'').slice(0,4); YC[yk] = (YC[yk]||0) + 1;
       if (recentOnly && x[9]<recentOnly) continue;
       if (x[9] ? (x[9]<fr || x[9]>to) : yset) continue;
       view.push(x);
     }
+    if (resort) view.sort(function(a, b){ return a[9] < b[9] ? 1 : a[9] > b[9] ? -1 : 0; });
     $('quick').querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===sj); });
-    if (document.body.classList.contains('searching')){ SSET = {}; view.forEach(function(x){ SSET[x[0]] = 1; }); SN = view.length; SLABEL = qraw || activeFilters().map(function(a){ return a[0]; }).join(', '); } else SSET = null;
+    if (document.body.classList.contains('searching')){ SSET = {}; view.forEach(function(x){ mem(x).forEach(function(y){ SSET[y[0]] = 1; }); }); SN = view.length; SLABEL = qraw || activeFilters().map(function(a){ return a[0]; }).join(', '); } else SSET = null;
     if ($('t-cite').getAttribute('aria-selected')==='true') gapply();
     if ($('t-all').getAttribute('aria-selected')==='true' && AM) aapply();
-    $('count').textContent = (fac && FCMISS ? 'Country of the first author is not available yet; it starts working after the next data update. ' : '')+(QP && QP.err ? QP.err+' ' : '')+n(view.length)+' record'+(view.length===1?'':'s')+' shown, '+(nt===String(RET) ? 'newest retraction first' : 'newest notice first')+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
+    $('count').textContent = (fac && FCMISS ? 'Country of the first author is not available yet; it starts working after the next data update. ' : '')+(QP && QP.err ? QP.err+' ' : '')+n(view.length)+' publication'+(view.length===1?'':'s')+' shown, '+(nt===String(RET) ? 'newest retraction first' : 'newest notice first')+(anyc && CANYMISS ? '. "Cited by any publication" is not available yet; it starts working after the next data update.' : anyc && !CANYDONE ? ' (the list of citing papers is still being built, so some cited papers are not yet marked)' : '');
     var who = '';
     if (au.length) who = peopleList(au);
     if (oc) who = '<b>ORCID: <a href="https://orcid.org/'+oc+'" target="_blank" rel="noopener">'+oc+'</a></b><span class="count" style="margin:0">ORCID links come from OpenAlex and cover papers OpenAlex could match to that ORCID.</span>';
@@ -1910,8 +1962,9 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if (nany && nany < nrev) nany = 0;   // the list of all citing papers is not complete for this paper yet
     if (nany) cit = '<button type="button" class="pill p-eoc" data-citers="'+x[0]+'" title="See the papers citing it'+(nrev?' (including '+nrev+' review'+(nrev>1?'s':'')+' or guideline'+(nrev>1?'s':'')+')':'')+'" style="border:0;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em">Cited by '+n(nany)+' paper'+(nany>1?'s':'')+'</button>';
     else if (nrev) cit = '<span class="pill p-eoc">Cited by '+nrev+' review'+(nrev>1?'s':'')+'</span>';
+    var tt = x.mem && !x.same ? (HIT[x[0]]||x.mem[0])[1] : x[1], hn = x.mem && HITN[x[0]] && HITN[x[0]] < x.mem.length ? '; '+n(HITN[x[0]])+' match'+(HITN[x[0]]===1?'es':'')+' this search' : '';
     var extra = srcPill(x) + (RCT[x[0]]?'<span class="pill p-k">Randomized trial</span>':'') + cit;
-    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8])+sincePill(x):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(x[1])+'">'+esc(x[1])+'</span><small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+(x[16] && !x[13].length ? '<span class="count">Not recorded (not in Retraction Watch)</span>' : esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):''))+'</span></td></tr>';
+    return '<tr tabindex="0" data-id="'+x[0]+'"><td class="nowrap">'+(x[9]?fd(x[9]):'')+(x[8]!==RET||extra?'<div class="dpills">'+(x[8]!==RET?naturePill(x[8])+sincePill(x):'')+extra+'</div>':'')+'</td><td class="ttl"><span class="t2" title="'+esc(tt)+'">'+esc(tt)+'</span>'+(x.mem?'<small class="incl"><b>'+incl(x)+'</b>'+hn+'</small>':'')+'<small>'+jab(M.journals[x[3]])+(x[10]?' · '+x[10].slice(0,4):'')+'</small>'+id1(x[11], x[12])+''+'</td><td class="auth">'+authCell(x)+'</td><td class="hide-m sm">'+esc(subj.slice(0,2).join('; '))+(subj.length>2?' +'+(subj.length-2):'')+'</td><td class="hide-m sm"><span class="t2" title="'+esc(x[13].map(function(k){ return M.reasons[k]; }).join('; '))+'">'+(x[16] && !x[13].length ? '<span class="count">Not recorded (not in Retraction Watch)</span>' : esc(x[13].slice(0,3).map(function(k){ return M.reasons[k]; }).join('; '))+(x[13].length>3?' +'+(x[13].length-3):''))+'</span></td></tr>';
   }
   function render(){
     var pages=Math.max(1,Math.ceil(view.length/PER)); page=Math.min(page,pages-1);
@@ -1972,9 +2025,11 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
   function open(x){
     if (!x) return;
-    $('dlg-title').textContent = x[1];
+    var many = x.mem && !x.same;   // different abstracts or items under one DOI
+    $('dlg-title').textContent = many ? n(x.mem.length)+' abstracts or items published under one DOI' : x[1];
     $('dlg-co').textContent = M.journals[x[3]] + (M.publishers[x[4]] ? ' · '+M.publishers[x[4]] : '');
     var h = '<div>'+naturePill(x[8])+sincePill(x)+srcPill(x)+(RCT[x[0]]?'<span class="pill p-k">Randomized trial (PubMed)</span>':'')+'</div>';
+    if (x.mem) h += '<p class="note"><b>'+incl(x)+'.</b> '+(many ? 'They share one DOI, so PubEvi counts them as one publication. Every title is listed <a href="#dlg-mem">below</a>.' : 'The notices are for one paper, so PubEvi counts it once, dated by the earliest: '+x.mem.map(function(y){ return y[9] ? fd(y[9]) : 'date not recorded'; }).join('; ')+'.')+'</p>';
     h += '<dl class="kv">'+
       '<dt>Authors</dt><dd id="dlg-auth" class="auth" style="max-width:none">'+authCellAll(x)+'</dd>'+
       '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
@@ -1985,11 +2040,12 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
       '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
       '<dt>Country</dt><dd>'+esc(x[5].map(function(s){ return M.countries[s]; }).join('; '))+'</dd>'+
-      '<dt>Institutions</dt><dd id="dlg-inst">Loading…</dd>'+
+      (many ? '' : '<dt>Institutions</dt><dd id="dlg-inst">Loading…</dd>')+
       '<dt>DOI</dt><dd>'+(x[11]?esc(x[11]):'None recorded')+'</dd>'+
       '<dt>PMID</dt><dd>'+(x[12]?esc(x[12]):'None recorded')+'</dd>'+
       '<dt>Cited by, all types</dt><dd><span id="dlg-cb"><span class="count">Loading…</span></span><br><a href="/data-collection.html#citations" target="_blank" rel="noopener" style="font-size:13px">How PubEvi finds citing papers</a></dd>'+
       '</dl><div id="dlg-more"></div>';
+    if (many) h += '<h3 id="dlg-mem">All '+n(x.mem.length)+' titles</h3><ol class="memlist" id="dlg-memlist">'+memList(x)+'</ol>';
     h += '<p class="note">Reasons are those recorded by Retraction Watch. A retraction does not by itself mean misconduct. Read the notice before drawing conclusions.</p>';
     var cb = CITEDBY[x[0]] || [];
     h += '<h3>Reviews and guidelines citing this paper ('+cb.length+')</h3>';
@@ -2005,7 +2061,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     fillCitedBy(x);
     get('detail/'+Math.floor(x[0]/250)+'.json').then(function(d){
       var r = d[x[0]]; if (!r) return;
-      $('dlg-inst').textContent = r.inst.join('; ') || 'None recorded';
+      if ($('dlg-inst')) $('dlg-inst').textContent = r.inst.join('; ') || 'None recorded';
       var l = '<div class="links">';
       if (x[11]) l += '<a href="https://doi.org/'+encodeURI(x[11])+'" target="_blank" rel="noopener">Original paper</a>';
       if (r.rdoi && r.rdoi!==x[11]) l += '<a href="https://doi.org/'+encodeURI(r.rdoi)+'" target="_blank" rel="noopener">'+esc(M.natures[x[8]])+' notice</a>';
@@ -2014,15 +2070,18 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       if (!x[16]) r.urls.forEach(function(u, i){ if (/^https?:\/\//.test(u)) l += '<a href="'+esc(u)+'" target="_blank" rel="noopener">Coverage '+(i+1)+'</a>'; });
       l += ppLink(x[11], x[12]) + errLink('record '+x[0]+(x[11]?' (doi '+x[11]+')':'')) + '</div>';
       $('dlg-more').innerHTML = l + (r.notes ? '<p class="note">'+(x[16]?'':'Retraction Watch note: ')+esc(r.notes)+'</p>' : '');
-    }).catch(function(){ $('dlg-inst').textContent='Could not load'; });
-    if (!AUTHLIST) { var iv=setInterval(function(){ if(AUTHLIST){ clearInterval(iv); var a=$('dlg-auth'); if(a) a.innerHTML=authCellAll(x); } }, 400); }
+    }).catch(function(){ if ($('dlg-inst')) $('dlg-inst').textContent='Could not load'; });
+    if (!AUTHLIST) { var iv=setInterval(function(){ if(AUTHLIST){ clearInterval(iv); var a=$('dlg-auth'); if(a) a.innerHTML=authCellAll(x); var ml=$('dlg-memlist'); if(ml && x.mem) ml.innerHTML=memList(x); } }, 400); }
   }
-  function authCellAll(x){ if (!AUTHLIST) return 'Loading…'; return AUTHLIST[x[14]].map(function(a){ return '<button type="button" data-author="'+esc(a)+'">'+esc(a)+'</button>'; }).join('; ') || 'Not recorded'; }
+  function memList(x){
+    return x.mem.map(function(y){ var h = HITN[x[0]] && HIT[x[0]]===y && HITN[x[0]] < x.mem.length; return '<li'+(h?' class="on"':'')+'>'+esc(y[1])+(AUTHLIST && AUTHLIST[y[14]].length ? '<small>'+esc(AUTHLIST[y[14]].join('; '))+'</small>' : '')+'</li>'; }).join('');
+  }
+  function authCellAll(x){ if (x.mem && !x.same) return '<span class="count">Listed under each title below</span>'; if (!AUTHLIST) return 'Loading…'; return AUTHLIST[x[14]].map(function(a){ return '<button type="button" data-author="'+esc(a)+'">'+esc(a)+'</button>'; }).join('; ') || 'Not recorded'; }
   function fillOrcid(x){
     loadOrc(function(){
       var el = $('dlg-orcid'); if (!el) return;
-      var a = (ORC[x[0]]||[]).filter(function(p){ return p[1]; });
-      el.innerHTML = a.length ? a.map(function(p){ var k=(BYORCID[p[1]]||[]).length; return esc(p[0])+' <a href="https://orcid.org/'+p[1]+'" target="_blank" rel="noopener">'+p[1]+'</a> <button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12.5px;margin:2px 0" data-orcid="'+p[1]+'">'+k+' record'+(k===1?'':'s')+' with this ORCID</button>'; }).join('<br>') : '<span class="count">None found in OpenAlex.</span>';
+      var so = {}, a = []; mem(x).forEach(function(y){ (ORC[y[0]]||[]).forEach(function(p){ if (p[1] && !so[p[1]]){ so[p[1]] = 1; a.push(p); } }); });
+      el.innerHTML = a.length ? a.map(function(p){ var k=pubsOf(BYORCID[p[1]]||[]).length; return esc(p[0])+' <a href="https://orcid.org/'+p[1]+'" target="_blank" rel="noopener">'+p[1]+'</a> <button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12.5px;margin:2px 0" data-orcid="'+p[1]+'">'+k+' record'+(k===1?'':'s')+' with this ORCID</button>'; }).join('<br>') : '<span class="count">None found in OpenAlex.</span>';
     });
   }
   // in result lists: one line, the DOI (shortened with … if long), or the PMID when there is no DOI
@@ -2042,11 +2101,13 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
 
   function csv(){
-    var cols=['record_id','retracted','notice_type','title','authors','journal','publisher','published','doi','pmid','subjects','reasons','countries','randomized_trial','cited_by_reviews'];
-    var out=[cols.join(',')].concat(view.map(function(x){
+    var cols=['record_id','retracted','notice_type','title','authors','journal','publisher','published','doi','pmid','subjects','reasons','countries','randomized_trial','cited_by_reviews','publication_id'];
+    // every record, one per line; records of one publication (same notice type and DOI) have the same publication_id
+    var recs = []; view.forEach(function(p){ mem(p).forEach(function(x){ recs.push([x, p[0]]); }); });
+    var out=[cols.join(',')].concat(recs.map(function(rp){ var x = rp[0];
       return [x[0], x[9], M.natures[x[8]], x[1], authors(x), M.journals[x[3]], M.publishers[x[4]], x[10], x[11], x[12],
         x[6].map(function(s){return subjLabel(M.subjects[s]);}).join('; '), x[13].map(function(k){return M.reasons[k];}).join('; '),
-        x[5].map(function(k){return M.countries[k];}).join('; '), RCT[x[0]]?'yes':'', (CITEDBY[x[0]]||[]).length]
+        x[5].map(function(k){return M.countries[k];}).join('; '), RCT[x[0]]?'yes':'', (CITEDBY[x[0]]||[]).length, rp[1]]
         .map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
     }));
     dl(out.join('\n'), 'retractions-'+M.built+'.csv');
@@ -2055,7 +2116,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
 
   // ---------- citing reviews ----------
   // c[9]: retracted record ids that the review's own reference list labels as retracted (e.g. listed among excluded studies)
-  function isMarked(c, x){ return !!(c[9] && c[9].indexOf(x[0]) >= 0); }
+  function isMarked(c, x){ return !!c[9] && anyRec(x, function(y){ return c[9].indexOf(y[0]) >= 0; }); }
   function isLater(c, x){ return !!(x[9] && c[4] && c[4] < x[9]); }
   function isAfter(c, refs){ return refs.some(function(x){ return x[9] && c[4] > x[9] && !isMarked(c, x); }); }
   function afterLabel(refs){ return refs.every(isEoc) ? 'Published after the expression of concern, without marking it' : 'Cites a paper already retracted, without marking it'; }
@@ -2103,7 +2164,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
   var APEND = null, AREC = 0, CANY = null, CANYLOAD = false, CANYDONE = true, CANYMISS = false;
   function loadCany(){ if (CANY || CANYLOAD) return; CANYLOAD = true;
-    aget('cited.json').then(function(d){ CANY = d.counts || {}; CANYDONE = !!d.complete; apply(); }).catch(function(){ CANY = {}; CANYDONE = false; CANYMISS = true; apply(); }); }
+    aget('cited.json').then(function(d){ CANY = d.counts || {}; P.forEach(function(p){ if (p.mem) CANY[p[0]] = Math.max.apply(null, p.mem.map(function(x){ return CANY[x[0]]||0; })); }); CANYDONE = !!d.complete; apply(); }).catch(function(){ CANY = {}; CANYDONE = false; CANYMISS = true; apply(); }); }
   function showCiters(id){
     var x = BYID[id]; if (!x) return;
     if ($('dlg').open) $('dlg').close();
@@ -2201,7 +2262,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   var APER = 25;
   function arow(m){
     var r = m[0], d = m[1], link = r[6] ? 'https://doi.org/'+encodeURI(r[6]) : 'https://openalex.org/W'+r[0];
-    var cited = r[8].map(function(id){ return BYID[id]; }).filter(Boolean);
+    var cited = pubsOf(r[8]);
     var clist = '<ul class="cited">'+cited.slice(0,4).map(function(x){ return '<li><button type="button" data-open="'+x[0]+'">'+esc(x[1].length>110?x[1].slice(0,107)+'…':x[1])+'</button> <span class="count">retracted '+(x[9]?x[9].slice(0,4):'')+(RCT[x[0]]?', randomized trial':'')+(rgroup(x)==='S'?', out of date or replaced':'')+'</span></li>'; }).join('')+(cited.length>4?'<li class="count">and '+(cited.length-4)+' more</li>':'')+'</ul>';
     var pills = (r[9] & ABIT.review ? '<span class="pill p-k">Review or guideline</span>' : '') + (r[9] & ABIT.after ? '<span class="pill p-after" title="Published after the paper it cites was retracted, without marking it as retracted">After retraction</span>' : '') + (r[9] & ABIT.marked ? '<span class="pill p-ok" title="Its reference list labels a cited paper as retracted">Marks retraction</span>' : '') + (r[9] & ABIT.self ? '<span class="pill p-ret">Itself retracted</span>' : '');
     return '<tr><td class="nowrap">'+(r[2]?fd(r[2]):'')+(pills?'<div class="dpills">'+pills+'</div>':'')+'</td><td class="ttl"><a class="tl t2" href="'+esc(link)+'" target="_blank" rel="noopener" title="'+esc(r[1]||'')+'">'+esc(r[1]||'Untitled')+'</a><small>'+[jab(d.journals[r[3]]), esc(AM.types[r[4]] ? atype(AM.types[r[4]]) : ''), esc(AM.subject_fields[r[5]]||'')].filter(Boolean).join(' · ')+'</small>'+id1(r[6], r[7])+'<div class="rlinks">'+ppLink(r[6], r[7])+errLink('citing paper W'+r[0]+(r[6]?' (doi '+r[6]+')':''))+'</div><div class="show-m"><span class="count" style="font-size:12px;font-weight:600">Retracted papers it cites</span>'+clist+'</div></td>'+
@@ -2289,7 +2350,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
         REFROWS = refs.map(function(wid, k){
           var x = meta[wid] || {}, rdoi = (x.doi||'').replace(/^https?:\/\/doi\.org\//,'').toLowerCase(), rpm = String((x.ids||{}).pmid||'').split('/').pop();
           var found = [], seen = {};
-          (res[1][wid]||[]).map(function(id){ return BYID[id]; }).concat(rdoi ? BYDOI[rdoi]||[] : [], rpm ? BYPMID[rpm]||[] : []).forEach(function(r){ if (r && !seen[r[0]]){ seen[r[0]] = 1; found.push(r); } });
+          pubsOf(res[1][wid]||[]).concat(rdoi ? BYDOI[rdoi]||[] : [], rpm ? BYPMID[rpm]||[] : []).forEach(function(r){ if (r && !seen[r[0]]){ seen[r[0]] = 1; found.push(r); } });
           var nat = found.map(function(r){ return r[8]; });
           var st = nat.indexOf(RET)>=0 ? 'ret' : nat.indexOf(EOC)>=0 ? 'eoc' : (nat.indexOf(WDR)>=0 || nat.indexOf(RMV)>=0) ? 'wd' : found.length ? 'cor' : x.is_retracted ? 'oa' : 'ok';
           return {k:k+1, w:wid, t:x.display_name||'', j:x.primary_location && x.primary_location.source ? x.primary_location.source.display_name : '', y:x.publication_year||'', doi:rdoi, pmid:rpm, found:found, st:st, pdate:pdate, missing:!meta[wid]};
@@ -2388,7 +2449,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   var TITLES = null;
   function buildTitles(){
     TITLES = [];
-    R.forEach(function(x){ var t=norm(x[1]); if (t.length>=35) TITLES.push([t, x]); });
+    R.forEach(function(x){ var t=norm(x[1]); if (t.length>=35) TITLES.push([t, BYID[x[0]]]); });
   }
   var CHK = null;
   var CAUTION = '<b>Automated check: it can make mistakes.</b> Verify every result in PubMed or on the journal\'s site, including references marked <i>Verified</i>, before you rely on them, change them or delete them. A reference marked <i>Not found</i> or <i>Discrepancy</i> may still be correct, and one marked <i>Verified</i> may still be wrong. You remain responsible for every reference you submit. <a href="about.html#ab-acc">How accurate is PubEvi?</a>';
@@ -2772,6 +2833,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     'retractions-by-country': {t:'Retractions by country (any author)', f:'r j y'},
     'retractions-by-first-author-country': {t:'Retractions by country (first author)', f:'r j y'},
     'retraction-rate-by-country': {t:'Retraction rate by country (first author)', f:'min'},
+    'top-countries-by-retraction-percentage': {t:'Top 20 countries: retractions as a % of publications', f:'min rank'},
     'retraction-rate-by-specialty': {t:'Retraction rate by specialty', f:'f min'},
     'nonexistent-references-by-year': {t:'Papers with nonexistent or unverifiable references, by year', f:''}
   };
@@ -2782,7 +2844,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   function pct(v){ return v >= 1 ? v.toFixed(1)+'%' : v >= 0.1 ? v.toFixed(2)+'%' : v.toFixed(3)+'%'; }
   function per10k(r, p){ var v = 1e4*r/p; return v >= 10 ? v.toFixed(0) : v.toFixed(1); }
   var TRQ = null;   // filters from the address, applied once each list of choices is filled
-  var TRURLK = {journal:'tr-journal', country:'tr-country', first_author_country:'tr-fac', reason:'tr-reason', source:'tr-src', citing_subject:'tr-cfield', citing_type:'tr-ctype', count:'tr-jcount', field:'tr-field', min_publications:'tr-min', from:'tr-y0', to:'tr-y1'};
+  var TRURLK = {journal:'tr-journal', country:'tr-country', first_author_country:'tr-fac', reason:'tr-reason', source:'tr-src', citing_subject:'tr-cfield', citing_type:'tr-ctype', count:'tr-jcount', field:'tr-field', min_publications:'tr-min', rank_by:'tr-rank', from:'tr-y0', to:'tr-y1'};
   var TRCHK = {randomized_trials_only:'tr-rct', meta_analyses_only:'tr-sr', cited_by_review:'tr-cited', only_reviews:'tr-crev', published_after_retraction:'tr-cafter', cites_retracted_trial:'tr-crct'};
   function trHas(k){ var d = TRDEF[TSLUG]; return !!d && (' '+d.f+' ').indexOf(' '+k+' ') >= 0; }
   function trOpt(id, list){   // fill a select once; list = [[value, label]]
@@ -2822,14 +2884,14 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   }
   function trClear(){
     ['tr-subj','tr-journal','tr-country','tr-fac','tr-reason','tr-src','tr-cfield','tr-ctype','tr-field','tr-min','tr-y0','tr-y1'].forEach(function(id){ $(id).value = ''; });
-    $('tr-jcount').value = '1'; $('tr-by').value = 'r';
+    $('tr-jcount').value = '1'; $('tr-by').value = 'r'; $('tr-rank').value = 'percent';
     Object.keys(TRCHK).forEach(function(k){ $(TRCHK[k]).checked = false; });
   }
   function trURL(){
     var q = new URLSearchParams(), sp = trSubjParam();
     if (sp && trHas('r')) q.set('subject', sp);
     if (trHas('by') && $('tr-by').value==='p') q.set('by', 'published');
-    Object.keys(TRURLK).forEach(function(k){ var id = TRURLK[k], e = $(id), v = e.value; if (!v || (id==='tr-jcount' && v==='1') || !trHas($(id).closest('[data-tf]').getAttribute('data-tf'))) return; var o = e.selectedOptions[0]; q.set(k, (o && o.getAttribute('data-n')) || v); });
+    Object.keys(TRURLK).forEach(function(k){ var id = TRURLK[k], e = $(id), v = e.value; if (!v || (id==='tr-jcount' && v==='1') || (id==='tr-rank' && v==='percent') || !trHas($(id).closest('[data-tf]').getAttribute('data-tf'))) return; var o = e.selectedOptions[0]; q.set(k, (o && o.getAttribute('data-n')) || v); });
     Object.keys(TRCHK).forEach(function(k){ if ($(TRCHK[k]).checked) q.set(k, '1'); });
     try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch(e){}
   }
@@ -2846,9 +2908,9 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     if ($('tr-cited').checked && !CITEDBY[x[0]]) return false;
     var fa = $('tr-fac').value; if (fa && !faHas(x, fa)) return false;
     if (TRJSET && !TRJSET[x[3]]) return false;
-    if (!noYears){ var y = trY(), d = (trHas('by') && $('tr-by').value==='p' ? x[10] : x[9]).slice(0, 4); if ((y[0] || y[1]) && !d) return false; if (y[0] && d < y[0]) return false; if (y[1] && d > y[1]) return false; }
-    return true;
+    return noYears || trOkY(x);
   }
+  function trOkY(x){ var y = trY(), d = (trHas('by') && $('tr-by').value==='p' ? x[10] : x[9]).slice(0, 4); if ((y[0] || y[1]) && !d) return false; return !(y[0] && d < y[0]) && !(y[1] && d > y[1]); }
   // link to the matching search on the home page, keeping the filters chosen here
   function trSearch(k, v){
     var q = new URLSearchParams(), sp = trSubjParam();
@@ -2900,7 +2962,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   // horizontal bars for the top of a ranked list
   function rankChart(rows, unit, fmt, ext){   // ext(row): optional text after the value, e.g. ' (n/Total)'
     fmt = fmt || n;
-    var top = rows.slice(0, 20), max = Math.max.apply(null, top.map(function(r){ return r[1]; }).concat([1]));
+    var top = rows.slice(0, 20), max = Math.max.apply(null, top.map(function(r){ return r[1]; }).concat([0])) || 1;
     var W=900, L=330, R=ext ? 280 : 70, rh=24, H=top.length*rh+8, h='';
     top.forEach(function(r, i){
       var w = (W-L-R)*r[1]/max, y = 4+i*rh, lab = r[0].length > 44 ? r[0].slice(0, 42)+'…' : r[0], val = fmt(r[1])+(ext ? ext(r) : ''), tip = r[0]+': '+fmt(r[1])+' '+unit+(ext ? ext(r) : '');
@@ -2995,7 +3057,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     TRJSET = null;
     if (trHas('r') && trJ()){ var jns = journalSet(JLIST, trJ()) || {}; TRJSET = {}; M.journals.forEach(function(j, k){ if (jns[jnorm(j)]) TRJSET[k] = 1; }); }
     var desc = trDesc(/-by-year$/.test(TSLUG) ? null : 'retracted');
-    var ret = function(f){ R.forEach(function(x){ if (x[8]===RET && trOk(x)) f(x); }); };
+    var ret = function(f){ P.forEach(function(x){ if (x[8]===RET && trOkY(x) && anyRec(x, function(y){ return trOk(y, true); })) f(x); }); };
     var D = desc ? desc[0].toUpperCase()+desc.slice(1) : 'All retractions';
 
     if (TSLUG==='publications-by-year' || TSLUG==='references-by-year' || TSLUG==='citing-retractions-by-year' || TSLUG==='citing-after-retraction-by-year'){
@@ -3071,11 +3133,19 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       }, function(){ trWait('Available after the next data update.'); });
       return;
     }
-    if (TSLUG==='retraction-rate-by-country' || TSLUG==='retraction-rate-by-specialty'){
+    if (TSLUG==='top-countries-by-retraction-percentage' || TSLUG==='retraction-rate-by-country' || TSLUG==='retraction-rate-by-specialty'){
       if (!RATES){ trWait('Loading…'); RATES = fetch(DATA + 'rates.json').then(function(r){ if (!r.ok) throw new Error('rates'); return r.json(); }); }
       RATES.then(function(Q){
         var win = Q.window[0]+' to '+Q.window[1], lim, rows;
-        if (TSLUG==='retraction-rate-by-country'){
+        if (TSLUG==='top-countries-by-retraction-percentage'){
+          var by3 = $('tr-rank').value, mn3 = +$('tr-min').value || 0, col3 = by3==='retractions' ? 2 : by3==='publications' ? 3 : 1;
+          rows = Q.country.filter(function(c){ return c[3] >= mn3; }).map(function(c){ return [c[0], 100*c[2]/c[3], c[2], c[3]]; }).sort(function(a, b){ return b[col3]-a[col3]; }).slice(0, 20);
+          var p3 = function(v){ return v.toFixed(3)+'%'; };
+          rankChart(rows, 'of publications retracted', p3, function(r){ return ' ('+n(r[2])+'/'+n(r[3])+')'; });
+          $('chartCap').textContent = 'The 20 countries with '+(by3==='retractions' ? 'the most retractions' : by3==='publications' ? 'the most publications' : 'the highest percentage of publications retracted')+', in that order. Each bar is the number of retractions divided by the number of publications, as a percentage; both numbers follow in parentheses. Journal articles and reviews published '+win+', by country of the first author (OpenAlex). Publication counts are estimates, based on a random sample of '+Q.sample+' papers per country. Countries with fewer than '+n(Math.max(Q.min_pubs, mn3))+' publications are left out'+(col3===1 ? '; in the smallest countries listed, a few retractions can change the order' : '')+'. A first author with institutions in two countries counts for both. Recent papers have had less time to be retracted. Publication counts updated '+Q.denominators+'.';
+          $('tr-list').innerHTML = '<table><thead><tr><th>#</th><th>Country of the first author</th><th class="r">Retractions</th><th class="r">Publications (estimated)</th><th class="r">% of publications</th><th></th></tr></thead><tbody>'+
+            rows.map(function(r, i){ return '<tr><td class="k">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="r">'+n(r[2])+'</td><td class="r">'+n(r[3])+'</td><td class="r">'+p3(r[1])+'</td><td class="r"><a href="'+esc(trSearch({first_author_country:r[0]}))+'">Show</a></td></tr>'; }).join('')+'</tbody></table><p class="more"><a href="retraction-rate-by-country">See every country</a></p>';
+        } else if (TSLUG==='retraction-rate-by-country'){
           var mn = +$('tr-min').value || 0;
           rows = Q.country.filter(function(c){ return c[3] >= mn; }).map(function(c){ return [c[0], 100*c[2]/c[3], c[2], c[3], c[1]]; }).sort(function(a, b){ return b[1]-a[1]; });
           rankChart(rows, 'publications', function(v){ return per10k(v, 100)+' per 10,000'; }, function(r){ return ' ('+n(r[2])+'/'+n(r[3])+')'; });

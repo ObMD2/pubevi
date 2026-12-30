@@ -310,10 +310,10 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
 
     <h3 id="numbers">What each source reports</h3>
     <div class="dc-s"><table class="dc-t"><thead><tr><th>Papers listed, <span id="dc-date">December 29, 2026</span></th><th class="r">Retractions</th><th class="r">EEoC</th></tr></thead><tbody>
-      <tr class="tot"><td>All papers in PubEvi</td><td class="r" data-k="retraction.all">85,290</td><td class="r" data-k="eoc.all">8,217</td></tr>
-      <tr><td>Reported by Retraction Watch</td><td class="r" data-k="retraction.rw">69,067</td><td class="r" data-k="eoc.rw">3,710</td></tr>
-      <tr><td>Reported by PubMed</td><td class="r" data-k="retraction.pubmed">36,059</td><td class="r" data-k="eoc.pubmed">4,848</td></tr>
-      <tr><td>Reported by publishers through Crossref</td><td class="r" data-k="retraction.crossref">43,824</td><td class="r" data-k="eoc.crossref">5,478</td></tr>
+      <tr class="tot"><td>All papers in PubEvi</td><td class="r" data-k="retraction.all">85,142</td><td class="r" data-k="eoc.all">7,944</td></tr>
+      <tr><td>Reported by Retraction Watch</td><td class="r" data-k="retraction.rw">68,919</td><td class="r" data-k="eoc.rw">3,437</td></tr>
+      <tr><td>Reported by PubMed</td><td class="r" data-k="retraction.pubmed">36,058</td><td class="r" data-k="eoc.pubmed">4,848</td></tr>
+      <tr><td>Reported by publishers through Crossref</td><td class="r" data-k="retraction.crossref">43,679</td><td class="r" data-k="eoc.crossref">5,478</td></tr>
       <tr class="tot"><td>Not in Retraction Watch</td><td class="r" data-k="retraction.not_rw">16,223</td><td class="r" data-k="eoc.not_rw">4,507</td></tr>
     </tbody></table></div>
     <p>Many papers are reported by more than one source, so the rows for the three sources add up to more than the total. Withdrawn and removed papers are counted separately and are not in this table.</p>
@@ -339,7 +339,9 @@ footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
     <p>An expression of concern is never counted as a retraction. If the paper is retracted later, its expression of concern stays in the list, marked "Since retracted".</p>
 
     <h3 id="merge">One record per paper</h3>
-    <p>PubEvi matches papers across the sources by DOI, by PubMed ID, and by title when the identifiers differ. A paper appears once for each type of notice, dated by its first notice when Retraction Watch lists it more than once. Open any record and look at <b>Reported by</b> to see every source that reported that notice. In the <a href="/retractions">search</a>, the <b>Source</b> filter shows what each database reports.</p>
+    <p>PubEvi matches papers across the sources by DOI, by PubMed ID, and by title when the identifiers differ. A paper appears once for each type of notice, dated by its first notice when Retraction Watch lists it more than once.</p>
+    <p><b>Abstracts published under one DOI count as one publication.</b> Retraction Watch lists each abstract of a retracted or flagged conference supplement separately, although all of them carry the DOI of the supplement. PubEvi keeps every one of these records, and each can be found by its title or authors, but within each type of notice the records that share a DOI are counted, and shown in the search, as one publication. The result says how many abstracts or items it includes, and opening it lists every title. In the downloads, records of the same publication have the same <code>publication_id</code>.</p>
+    <p>Open any record and look at <b>Reported by</b> to see every source that reported that notice. In the <a href="/retractions">search</a>, the <b>Source</b> filter shows what each database reports.</p>
 
     <h3 id="citations">How citing papers are found</h3>
     <ol class="steps">

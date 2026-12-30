@@ -86,6 +86,20 @@ for r in rows:
 
 idx.sort(key=lambda x: x[9], reverse=True)
 
+# Publications: records of the same notice type that share a DOI count once (for example the abstracts of a conference
+# supplement, which Retraction Watch lists one by one). No record is dropped. A publication has the id of its earliest
+# record. site/retractions.html applies the same rule (buildPubs).
+groups = {}
+for rec in idx:
+    groups.setdefault((rec[8], rec[11]) if rec[11] else rec[0], []).append(rec)
+pubs = []   # one [nature, records] per publication
+pub_id = {}
+for recs in groups.values():
+    recs.sort(key=lambda x: (x[9] or '9', x[0]))
+    pubs.append([recs[0][8], recs])
+    for rec in recs:
+        pub_id[rec[0]] = recs[0][0]
+
 def inv(t): return [k for k, _ in sorted(t.items(), key=lambda kv: kv[1])]
 meta = {
     'fields': ['id','title','authors','journal','publisher','countries','subjects','types','nature','retracted','published','doi','pmid','reasons','(page use)','(page use)','source','also reported by'],
@@ -94,6 +108,7 @@ meta = {
     'types': inv(types), 'countries': inv(countries),
     'journals': inv(journals), 'publishers': inv(publishers),
     'count': len(idx),
+    'publications': len(pubs),
     'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'),
 }
 authors = [rec[2] for rec in idx]
@@ -127,21 +142,25 @@ def srcname(b):
 jl, rl = inv(journals), inv(reasons)
 with open(os.path.join(out, 'pubevi-retracted.csv'), 'w', encoding='utf-8', newline='') as f:
     w = csv.writer(f)
-    w.writerow(['record_id', 'status', 'source', 'doi', 'pmid', 'title', 'journal', 'published', 'retracted', 'reasons'])
+    w.writerow(['record_id', 'status', 'source', 'doi', 'pmid', 'title', 'journal', 'published', 'retracted', 'reasons',
+                'publication_id'])   # the same for records that share a DOI, which count as one publication
     counts = {'Retracted': 0, 'Withdrawn': 0, 'Removed': 0}
     for i, rec in enumerate(idx):
         if rec[8] not in STATUS: continue
-        counts[STATUS[rec[8]]] += 1
         w.writerow([rec[0], STATUS[rec[8]], srcname(rec[16]), rec[11], rec[12], rec[1], jl[rec[3]], rec[10], rec[9],
-                    '; '.join(rl[x] for x in rec[13])])
-# how many papers each source reports, for data-collection.html (sources overlap, so they add up to more than the total)
+                    '; '.join(rl[x] for x in rec[13]), pub_id[rec[0]]])
+for nat, recs in pubs:
+    if nat in STATUS:
+        counts[STATUS[nat]] += 1
+# how many publications each source reports (any of its records), for data-collection.html (sources overlap, so they add up to more than the total)
 def by_source(nat):
     c = dict.fromkeys(('all', 'rw', 'pubmed', 'crossref', 'not_rw'), 0)
-    for rec in idx:
-        if rec[8] != natures.get(nat): continue
-        b = rec[16] or rec[17]
+    for k, recs in pubs:
+        if k != natures.get(nat): continue
+        b = 0
+        for rec in recs: b |= rec[16] | rec[17]
         c['all'] += 1
-        c['not_rw' if rec[16] else 'rw'] += 1
+        c['rw' if any(not rec[16] for rec in recs) else 'not_rw'] += 1
         c['pubmed'] += bool(b & 1)
         c['crossref'] += bool(b & 2)
     return c
@@ -149,4 +168,4 @@ with open(os.path.join(out, 'updated.json'), 'w', encoding='utf-8') as f:
     json.dump({'built': meta['built'], 'retracted': counts['Retracted'], 'withdrawn': counts['Withdrawn'],
                'removed': counts['Removed'],
                'sources': {'retraction': by_source('Retraction'), 'eoc': by_source('Expression of concern')}}, f)
-print('records', len(idx), 'subjects', len(subjects), 'reasons', len(reasons), 'in the download', counts)
+print('records', len(idx), 'publications', len(pubs), 'subjects', len(subjects), 'reasons', len(reasons), 'in the download', counts)
