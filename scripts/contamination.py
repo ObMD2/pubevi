@@ -34,14 +34,42 @@ RV_BUDGET = int(os.environ.get('REVIEW_BACKFILL', '10000'))  # retracted works f
 RV_MINUTES = float(os.environ.get('REVIEW_MINUTES', '40'))  # stop the review search after this, so the run always publishes
 
 
+oa_state = {'out': False, 'failed': 0, 'cost': 0.0}   # daily allowance used up; OpenAlex requests given up on; dollars used by this step
+
+
 def get(url, data=None, tries=6):
+    is_oa = url.startswith(OA)
     for i in range(tries):
+        if is_oa and oa_state['out']:
+            return None
         try:
             req = urllib.request.Request(url, data=data, headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
+                if is_oa:
+                    try:
+                        oa_state['cost'] += float(r.headers.get('x-ratelimit-cost-usd') or 0)
+                    except ValueError:
+                        pass
                 return json.loads(r.read().decode('utf-8'))
         except Exception as e:  # retry on rate limits and transient errors
+            if is_oa and getattr(e, 'code', None) == 429:
+                try:
+                    body = e.read().decode('utf-8', 'replace')
+                except Exception:
+                    body = ''
+                try:
+                    wait = int(e.headers.get('Retry-After') or 0)
+                except Exception:
+                    wait = 0
+                low = body.lower()
+                if ('daily' in low and 'exhausted' in low) or 'insufficient budget' in low or wait > 600:   # no use retrying until it comes back
+                    if not oa_state['out']:
+                        print('OpenAlex daily allowance used up:', body[:300], flush=True)
+                    oa_state['out'] = True
+                    return None
             if i == tries - 1:
+                if is_oa:
+                    oa_state['failed'] += 1
                 print('FAILED', url[:160], e, flush=True)
                 return None
             time.sleep(2 ** i)
@@ -149,8 +177,22 @@ done = load('cited_done.json', {})      # retracted W -> date last checked
 allw = sorted(w2rid)
 today = datetime.date.today()
 slot = today.toordinal() % 7
-todo = [] if NOFETCH else [w for w in allw if FULL or w not in done or (int(w[1:]) % 7 == slot)]
-batches = [todo[i:i + 50] for i in range(0, len(todo), 50)]
+
+
+def due(w, dates):
+    """One seventh of the papers each day, plus any whose last check is more than 7 days old (a day that was
+    cut short is caught up the next day). Papers already checked today are not checked again by a second run."""
+    d = dates.get(w)
+    if FULL or not d:
+        return True
+    if d == today.isoformat():
+        return False
+    return int(w[1:]) % 7 == slot or (today - datetime.date.fromisoformat(d)).days > 7
+
+
+todo = [] if NOFETCH else [w for w in allw if due(w, done)]
+late = set(todo)
+batches = [todo[i:i + 100] for i in range(0, len(todo), 100)]   # 100 per call: a title search costs 10 times a list call
 print(f'citation search: {len(todo)} retracted works in {len(batches)} batches', flush=True)
 retracted_set = set(allw)
 
@@ -202,7 +244,7 @@ save('citers.json', citers); save('cited_done.json', done)
 # spread over a few nights to stay inside OpenAlex's free daily allowance.
 done_rv = load('cited_done_rv.json', {})
 first = [w for w in allw if w not in done_rv]
-refresh = [w for w in allw if w in done_rv and (FULL or int(w[1:]) % 7 == slot)]
+refresh = [w for w in allw if w in done_rv and due(w, done_rv)]
 todo_rv = [] if NOFETCH else first[:RV_BUDGET] + refresh
 rv_batches = [todo_rv[i:i + 50] for i in range(0, len(todo_rv), 50)]
 print(f'review search: {len(todo_rv)} retracted works ({len(first)} never searched) in {len(rv_batches)} batches', flush=True)
@@ -238,7 +280,8 @@ print(f'review search: {len(rv_batches) - rv_failed} batches done, {rv_failed} l
 # 3c. total citation count of each retracted work in OpenAlex (all citing works, any type),
 # so a paper's page can link to the full list. Refreshed weekly like the citation search.
 citedby = load('citedby.json', {})
-todo_cb = [] if NOFETCH else [w for w in allw if w not in citedby or FULL or int(w[1:]) % 7 == slot]
+late |= set(todo_rv)
+todo_cb = [] if NOFETCH else [w for w in allw if w not in citedby or w in late]
 cb_batches = [todo_cb[i:i + 100] for i in range(0, len(todo_cb), 100)]
 print(f'citation counts: {len(todo_cb)} works in {len(cb_batches)} batches', flush=True)
 
@@ -255,6 +298,14 @@ with ThreadPoolExecutor(6) as ex:
         if out:
             citedby.update(out)
 save('citedby.json', citedby)
+
+# how complete this run was; the last step of the workflow reads it and reports a run that was cut short
+if not NOFETCH:
+    still = {'title': sum(due(w, done) for w in allw), 'review': sum(due(w, done_rv) for w in allw)}
+    health = {'date': today.isoformat(), 'allowance_used_up': oa_state['out'], 'openalex_failed': oa_state['failed'],
+              'openalex_cost_usd': round(oa_state['cost'], 4), 'papers': len(allw), 'not_checked': still}
+    save('health.json', health)
+    print('OpenAlex checks:', json.dumps(health), flush=True)
 
 # ---------- 3b. confirm each citation against the publisher's reference list ----------
 # checks[citing W][retracted W] = 'ok' | 'bad' | '?'.  Only 'bad' pairs are dropped from the output.

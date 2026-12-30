@@ -122,6 +122,7 @@ def oa(params):
                 m = re.search(r'retry in (\d+)\s*s', low)
                 wait = int(m.group(1)) if m else int(e.headers.get('Retry-After') or 0)
                 if ('retry in' in low or 'second' in low or 'minute' in low or wait) and 'daily budget is exhausted' not in low \
+                        and 'insufficient budget' not in low and wait <= 600 \
                         and throttled[0] < 400 and time.time() - T0 < MINUTES * 60:
                     with lock:
                         throttled[0] += 1
@@ -183,7 +184,9 @@ def shard_of(w):
 allw = sorted(retracted, key=lambda w: int(w[1:]))
 never = [w for w in allw if w not in done]
 slot = today.toordinal() % 30
-refresh = [] if never else [w for w in allw if int(w[1:]) % 30 == slot and done.get(w) != today.isoformat()]
+# today's thirtieth, plus any list more than 30 days old (a day that was cut short is caught up)
+refresh = [w for w in allw if w in done and done[w] != today.isoformat()
+           and (int(w[1:]) % 30 == slot or (today - datetime.date.fromisoformat(done[w])).days > 30)]
 todo = [] if NOFETCH else never + refresh
 batches = [todo[i:i + 100] for i in range(0, len(todo), 100)]
 print(f'not yet searched {len(never)}, refresh today {len(refresh)}, batches {len(batches)}, '

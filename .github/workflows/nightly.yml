@@ -121,3 +121,19 @@ jobs:
           git add -A
           git commit -q -m "Data update $(date -u +%F)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" deploy
+
+      - name: Report if the citation checks were cut short
+        run: |
+          # the site is already published; failing here makes GitHub send its "run failed" email.
+          # skipped papers are checked again by the next run
+          python - <<'EOF'
+          import json, sys
+          h = json.load(open('cache/health.json'))
+          left = h['not_checked']
+          print(h)
+          if h['allowance_used_up'] or max(left.values()) > 0.02 * h['papers']:
+              print(f"::error::Citation checks cut short: {left['title']} papers without the meta-analysis and guideline check, "
+                    f"{left['review']} without the review check. OpenAlex daily allowance used up: {h['allowance_used_up']}. "
+                    "The next update catches up.")
+              sys.exit(1)
+          EOF

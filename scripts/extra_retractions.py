@@ -76,7 +76,7 @@ def get(url, tries=8):
                     body = e.read().decode('utf-8', 'replace').lower()
                 except Exception:
                     body = ''
-                if 'daily' in body and 'exhausted' in body:
+                if ('daily' in body and 'exhausted' in body) or 'insufficient budget' in body:
                     raise RuntimeError('OpenAlex daily allowance used up')
             wait = 0
             try:
