@@ -578,6 +578,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       <a href="retractions?notice_type=expression-of-concern" title="Editorial expressions of concern" aria-label="EEoC: editorial expressions of concern">EEoC</a>
       <a href="check-references">Check references</a>
       <a href="i-want-to.html">I want to…</a>
+      <a href="/data-collection.html" title="How does PubEvi obtain the data?" aria-label="Data: how PubEvi obtains the data">Data</a>
       <a href="evidence.html">Sources</a>
       <a href="about.html">About</a>
     </nav>
@@ -626,7 +627,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <p class="sub">Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex. Every number links to the papers behind it. <span id="nums-date"></span></p>
   </div>
   <ul class="stats" id="stats"></ul>
-  <p class="numsback" id="numsback"><a href="retractions">← Back to retractions search</a> · <a href="evidence.html">Where the data come from</a></p>
+  <p class="numsback" id="numsback"><a href="retractions">← Back to retractions search</a> · <a href="/data-collection.html">How does PubEvi obtain the data?</a></p>
 
   <div class="tabs" role="tablist" aria-label="Views">
     <button role="tab" aria-selected="true" aria-controls="p-search" id="t-search">Search retractions</button>
@@ -685,7 +686,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     </figure>
     <div class="active" id="active"></div>
     <div class="who" id="who"></div>
-    <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
+    <div class="countrow"><p class="count" id="count" aria-live="polite"></p><span class="cbtns"><a href="/data-collection.html#sources" style="font-size:13px;align-self:center">How these data are obtained</a><button type="button" class="btn small" id="f-csv">Download CSV</button><button type="button" class="btn small" id="f-link">Copy link to this search</button></span></div>
     <div class="listwrap">
       <table>
         <thead><tr><th id="s-dcol">Retracted</th><th>Paper</th><th>Authors</th><th class="hide-m">Subject</th><th class="hide-m">Reasons (Retraction Watch)</th></tr></thead>
@@ -730,7 +731,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <p class="count tabintro" id="a-intro">Loading…</p>
     <p class="count tabintro">To check the reference list of one paper, <button type="button" class="btn small" data-task="paper">go to Check one paper</button></p>
     <p class="note warn tabintro">A citation shows that a paper refers to a retracted paper. It does not show how the paper was used: it may rely on it, discuss it or criticize it. Citations come from OpenAlex reference lists, which can be incomplete and occasionally attach a reference to the wrong paper.</p>
-    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small ftog" data-ftoggle="a-filters" aria-expanded="false">Show advanced search</button><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
+    <div class="countrow"><p class="count" id="a-count" aria-live="polite"></p><span class="cbtns"><a href="/data-collection.html#citations" style="font-size:13px;align-self:center">How these data are obtained</a><button type="button" class="btn small ftog" data-ftoggle="a-filters" aria-expanded="false">Show advanced search</button><button type="button" class="btn small" id="a-csv">Download CSV</button><button type="button" class="btn small" id="a-link">Copy link to this search</button></span></div>
     <form class="filters" id="a-filters" hidden onsubmit="return false">
       <label>Search<input type="search" id="a-q" placeholder="Title, journal, DOI or PMID"></label>
       <label class="ac">Journal of the citing paper<input type="search" id="a-journal" placeholder="Start typing a journal name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="sugg" hidden role="listbox"></div></label>
@@ -767,7 +768,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <p class="count tabintro" id="cite-intro"></p>
     <p class="count tabintro" style="margin-top:-6px">This tab lists reviews and guidelines only. <button type="button" class="btn small" id="a-go-all">See every paper that cites a retracted paper</button></p>
     <p class="note warn tabintro">A citation shows that a review or guideline refers to a retracted paper. It does not show how the paper was used. Open the review to see whether the retracted study was pooled, discussed or excluded.</p>
-    <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><button type="button" class="btn small ftog" data-ftoggle="g-filters" aria-expanded="false">Show advanced search</button><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
+    <div class="countrow"><p class="count" id="g-count" aria-live="polite"></p><span class="cbtns"><a href="/data-collection.html#citations" style="font-size:13px;align-self:center">How these data are obtained</a><button type="button" class="btn small ftog" data-ftoggle="g-filters" aria-expanded="false">Show advanced search</button><button type="button" class="btn small" id="g-csv">Download CSV</button></span></div>
     <form class="filters" id="g-filters" hidden onsubmit="return false">
       <label>Search<input type="search" id="g-q" placeholder="Title, journal, DOI or PMID"></label>
       <label>Type<select id="g-kind"><option value="">Meta-analyses, systematic reviews and guidelines</option><option value="MA">Meta-analysis</option><option value="SR">Systematic review</option><option value="GL">Guideline or consensus</option><option value="RV">Narrative review</option><option value="any">All, including narrative reviews</option></select></label>
@@ -801,7 +802,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="t-trends" hidden>
     <div id="tr-hub">
       <h1 class="trh1">Trends</h1>
-      <p class="trsub">Each box opens its own page: the chart and its filters first, then the full list. Updated every night from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex.</p>
+      <p class="trsub">Each box opens its own page: the chart and its filters first, then the full list. Updated every day from the Retraction Watch database, PubMed, publishers' notices (Crossref) and OpenAlex. <a href="/data-collection.html">How does PubEvi obtain the data?</a></p>
       <h2 class="trgh">Retractions</h2>
       <div class="trgrid">
         <a class="trcard" href="trends/retractions-by-year"><b>Retractions by year</b><span>By year of retraction or of publication</span></a>
@@ -889,7 +890,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
     <p><b>Check before you act.</b> Publishers sometimes label papers wrongly or not at all, and the databases can disagree, so a record here can be wrong or missing. Read the publisher's notice. Found an error? <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">Tell us</a>.</p>
     <p class="pv-by">PubEvi.com was created by Amos Grünebaum, MD. <b>How to cite PubEvi:</b> Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Version 1.0.0. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24869648" target="_blank" rel="noopener">doi:10.5281/zenodo.24869648</a></p>
   </div>
-  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
+  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="/data-collection.html">How does PubEvi obtain the data?</a> · <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
 </footer>
 <script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); el.forEach(function(e){ var N = function(v){ return Number(v||0).toLocaleString('en-US'); }; e.textContent = 'Last updated '+s+': '+N(u.retracted)+' retracted papers; '+N(u.withdrawn)+' withdrawn and '+N(u.removed)+' removed papers listed separately.'; }); }).catch(function(){}); })();</script>
 
@@ -1066,7 +1067,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
   // does this source report the notice? A paper reported by several sources is one record and matches each of them
   function inSrc(x, sc){ return !sc || (sc==='rw' ? !x[16] : sc==='other' ? !!x[16] : !!((x[16] | x[17] | 0) & (sc==='pubmed' ? 1 : 2))); }
   function srcNames(b){ return [['PubMed',1],['the publisher (Crossref notice)',2],['OpenAlex',4]].filter(function(v){ return b & v[1]; }).map(function(v){ return v[0]; }).join(', '); }
-  function srcPill(x){ return x[16] ? '<span class="pill p-k" title="Reported by '+esc(srcNames(x[16]))+'. '+(isEoc(x)?'Retraction Watch does not list this expression of concern':'Not in the Retraction Watch database')+', so no reason is recorded.">Not in Retraction Watch</span>' : ''; }
+  function srcPill(x){ return x[16] ? '<a class="pill p-k" href="/data-collection.html#'+(isEoc(x)?'eeoc':'retractions')+'" target="_blank" rel="noopener" title="Reported by '+esc(srcNames(x[16]))+'. '+(isEoc(x)?'Retraction Watch does not list this expression of concern':'Not in the Retraction Watch database')+', so no reason is recorded. Click to see how PubEvi obtains the data.">Not in Retraction Watch</a>' : ''; }
   function ppLink(doi, pmid){ var q = doi || pmid; return q ? '<a href="https://pubpeer.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">PubPeer</a>' : ''; }
   function errLink(what){ return '<a href="mailto:PublishedEvidence@gmail.com?subject='+encodeURIComponent('PubEvi error report: '+what)+'&body='+encodeURIComponent('Page: '+location.href+'\nRecord: '+what+'\n\nWhat is wrong:\n')+'">Report an error</a>'; }
   // a paper with an expression of concern that also has a retraction on record
@@ -1979,7 +1980,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       '<dt>Authors with ORCID</dt><dd id="dlg-orcid"><span class="count">Loading…</span></dd>'+
       '<dt>Published</dt><dd>'+(x[10]?fd(x[10]):'Not recorded')+'</dd>'+
       '<dt>'+esc(M.natures[x[8]])+' date</dt><dd>'+(x[9]?fd(x[9]):'Not recorded')+'</dd>'+
-      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+(isEoc(x) ? '. Retraction Watch does not list this expression of concern.' : '. This paper is not in the Retraction Watch database.') : 'Retraction Watch database'+(x[17] ? ', '+esc(srcNames(x[17])) : ''))+'</dd>'+
+      '<dt>Reported by</dt><dd>'+(x[16] ? esc(srcNames(x[16]))+(isEoc(x) ? '. Retraction Watch does not list this expression of concern.' : '. This paper is not in the Retraction Watch database.') : 'Retraction Watch database'+(x[17] ? ', '+esc(srcNames(x[17])) : ''))+' <a href="/data-collection.html#'+(isEoc(x)?'eeoc':'retractions')+'" target="_blank" rel="noopener" style="white-space:nowrap">How PubEvi obtains this</a></dd>'+
       '<dt>Reasons recorded by Retraction Watch</dt><dd>'+(x[16] && !x[13].length ? 'Not recorded: Retraction Watch has not listed this '+(isEoc(x)?'expression of concern':'paper')+'. Read the publisher\'s notice.' : esc(x[13].map(function(k){ return M.reasons[k]; }).join('; ')||'None recorded'))+'</dd>'+
       '<dt>Subjects</dt><dd>'+esc(x[6].map(function(s){ return subjLabel(M.subjects[s]); }).join('; '))+'</dd>'+
       '<dt>Article type</dt><dd>'+esc(x[7].map(function(s){ return M.types[s]; }).join('; '))+'</dd>'+
@@ -1987,7 +1988,7 @@ if (/^\/trends(\/[a-z-]*)?\/?$/.test(location.pathname)){ document.body.classLis
       '<dt>Institutions</dt><dd id="dlg-inst">Loading…</dd>'+
       '<dt>DOI</dt><dd>'+(x[11]?esc(x[11]):'None recorded')+'</dd>'+
       '<dt>PMID</dt><dd>'+(x[12]?esc(x[12]):'None recorded')+'</dd>'+
-      '<dt>Cited by, all types</dt><dd id="dlg-cb"><span class="count">Loading…</span></dd>'+
+      '<dt>Cited by, all types</dt><dd><span id="dlg-cb"><span class="count">Loading…</span></span><br><a href="/data-collection.html#citations" target="_blank" rel="noopener" style="font-size:13px">How PubEvi finds citing papers</a></dd>'+
       '</dl><div id="dlg-more"></div>';
     h += '<p class="note">Reasons are those recorded by Retraction Watch. A retraction does not by itself mean misconduct. Read the notice before drawing conclusions.</p>';
     var cb = CITEDBY[x[0]] || [];

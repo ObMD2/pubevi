@@ -134,7 +134,19 @@ with open(os.path.join(out, 'pubevi-retracted.csv'), 'w', encoding='utf-8', newl
         counts[STATUS[rec[8]]] += 1
         w.writerow([rec[0], STATUS[rec[8]], srcname(rec[16]), rec[11], rec[12], rec[1], jl[rec[3]], rec[10], rec[9],
                     '; '.join(rl[x] for x in rec[13])])
+# how many papers each source reports, for data-collection.html (sources overlap, so they add up to more than the total)
+def by_source(nat):
+    c = dict.fromkeys(('all', 'rw', 'pubmed', 'crossref', 'not_rw'), 0)
+    for rec in idx:
+        if rec[8] != natures.get(nat): continue
+        b = rec[16] or rec[17]
+        c['all'] += 1
+        c['not_rw' if rec[16] else 'rw'] += 1
+        c['pubmed'] += bool(b & 1)
+        c['crossref'] += bool(b & 2)
+    return c
 with open(os.path.join(out, 'updated.json'), 'w', encoding='utf-8') as f:
     json.dump({'built': meta['built'], 'retracted': counts['Retracted'], 'withdrawn': counts['Withdrawn'],
-               'removed': counts['Removed']}, f)
+               'removed': counts['Removed'],
+               'sources': {'retraction': by_source('Retraction'), 'eoc': by_source('Expression of concern')}}, f)
 print('records', len(idx), 'subjects', len(subjects), 'reasons', len(reasons), 'in the download', counts)
