@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://pubevi.com/data-collection.html">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:site_name" content="PubEvi.com">
+<meta property="og:title" content="How does PubEvi obtain the data?">
+<meta property="og:description" content="How PubEvi collects retractions and editorial expressions of concern from Retraction Watch, PubMed and Crossref, finds citing papers in OpenAlex, how often each is updated, and what GitHub does.">
+<title>How does PubEvi obtain the data? · PubEvi</title>
+<meta name="description" content="How PubEvi collects retractions and editorial expressions of concern from Retraction Watch, PubMed and Crossref, finds citing papers in OpenAlex, how often each is updated, and what GitHub does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5FA; --ink:#0B1024; --ink2:#1A2140; --text:#141A33; --muted:#5D6685; --line:#E4E7F1; --line2:#D3D8E8; --white:#fff;
+  --violet:#6D5DFC; --violet2:#8B7CFF; --violet-soft:#EEECFF; --coral:#FF5C5C; --coral-soft:#FFECEC; --amber:#F5A524; --amber-soft:#FFF5E0;
+  --mint:#12B886; --mint-soft:#E3F8F0; --sky:#38BDF8;
+  --display:'Space Grotesk', 'Inter', system-ui, sans-serif; --sans:'Inter', system-ui, -apple-system, sans-serif;
+  --r:18px; --shadow:0 1px 2px rgba(11,16,36,.04), 0 8px 28px rgba(11,16,36,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--violet);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid var(--violet2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.025em}
+
+/* header */
+.aiwarn{background:#FFF5E0;color:#5C3B00;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px;border-bottom:1px solid #F3DDAE}
+.aiwarn a{color:#5C3B00;font-weight:700;text-decoration:underline}
+.top{position:sticky;top:0;z-index:40;background:rgba(11,16,36,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand:hover{color:#fff;text-decoration:none}
+.brand .mark{width:30px;height:30px;display:block;flex:0 0 auto}
+.brand-name .tld{color:#B4A9FF;font-weight:600}
+.tagline{margin:14px 0 0;font-family:var(--display);font-size:clamp(20px,2.4vw,26px);font-weight:500;color:#fff;letter-spacing:-.01em}
+.brand-name{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:2px;font-size:13.5px;font-weight:500}
+.nav a{color:#C3C8E6;padding:8px 14px;border-radius:999px}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(109,93,252,.55),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,92,92,.30),transparent 60%),linear-gradient(180deg,#0B1024 0%,#121A3A 100%);color:#fff;margin-top:-55px;padding-top:55px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;padding-top:64px;padding-bottom:120px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#DAD6FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(18,184,134,.25);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(18,184,134,0)}}
+.hero h1{margin:0;font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;letter-spacing:-.04em}
+.hero h1 span{background:linear-gradient(90deg,#B4A9FF,#FF8F8F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:18px auto 0;font-size:18px;color:#B9BFDD;max-width:720px}
+.bigsearch{position:relative;max-width:760px;margin:34px auto 0}
+.bigsearch svg{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:#8A90B5}
+.bigsearch input{width:100%;height:64px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.97);padding:0 24px 0 58px;font:inherit;font-size:17px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bigsearch input::placeholder{color:#8A90B5}
+.fresh{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fresh span{font-size:12.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;color:#B9BFDD}
+.fresh b{color:#fff;font-weight:600}
+.loadbar{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:16px auto 0;max-width:360px}
+.loadbar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--violet2),var(--coral));animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+
+/* stats float over hero edge */
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:-80px 0 22px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--violet-soft)}
+.stat:nth-child(2)::after{background:var(--mint-soft)}
+.stat:nth-child(3)::after{background:var(--amber-soft)}
+.stat:nth-child(4)::after{background:var(--coral-soft)}
+.stat .n{position:relative;z-index:1;font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink);line-height:1.05;letter-spacing:-.03em}
+.stat .l{position:relative;z-index:1;font-size:13.5px;color:var(--muted);margin-top:6px}
+.stat button{all:unset;position:relative;z-index:1;cursor:pointer;color:var(--violet);font-size:13px;font-weight:600;margin-top:10px;display:inline-flex;gap:4px}
+.stat button::after{content:"→"}
+.stat button:hover{text-decoration:underline}
+
+/* filter panel */
+#searchbox{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:22px 22px 14px;box-shadow:var(--shadow);margin:0 0 18px}
+#searchbox[hidden]{display:none}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.panel-h h2{margin:0;font-size:18px}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:end;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.filters input[type=search],.filters select{width:100%;height:44px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--text);background:#FAFBFE;transition:border-color .15s,box-shadow .15s}
+.filters input[type=search]:focus,.filters select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft);background:#fff}
+.filters .chk{flex-direction:row;align-items:center;gap:10px;height:44px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0;font-weight:500;background:#FAFBFE;border:1px solid var(--line2);border-radius:12px;padding:0 14px;cursor:pointer}
+.filters .chk input{accent-color:var(--violet);width:16px;height:16px}
+.filters .actions{display:flex;gap:8px;grid-column:span 2}
+.filters .actions .btn{flex:1;white-space:nowrap}
+.filters .chk{white-space:nowrap}
+.btn{height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--white);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--violet);color:var(--violet)}
+.btn.primary{background:linear-gradient(135deg,var(--violet),#8E5CF7);color:#fff;border:0;box-shadow:0 8px 20px rgba(109,93,252,.35)}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn[disabled]{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px;align-items:center}
+.chips .lab{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.chip{border:1px solid var(--line2);background:var(--white);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--violet);color:var(--violet)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:var(--white);border:1px solid var(--line);border-radius:16px;margin:0 0 22px;box-shadow:var(--shadow)}
+.tabs button{flex:1 1 auto;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.tabs button:hover{color:var(--ink);background:var(--bg)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.panel[hidden]{display:none}
+.panel h2{font-size:28px;letter-spacing:-.03em}
+.count{font-size:14px;color:var(--muted);margin:4px 0 12px}
+
+/* results as cards */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 18px;white-space:nowrap}
+td{padding:4px 18px;vertical-align:top}
+#rows tr,#g-rows tr{background:var(--white)}
+#rows tr td,#g-rows tr td{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#rows tr td:first-child,#g-rows tr td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}
+#rows tr td:last-child,#g-rows tr td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}
+#rows,#g-rows{border-spacing:0 10px}
+table:has(#rows),table:has(#g-rows){border-spacing:0 10px}
+tbody tr[data-id]{cursor:pointer;transition:transform .12s, box-shadow .12s}
+tbody tr[data-id]:hover td{background:#FBFAFF;border-color:#D9D4FF}
+td.ttl{font-weight:600;color:var(--ink);font-size:15px;line-height:1.4}
+td.ttl small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:4px}
+td.nowrap{white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink2)}
+td.sm{font-size:13px;color:var(--muted)}
+.auth{font-size:13px;line-height:1.5;min-width:190px;max-width:300px}
+.auth button{all:unset;cursor:pointer;color:var(--violet);font-weight:500}
+.auth button:hover{text-decoration:underline}
+.auth .more{color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:8px;padding:4px 8px;white-space:nowrap;margin:0 4px 4px 0}
+.p-ret{background:var(--coral-soft);color:#D63A3A}
+.p-eoc{background:var(--amber-soft);color:#A16207}
+.p-cor{background:#EEF0F6;color:var(--muted)}
+.p-rein{background:var(--mint-soft);color:#0B7A59}
+.p-ok{background:var(--mint-soft);color:#0B7A59}
+.p-k{background:var(--violet-soft);color:#5546E0}
+.p-after{background:var(--coral);color:#fff}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:20px 0}
+.empty{padding:36px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--white)}
+.who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
+.who b{color:var(--ink);font-family:var(--display);font-size:18px}
+
+/* reference checker */
+textarea{width:100%;min-height:240px;border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;font:inherit;font-size:14px;line-height:1.55;color:var(--text);resize:vertical;background:var(--white);box-shadow:var(--shadow)}
+textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft)}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px;align-items:center}
+.ref{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:14px}
+.ref.hit{border-left-color:var(--coral);background:#FFFBFB}
+.ref.eoc{border-left-color:var(--amber)}
+.ref .src{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-word}
+.ref .m{margin-top:6px}
+.ref .m button{all:unset;cursor:pointer;color:var(--violet);font-weight:600}
+.ref .m button:hover{text-decoration:underline}
+
+/* trends */
+.chartbox{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 10px;margin:0 0 22px;box-shadow:var(--shadow)}
+.chartbox h3{margin:0 0 2px;font-size:22px}
+.chartbox .cap{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartbox .bar{fill:url(#barg)}
+.axis text{font-size:11px;fill:var(--muted);font-family:var(--sans)}
+.grid line{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:7px 11px;border-radius:10px;z-index:60;display:none;max-width:260px}
+details.tbl{margin:6px 0 8px;font-size:14px}
+details.tbl summary{cursor:pointer;color:var(--violet);font-weight:600}
+details.tbl table{font-size:13px;max-width:420px}
+details.tbl td,details.tbl th{padding:4px 8px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.mini{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.mini h3{margin:0 0 10px;font-size:18px}
+.mini .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mini .r:last-child{border-bottom:0}
+.mini .r b{font-family:var(--display)}
+
+/* dialog */
+dialog{border:0;border-radius:24px;padding:0;max-width:820px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(11,16,36,.35);color:var(--text)}
+dialog::backdrop{background:rgba(11,16,36,.55);backdrop-filter:blur(4px)}
+.dlg-h{padding:24px 26px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:1}
+.dlg-h h2{margin:0 44px 6px 0;font-size:24px;line-height:1.25}
+.dlg-h .co{color:var(--muted);font-size:14.5px}
+.dlg-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--white);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.dlg-x:hover{background:var(--bg)}
+.dlg-b{padding:18px 26px 26px}
+.dlg-b h3{font-size:18px;margin:22px 0 8px}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;font-size:14.5px;margin-top:10px}
+.kv dt{color:var(--muted);font-size:13px;font-weight:600}
+.kv dd{margin:0;word-break:break-word}
+.note{font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:12px 14px;margin:10px 0}
+.note.warn{background:var(--amber-soft);color:#8A5300}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;background:var(--white)}
+.links a:hover{border-color:var(--violet);text-decoration:none}
+.citer{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
+.citer b{color:var(--ink)}
+.citer .count{margin:4px 0 0;font-size:13px}
+ul.cited{margin:0;padding-left:18px;font-size:13.5px}
+ul.cited li{margin:4px 0}
+ul.cited button{all:unset;cursor:pointer;color:var(--violet)}
+ul.cited button:hover{text-decoration:underline}
+
+.about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
+.about h3{font-size:21px;margin:26px 0 8px}
+
+footer{margin-top:64px;background:var(--ink);color:#B9BFDD;font-size:13px}
+footer .fine{padding-top:28px;padding-bottom:32px}
+footer a{color:#DAD6FF;text-decoration:underline}
+
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .hero .wrap{padding-top:40px;padding-bottom:100px}
+  .hero .sub{font-size:16px}
+  .bigsearch input{height:56px;font-size:16px}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .chk{grid-column:span 2}
+  .hide-m{display:none}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:6px}
+  .auth{min-width:140px}
+  td{padding-left:12px;padding-right:12px}
+  .tabs button{flex:1 1 45%}
+}
+@media print{.top,.tabs,#searchbox,.pager,footer,.row-actions,.chips,.bigsearch{display:none}.hero{background:none;color:#000}}
+.about{max-width:840px;font-size:15.5px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 30px 24px;box-shadow:var(--shadow)}
+.about h3{font-size:21px;margin:26px 0 8px}
+.about .about-h{font-size:30px;margin:22px 0 6px}
+.about .lead{font-size:17px;color:var(--ink2)}
+.about h4{font-size:17px;margin:20px 0 6px}
+.about .toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:14px}
+.about .cn{font-size:12px;vertical-align:super;text-decoration:none;font-weight:600}
+.about .steps li,.about .refs li{margin:0 0 8px}
+.about .defs dt{font-weight:700;margin-top:10px}
+.about .defs dd{margin:2px 0 0 0}
+.about .refs{font-size:14px}
+.about .refs li:target{background:var(--amber-soft)}
+.about h3,.about li[id]{scroll-margin-top:84px}
+
+/* ===== light design (Dec 2026) ===== */
+body{background:#fff}
+.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.brand,.brand:hover,.brand-name{color:var(--ink)}
+.brand-name .tld{color:var(--violet)}
+.nav a{color:#3A4466}
+.nav a:hover{background:var(--bg);color:var(--ink)}
+.hero{background:#fff;color:var(--text);margin-top:0;padding-top:0;border-bottom:1px solid var(--line)}
+.hero::before{display:none}
+.hero .wrap{padding-top:52px;padding-bottom:44px}
+.hero h1{color:var(--ink);font-size:clamp(34px,4.6vw,52px)}
+.hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.hero .sub{color:var(--muted);font-size:17px}
+.hero .eyebrow{color:var(--violet);background:var(--violet-soft);border-color:#D9D4FF}
+.hero .eyebrow::before{display:none}
+footer .trustf{padding-bottom:0;border-bottom:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+footer .trustf p{margin:0 0 14px;line-height:1.55}
+footer .trustf b{color:#fff}
+footer .trustf .pv-by{grid-column:1/-1;margin:0 0 14px;color:#DAD6FF}
+.dc-t{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0}
+.dc-t th,.dc-t td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;white-space:normal}
+.dc-t thead th{font-size:13px;color:var(--muted)}
+.dc-t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-t tr.tot td{font-weight:700}
+.dc-s{overflow-x:auto}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="PubEvi.com, home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF5C5C"/></linearGradient></defs><path d="M16 2.5l11 4v8.6c0 7-4.7 12.6-11 14.4C9.7 27.7 5 22.1 5 15.1V6.5z" fill="url(#mk)"/><path d="M10.8 15.8l3.8 3.8 6.6-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">PubEvi<span class="tld">.com</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="retractions">Retractions</a>
+      <a href="retractions?notice_type=expression-of-concern" title="Editorial expressions of concern" aria-label="EEoC: editorial expressions of concern">EEoC</a>
+      <a href="check-references">Check references</a>
+      <a href="i-want-to.html">I want to…</a>
+      <a href="/data-collection.html" title="How does PubEvi obtain the data?" aria-label="Data: how PubEvi obtains the data">Data</a>
+      <a href="evidence.html">Sources</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap"><section class="about" style="margin:28px auto 40px">
+    <h2 class="about-h">How does PubEvi obtain the data?</h2>
+    <p class="lead">PubEvi queries four open databases automatically. Three of them report retractions and editorial expressions of concern (EEoC): the <b>Retraction Watch database</b>, <b>PubMed</b> and <b>Crossref</b>. The fourth, <b>OpenAlex</b>, shows which papers cite them. PubEvi combines what they report, lists each paper once for each type of notice, and names every source that reported it.</p>
+    <nav class="toc" aria-label="On this page"><a href="#sources">The four databases</a><a href="#numbers">What each source reports</a><a href="#retractions">How retractions are collected</a><a href="#eeoc">How EEoC are collected</a><a href="#merge">One record per paper</a><a href="#citations">How citing papers are found</a><a href="#schedule">How often data are updated</a><a href="#github">What GitHub does</a><a href="#nonexistent">Nonexistent references</a><a href="#limits">What can be missed</a><a href="#check">Check a record yourself</a><a href="#refs">Sources</a></nav>
+
+    <h3 id="sources">The four databases</h3>
+    <div class="dc-s"><table class="dc-t"><thead><tr><th>Database</th><th>What PubEvi takes from it</th><th>How often</th></tr></thead><tbody>
+      <tr><td><b>Retraction Watch database</b><br>distributed by Crossref</td><td>Retractions, expressions of concern, and the reasons for them. It is the only source of reasons.</td><td>Every day, the complete file</td></tr>
+      <tr><td><b>PubMed</b><br>National Library of Medicine</td><td>Papers labeled "Retracted Publication" and papers linked to an expression of concern. Also publication types, such as randomized trial or meta-analysis.</td><td>Notices once a week; publication types every day for papers new to PubEvi</td></tr>
+      <tr><td><b>Crossref</b><br>notices registered by publishers</td><td>Retraction, withdrawal, removal and expression of concern notices that the publishers registered themselves. Also the reference lists of reviews and guidelines, to check citations.</td><td>Notices once a week; reference lists every day, a portion at a time</td></tr>
+      <tr><td><b>OpenAlex</b></td><td>Which papers cite a listed paper. Also authors' ORCID iDs, countries and subjects.</td><td>Every day, a portion at a time</td></tr>
+    </tbody></table></div>
+    <p>Crossref appears twice, for two different things. It distributes the Retraction Watch file, which Retraction Watch staff compile, and it holds the notices that publishers register directly. Crossref marks which of the two reported a notice <a href="#r-crw" class="cn">[1]</a>. PubEvi counts a paper as reported by Crossref only when the publisher registered the notice.</p>
+
+    <h3 id="numbers">What each source reports</h3>
+    <div class="dc-s"><table class="dc-t"><thead><tr><th>Papers listed, <span id="dc-date">December 29, 2026</span></th><th class="r">Retractions</th><th class="r">EEoC</th></tr></thead><tbody>
+      <tr class="tot"><td>All papers in PubEvi</td><td class="r" data-k="retraction.all">85,142</td><td class="r" data-k="eoc.all">7,944</td></tr>
+      <tr><td>Reported by Retraction Watch</td><td class="r" data-k="retraction.rw">68,919</td><td class="r" data-k="eoc.rw">3,437</td></tr>
+      <tr><td>Reported by PubMed</td><td class="r" data-k="retraction.pubmed">36,058</td><td class="r" data-k="eoc.pubmed">4,848</td></tr>
+      <tr><td>Reported by publishers through Crossref</td><td class="r" data-k="retraction.crossref">43,679</td><td class="r" data-k="eoc.crossref">5,478</td></tr>
+      <tr class="tot"><td>Not in Retraction Watch</td><td class="r" data-k="retraction.not_rw">16,223</td><td class="r" data-k="eoc.not_rw">4,507</td></tr>
+    </tbody></table></div>
+    <p>Many papers are reported by more than one source, so the rows for the three sources add up to more than the total. Withdrawn and removed papers are counted separately and are not in this table.</p>
+
+    <h3 id="retractions">How retractions are collected</h3>
+    <ol class="steps">
+      <li><b>Start with Retraction Watch.</b> PubEvi downloads the complete Retraction Watch file from Crossref's public repository. Crossref updates that file once every working day <a href="#r-crw" class="cn">[1]</a>.</li>
+      <li><b>Search PubMed.</b> PubEvi asks PubMed for every article with the publication type "Retracted Publication", the label the National Library of Medicine gives a retracted article <a href="#r-nlm" class="cn">[2]</a>.</li>
+      <li><b>Search publishers' notices in Crossref.</b> PubEvi asks Crossref for every notice registered as a retraction, a withdrawal or a removal <a href="#r-mark" class="cn">[3]</a>, and keeps those the publisher registered.</li>
+      <li><b>Add what Retraction Watch does not list.</b> A paper found in PubMed or in a publisher's notice, but not in Retraction Watch, is added and marked "Not in Retraction Watch". It has no recorded reason, because only Retraction Watch records reasons.</li>
+      <li><b>Fill in the details.</b> For the added papers, OpenAlex supplies the authors, institutions, countries and subject, and PubMed or OpenAlex supplies the title and journal.</li>
+      <li><b>Separate withdrawn and removed papers.</b> When a publisher's notice says withdrawn or removed, the paper is listed under that type and is not counted as a retraction.</li>
+    </ol>
+    <p>Some records are left out on purpose: test records, retraction notices and corrections that were registered as if they were papers, and Cochrane reviews marked withdrawn that Retraction Watch does not list. No reason is recorded for those Cochrane withdrawals, so PubEvi cannot tell an outdated review from an unreliable one.</p>
+
+    <h3 id="eeoc">How editorial expressions of concern (EEoC) are collected</h3>
+    <ol class="steps">
+      <li><b>Retraction Watch.</b> The same daily file lists expressions of concern as a notice type of their own.</li>
+      <li><b>PubMed.</b> PubEvi asks PubMed for every article that carries an "Expression of concern in" link, which leads from the article to the journal's notice <a href="#r-nlm" class="cn">[2]</a>.</li>
+      <li><b>Crossref.</b> PubEvi asks Crossref for every notice a publisher registered as an expression of concern.</li>
+      <li><b>Combine.</b> Papers that Retraction Watch does not list are added, with the date and link of the earliest notice when the source gives them.</li>
+    </ol>
+    <p>An expression of concern is never counted as a retraction. If the paper is retracted later, its expression of concern stays in the list, marked "Since retracted".</p>
+
+    <h3 id="merge">One record per paper</h3>
+    <p>PubEvi matches papers across the sources by DOI, by PubMed ID, and by title when the identifiers differ. A paper appears once for each type of notice, dated by its first notice when Retraction Watch lists it more than once.</p>
+    <p><b>Abstracts published under one DOI count as one publication.</b> Retraction Watch lists each abstract of a retracted or flagged conference supplement separately, although all of them carry the DOI of the supplement. PubEvi keeps every one of these records, and each can be found by its title or authors, but within each type of notice the records that share a DOI are counted, and shown in the search, as one publication. The result says how many abstracts or items it includes, and opening it lists every title. In the downloads, records of the same publication have the same <code>publication_id</code>.</p>
+    <p>Open any record and look at <b>Reported by</b> to see every source that reported that notice. In the <a href="/retractions">search</a>, the <b>Source</b> filter shows what each database reports.</p>
+
+    <h3 id="citations">How citing papers are found</h3>
+    <ol class="steps">
+      <li><b>Find the paper in OpenAlex.</b> PubEvi looks up each listed paper by its DOI or PubMed ID. Papers without either cannot be searched.</li>
+      <li><b>Ask which works cite it.</b> OpenAlex returns the works whose reference lists include the paper <a href="#r-oa" class="cn">[4]</a>.</li>
+      <li><b>Identify reviews and guidelines.</b> Meta-analyses, systematic reviews, narrative reviews and guidelines are recognized from their titles, their PubMed publication types and their OpenAlex type.</li>
+      <li><b>Check the citation.</b> For reviews and guidelines, PubEvi reads the reference list the publisher deposited with Crossref. It removes the citation when the reference clearly names a different paper, and notes when the reference list marks the paper as retracted. When no reference list was deposited, the citation is kept unchecked.</li>
+    </ol>
+    <p>The longer list of <i>all</i> papers citing retracted work comes from OpenAlex alone and is not checked against Crossref.</p>
+
+    <h3 id="schedule">How often data are updated</h3>
+    <div class="dc-s"><table class="dc-t"><thead><tr><th>Data</th><th>Refreshed</th></tr></thead><tbody>
+      <tr><td>Retraction Watch file</td><td>Every day</td></tr>
+      <tr><td>PubMed and Crossref retraction and EEoC notices</td><td>Once a week, then compared with each day's Retraction Watch file</td></tr>
+      <tr><td>Reviews and guidelines citing a listed paper</td><td>Every day for papers not searched before; about once a week for the rest</td></tr>
+      <tr><td>All papers citing a retracted paper</td><td>Every day for papers not searched before; about once a month for the rest</td></tr>
+      <tr><td>Number of publications used for retraction rates</td><td>Every 30 days</td></tr>
+      <tr><td>Papers with nonexistent references</td><td>Checked once a week</td></tr>
+    </tbody></table></div>
+    <p>The daily update is scheduled for 04:23 UTC. GitHub often starts it several hours later, so new data can appear later in the day. The date at the bottom of each page is the date of the data you are looking at.</p>
+    <p>If PubMed or Crossref cannot be reached for the weekly collection, PubEvi keeps the last list it collected. If the daily limit on OpenAlex requests is reached, the citation lists that were not refreshed stay as they were until a later update. If the new file has fewer than 50,000 records, or more than 5% fewer than the day before, the update stops and the previous day's site stays online.</p>
+
+    <h3 id="github">What GitHub does</h3>
+    <p>GitHub is not a source of data. It is a website that stores software and can run it on a schedule. PubEvi uses it for three things:</p>
+    <ul class="steps">
+      <li><b>It stores the code.</b> Every program that collects, combines and checks the data is public at <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">github.com/ObMD2/pubevi</a>.</li>
+      <li><b>It runs the update.</b> The <a href="https://github.com/ObMD2/pubevi/blob/main/.github/workflows/nightly.yml" target="_blank" rel="noopener">update program</a> starts by itself every day, queries the databases and builds the new site.</li>
+      <li><b>It keeps a record.</b> The updates are listed under <a href="https://github.com/ObMD2/pubevi/actions" target="_blank" rel="noopener">Actions</a>, and changes to the code under <a href="https://github.com/ObMD2/pubevi/commits/main" target="_blank" rel="noopener">Commits</a>.</li>
+    </ul>
+    <p>When an update finishes, Netlify, the web host, publishes the new files at pubevi.com.</p>
+
+    <h3 id="nonexistent">Papers with nonexistent references</h3>
+    <p>The list of <a href="/trends/nonexistent-references-by-year">papers with nonexistent references</a> is made differently. Once a week, a search of PubMed, PubMed Central and Retraction Watch looks for journal notices that report references that do not exist or could not be verified. An AI model reads each candidate notice, and a paper is added only after the creator of PubEvi approves it.</p>
+
+    <h3 id="limits">What can be missed</h3>
+    <ul>
+      <li>PubEvi knows only what these databases hold. A notice that none of them has recorded is not in PubEvi.</li>
+      <li>A new notice that appears only in PubMed or Crossref can take up to a week to reach PubEvi after the database records it, or longer if a weekly collection fails.</li>
+      <li>No person checks each retraction or EEoC record. A mistake in a source can carry over into PubEvi.</li>
+    </ul>
+    <p>More detail is under <a href="/about.html#ab-acc">How accurate is PubEvi?</a></p>
+
+    <h3 id="check">Check a record yourself</h3>
+    <p>Open a record in the <a href="/retractions">search</a>. It names the sources under <b>Reported by</b> and links to the original paper, and to the journal's notice and PubMed when they are recorded. Read the notice before you act on a record. You can also <a href="/data/pubevi-retracted.csv" download>download the full list</a> of retracted, withdrawn and removed papers. Its source column says Retraction Watch, or names the source that reported a paper Retraction Watch does not list.</p>
+    <p>Found an error? Please write to <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">PublishedEvidence@gmail.com</a>.</p>
+
+    <h3 id="refs">Sources</h3>
+    <ol class="refs">
+      <li id="r-crw">Crossref. Retraction Watch data. <a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">crossref.org</a>. Accessed December 2026.</li>
+      <li id="r-nlm">National Library of Medicine. Errata, retractions, and other linked citations in PubMed. <a href="https://www.nlm.nih.gov/bsd/policy/errata.html" target="_blank" rel="noopener">nlm.nih.gov</a></li>
+      <li id="r-mark">Crossref. Participating in Crossmark: update types. <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">crossref.org</a>. Accessed December 8, 2026.</li>
+      <li id="r-oa">Priem J, Piwowar H, Orr R. OpenAlex: a fully-open index of scholarly works, authors, venues, institutions, and concepts. arXiv. 2022. <a href="https://doi.org/10.48550/arXiv.2205.01833" target="_blank" rel="noopener">doi:10.48550/arXiv.2205.01833</a></li>
+      <li id="r-code">PubEvi update programs: <a href="https://github.com/ObMD2/pubevi/tree/main/scripts" target="_blank" rel="noopener">github.com/ObMD2/pubevi/tree/main/scripts</a>. The procedure on this page describes what these programs do.</li>
+    </ol>
+</section></div>
+</main>
+<footer>
+  <div class="wrap fine trustf">
+    <p><b>What PubEvi lists.</b> Papers that their journal or publisher has retracted, so they should no longer be relied on or cited, and the papers that cite them. Withdrawn and removed papers are listed separately and not counted as retractions. A retraction does not by itself mean misconduct.</p>
+    <p><b>Where the list comes from.</b> The <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" target="_blank" rel="noopener">Retraction Watch database</a> (<a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/" target="_blank" rel="noopener">distributed by Crossref</a>), PubMed's <a href="https://www.ncbi.nlm.nih.gov/mesh/68016441" target="_blank" rel="noopener">Retracted Publication</a> label, retraction, withdrawal and removal notices that publishers register with <a href="https://www.crossref.org/documentation/crossmark/participating-in-crossmark/" target="_blank" rel="noopener">Crossref</a>, and <a href="https://docs.openalex.org/api-entities/works/work-object" target="_blank" rel="noopener">OpenAlex</a> for reference lists. <span class="pv-upd">Updated every night.</span> <a href="/data/pubevi-retracted.csv" download>Download the full list (CSV)</a>.</p>
+    <p><b>Check before you act.</b> Publishers sometimes label papers wrongly or not at all, and the databases can disagree, so a record here can be wrong or missing. Read the publisher's notice. Found an error? <a href="mailto:PublishedEvidence@gmail.com?subject=PubEvi%20error%20report">Tell us</a>.</p>
+    <p class="pv-by">PubEvi.com was created by Amos Grünebaum, MD. <b>How to cite PubEvi:</b> Grünebaum A. PubEvi: an open, automatically updated index of retracted papers and the reviews and guidelines that cite them. Version 1.0.0. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24869648" target="_blank" rel="noopener">doi:10.5281/zenodo.24869648</a></p>
+  </div>
+  <div class="wrap fine"><b>PubEvi is automated and can make mistakes.</b> <a href="about.html#ab-acc">How accurate is PubEvi?</a> Contact: <a href="mailto:PublishedEvidence@gmail.com">PublishedEvidence@gmail.com</a>. Data: Retraction Watch database (The Center for Scientific Integrity), distributed openly by Crossref under CC BY 4.0; OpenAlex (CC0); PubMed, National Library of Medicine. PubEvi is not affiliated with or endorsed by any of them. For education and research reference only. No personal data is collected or stored. <a href="/data-collection.html">How does PubEvi obtain the data?</a> · <a href="evidence.html">Sources</a> · <a href="https://github.com/ObMD2/pubevi" target="_blank" rel="noopener">Open code on GitHub</a></div>
+</footer>
+<script>(function(){ var el = document.querySelectorAll('.pv-upd'); if (!el.length) return; fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ var d = new Date(u.built+'T12:00:00Z'); var s = d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); el.forEach(function(e){ var N = function(v){ return Number(v||0).toLocaleString('en-US'); }; e.textContent = 'Last updated '+s+': '+N(u.retracted)+' retracted papers; '+N(u.withdrawn)+' withdrawn and '+N(u.removed)+' removed papers listed separately.'; }); }).catch(function(){}); })();</script>
+
+
+<script>(function(){ fetch('/data/updated.json').then(function(r){ return r.json(); }).then(function(u){ if (!u.sources) return; document.querySelectorAll('[data-k]').forEach(function(e){ var p = e.dataset.k.split('.'), v = (u.sources[p[0]]||{})[p[1]]; if (v != null) e.textContent = Number(v).toLocaleString('en-US'); }); document.getElementById('dc-date').textContent = new Date(u.built+'T12:00:00Z').toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); }).catch(function(){}); })();</script>
+</body>
+</html>
